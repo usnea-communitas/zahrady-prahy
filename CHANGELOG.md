@@ -6,6 +6,13 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 1.3.3 — 2026-12-01
+
+A number in the search is a whole number: "Praha 3" finds the garden in
+Prague 3, not the one in Prague 13.
+
+- **Search reads numbers whole.** A search word made only of digits now matches a whole number, so "praha 3" or "Prague 3" no longer also finds Zahrada Prokopka (Praha 13) and lists it first. Words still match anywhere in a name, district or description, in both languages and without accents.
+
 ## 1.3.2 — 2026-11-14
 
 Live since 14 November 2026: "About the map" and "Add a place" load when
