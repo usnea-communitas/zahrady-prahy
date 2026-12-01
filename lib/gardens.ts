@@ -404,7 +404,12 @@ export function matchesSearch(garden: Garden, query: string) {
   const haystack = searchHaystack(garden);
   return normalizeSearch(query)
     .split(/\s+/)
-    .every((word) => haystack.includes(word));
+    .every((word) =>
+      // A number is a whole number: "praha 3" must not find Praha 13.
+      /^\d+$/.test(word)
+        ? new RegExp(`(?<!\\d)${word}(?!\\d)`).test(haystack)
+        : haystack.includes(word),
+    );
 }
 /** Small square list thumbnail, made by `scripts/build-thumbnails.mjs`. */
 export function thumbnailUrl(garden: Pick<Garden, 'id'>) {

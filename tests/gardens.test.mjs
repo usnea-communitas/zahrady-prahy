@@ -200,6 +200,9 @@ await test('search understands Czech and English words alike', () => {
   assert.deepEqual(ids('wheelchair'), ['prales']);
   assert.deepEqual(ids('Prague 7').sort(), ['metrofarm', 'prazelenina']);
   assert.deepEqual(ids('praha 7').sort(), ['metrofarm', 'prazelenina']);
+  // A number is a whole number: Praha 3 is not Praha 13.
+  assert.deepEqual(ids('praha 3'), ['zizkovska-zahradka']);
+  assert.deepEqual(ids('praha 13'), ['prokopka']);
   assert.ok(ids('urban farm').includes('metrofarm'));
   assert.ok(ids('mestska farma').includes('metrofarm'));
 });
