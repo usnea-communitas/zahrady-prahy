@@ -6,7 +6,7 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
-## 1.3.3 — 2026-12-01
+## 1.3.3 — 2026-12-01 — a number in the search is a whole number
 
 A number in the search is a whole number: "Praha 3" finds the garden in
 Prague 3, not the one in Prague 13.
