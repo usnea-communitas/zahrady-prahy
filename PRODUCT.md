@@ -29,7 +29,7 @@ A storybook-style illustrated map of Prague in which every practical piece of vi
 
 ## Capabilities and Constraints
 
-- Feedback and personal-data collection are switched off at the owner's request. The suggestion form stays honestly unavailable, with no false "sent" state.
+- Feedback and personal-data collection are switched off at the owner's request. There is no suggestion form and no false "sent" state; the header button "Why 13 gardens?" says the atlas is a selection, not a complete list (decision of 3 December 2026). The atlas does not link to other maps of community gardens.
 - No database and no subscription.
 - Catalogue: `lib/gardens.ts`. Practical visiting information: `lib/garden-visits.ts`, each fact with a source and a check date, in both languages. `not-found` means "no regular schedule found", not "closed".
 - Garden positions on the illustration (`artPositions`) are editorial placements, not navigation. Links to a real map serve for the journey.

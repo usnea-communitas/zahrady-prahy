@@ -6,6 +6,14 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-03 — why 13 gardens
+
+The atlas says what it is: a selection of 13 gardens, not a full list.
+The button "Add a place · soon" is gone; in its place "Why 13 gardens?"
+explains the scope.
+
+- **"Why 13 gardens?" instead of "Add a place · soon".** The header button and its dialog now say that the atlas is an illustrated selection of thirteen Prague community gardens, not a complete list, that each has its own illustration and sourced visiting facts, and that Prague has more community gardens than these (decision of 3 December 2026). The atlas still collects no tips and no contact details; it just no longer promises a form without a date. In "About the map" the third step "New places, gradually" becomes "A selection of 13". Both languages say the same; a unit test keeps undated promises ("soon", "being prepared") out of the dictionary.
+
 ## 1.3.3 — 2026-12-01 — a number in the search is a whole number
 
 A number in the search is a whole number: "Praha 3" finds the garden in

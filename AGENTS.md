@@ -91,7 +91,8 @@ The ones most easily broken by accident:
 - Truthfulness over completeness: every visiting fact has a source and a
   check date; a missing value stays missing, never guessed.
 - No data collection, analytics, forms that send anything or third-party
-  runtime scripts. "Add a place" stays honestly unavailable.
+  runtime scripts. There is no "Add a place"; "Why 13 gardens?" explains the
+  scope, with no link to other garden maps.
 - Calm: nothing starts by itself, and motion can be paused.
 - Marker positions on the illustration are editorial, not geography; do not
   move them to fix a layout problem.

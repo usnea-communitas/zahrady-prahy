@@ -29,7 +29,6 @@ import {
   Music2,
   Pause,
   Play,
-  Plus,
   Search,
   SlidersHorizontal,
   Sprout,
@@ -175,7 +174,7 @@ const visitFactLabels = {
 /** The atlas. `initialGardenId` is the garden of the page being built or
  * hydrated (`/zahrada/<id>/`), so its detail is already in the static HTML. */
 
-// "Add a place" and "About" load when a dialog is wanted: a pointer or the focus on a
+// "Why 13 gardens?" and "About" load when a dialog is wanted: a pointer or the focus on a
 // button that opens one starts the download, so a first visit does without them and
 // without Base UI's dialog code (components/atlas-dialogs.tsx).
 const loadAtlasDialogs = () => import('@/components/atlas-dialogs');
@@ -221,7 +220,7 @@ export default function Home({
   const [scrolledPreview, setScrolledPreview] = useState<string | null>(null);
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
+  const [scopeOpen, setScopeOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   // once a dialog has opened, its code stays mounted, so closing animates and returns focus
   const [dialogsMounted, setDialogsMounted] = useState(false);
@@ -229,9 +228,9 @@ export default function Home({
     setDialogsMounted(true);
     setAboutOpen(true);
   }, []);
-  const openAdd = useCallback(() => {
+  const openScope = useCallback(() => {
     setDialogsMounted(true);
-    setAddOpen(true);
+    setScopeOpen(true);
   }, []);
   const [soundState, setSoundState] = useState<SoundState>('idle');
   const [mapLoaded, setMapLoaded] = useState(false);
@@ -602,13 +601,13 @@ export default function Home({
   }, [selectedId, selectGarden]);
 
   useEffect(() => {
-    if (!selectedGarden || addOpen || aboutOpen) return;
+    if (!selectedGarden || scopeOpen || aboutOpen) return;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closePreview();
     };
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [selectedGarden, addOpen, aboutOpen, closePreview]);
+  }, [selectedGarden, scopeOpen, aboutOpen, closePreview]);
 
   function readIntroGeometry() {
     const card = introCardRef.current;
@@ -1142,16 +1141,16 @@ export default function Home({
               )}
             </Button>
             <Button
-              className="add-button"
+              className="scope-button"
               size="lg"
-              onClick={openAdd}
+              onClick={openScope}
               onPointerEnter={warmDialogs}
               onFocus={warmDialogs}
-              aria-label={t.header.add}
-              title={t.header.addLabel}
+              aria-label={t.header.scope}
+              title={t.header.scopeLabel}
             >
-              <Plus />
-              <span>{t.header.add}</span>
+              <Sprout />
+              <span>{t.header.scope}</span>
             </Button>
           </div>
         </header>
@@ -1567,8 +1566,8 @@ export default function Home({
         <Suspense fallback={null}>
           <AtlasDialogs
             t={t}
-            addOpen={addOpen}
-            onAddOpenChange={setAddOpen}
+            scopeOpen={scopeOpen}
+            onScopeOpenChange={setScopeOpen}
             aboutOpen={aboutOpen}
             onAboutOpenChange={setAboutOpen}
           />

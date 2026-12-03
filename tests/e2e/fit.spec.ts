@@ -168,8 +168,8 @@ async function overflowing(page: Page) {
 }
 
 for (const [path, names] of [
-  ['/', { about: 'About the map Zahrady Prahy', add: 'Add a place · soon' }],
-  ['/cs/', { about: 'O mapě Zahrady Prahy', add: 'Přidat místo · brzy' }],
+  ['/', { about: 'About the map Zahrady Prahy', scope: 'Why 13 gardens?' }],
+  ['/cs/', { about: 'O mapě Zahrady Prahy', scope: 'Proč 13 zahrad?' }],
 ] as const) {
   test.describe(`every text fits (${path})`, () => {
     for (const viewport of VIEWPORTS) {
@@ -221,7 +221,7 @@ for (const [path, names] of [
         }
         await page.keyboard.press('Escape');
 
-        for (const name of [names.about, names.add]) {
+        for (const name of [names.about, names.scope]) {
           await page.getByRole('button', { name, exact: true }).first().click();
           await expect(page.getByRole('dialog')).toBeVisible();
           await page.waitForTimeout(150);
