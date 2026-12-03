@@ -209,9 +209,13 @@ await test('a source read by hand stays out of the count for 120 days, then coun
       factCount: facts.length,
       readByHand: register,
     });
-  const newest = register.map((e) => e.readAt).sort()[0];
+  // readings can differ in date: the oldest still counts on its last day,
+  // and the day after the newest one expires every reading counts again
+  const dates = register.map((e) => e.readAt).sort();
+  const oldest = dates[0];
+  const newest = dates[dates.length - 1];
 
-  const fresh = report(addDays(newest, MAX_AGE_DAYS));
+  const fresh = report(addDays(oldest, MAX_AGE_DAYS));
   assert.match(fresh, /\*\*Nothing to look at\.\*\*/);
   assert.match(
     fresh,

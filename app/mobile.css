@@ -291,6 +291,17 @@
     background-image: url('/map/prague-storybook-vltava-v6-placeholder.webp');
   }
 }
+/* Phones, upright or sideways: with a garden open, only its label shows.
+ * The camera moves the map under a resting pointer, and a neighbour's hover
+ * label would cover the chosen one (Troja and Na Polské, 1 December 2026). */
+@media (max-width: 720px), (max-height: 500px) {
+  .garden-markers:has(.is-selected)
+    .garden-marker:not(.is-selected, :focus-visible):hover
+    .marker-label {
+    transform: translate(-50%, 4px);
+    opacity: 0;
+  }
+}
 /* A phone in portrait: the map fills the height between the header and the
  * controls (chosen on 11 November 2026) and pans sideways, drawn from three
  * full-resolution strips. */

@@ -250,6 +250,30 @@ for (const [width, height] of [
   });
 }
 
+test("a phone shows only the open garden's label, even under a resting pointer", async ({
+  browser,
+}) => {
+  // A narrow window with a mouse: choosing Troja pans the map, and Na Polské
+  // used to slide under the pointer and lay its label over Troja's.
+  const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  await openAtlas(page, '/cs/');
+  await page.locator('.garden-marker[aria-label*="Troja"]').click();
+  await expect(page.locator('.garden-preview')).toBeVisible();
+  await page
+    .locator('.garden-marker[aria-label*="Na Polské"] .marker-core')
+    .hover();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('.marker-label')]
+          .filter((label) => Number(getComputedStyle(label).opacity) > 0.1)
+          .map((label) => label.querySelector('strong')?.textContent),
+      ),
+    )
+    .toEqual(['Komunitní zahrada Troja']);
+  await page.close();
+});
+
 test('no visible text is smaller than 12 px, also in a low window', async ({
   page,
 }) => {

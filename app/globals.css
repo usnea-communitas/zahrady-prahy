@@ -891,7 +891,14 @@ textarea:focus-visible {
   filter: saturate(1.12) brightness(1.08);
   transform: rotate(-6deg) scale(1.12) translateY(-1px);
 }
-.garden-marker:hover .marker-label,
+/* Only a real pointer shows a label on hover: a tap leaves :hover stuck on
+ * touch screens. */
+@media (hover: hover) {
+  .garden-marker:hover .marker-label {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
 .garden-marker:focus-visible .marker-label {
   transform: translate(-50%, 0);
   opacity: 1;

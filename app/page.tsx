@@ -1546,7 +1546,7 @@ export default function Home({
         <footer className="map-footer">
           <output className="result-count">
             <i aria-hidden="true" />{' '}
-            {t.footer.discovered(filteredGardens.length)}
+            {t.footer.count(filteredGardens.length, gardens.length)}
           </output>
           <div className="footer-meta">
             <a
