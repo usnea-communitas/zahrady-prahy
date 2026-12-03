@@ -69,7 +69,7 @@
   }
   .map-experience .header-actions button,
   .map-experience .header-actions .glass-button,
-  .map-experience .header-actions .add-button,
+  .map-experience .header-actions .scope-button,
   .map-experience .header-actions .header-sound {
     width: 42px !important;
     height: 42px !important;
@@ -317,18 +317,18 @@
  * column may shrink below its longest word; a word that still does not fit
  * breaks instead of widening the dialog. */
 @media (max-width: 720px) {
-  .add-garden-dialog,
+  .scope-dialog,
   .about-dialog {
     grid-template-columns: minmax(0, 1fr);
     padding: 28px 24px;
   }
-  .add-garden-dialog [data-slot='dialog-title'],
+  .scope-dialog [data-slot='dialog-title'],
   .about-dialog [data-slot='dialog-title'] {
     font-size: clamp(30px, 9.5vw, 44px);
     overflow-wrap: break-word;
   }
   /* The label wraps before it reaches the close button in the corner. */
-  .add-garden-dialog .dialog-eyebrow,
+  .scope-dialog .dialog-eyebrow,
   .about-dialog .dialog-eyebrow {
     max-width: calc(100% - 44px);
   }

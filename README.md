@@ -237,10 +237,10 @@ What is live today:
 
 Deliberate gaps and what comes next:
 
-- **The suggestion form is intentionally disabled.** The "Add a place" button
-  opens an honest notice that tips are not accepted yet, because there is no
-  storage and no review process; there is no fake "sent" state. Suggestions
-  arrive through GitHub issues and pull requests instead.
+- **The atlas is a selection, not a complete list.** The "Why 13 gardens?"
+  button says so; there is no suggestion form and no fake "sent" state,
+  because there is no storage and no review process. Suggestions arrive
+  through GitHub issues and pull requests instead.
 - Visiting facts need periodic re-verification; the check date is shown in
   every detail panel. On the 3rd of every month a workflow
   ([`source-check.yml`](.github/workflows/source-check.yml), run by

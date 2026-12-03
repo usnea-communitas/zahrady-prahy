@@ -126,8 +126,8 @@ const en = {
     filters: 'Filters',
     filtersLabel: (active: number) =>
       `Filters${active ? `, ${active} active` : ''}`,
-    add: 'Add a place · soon',
-    addLabel: 'Adding gardens is being prepared',
+    scope: 'Why 13 gardens?',
+    scopeLabel: 'Why the atlas shows 13 gardens',
   },
   sound: {
     play: 'Play the soundscape Gardens above the Vltava',
@@ -213,11 +213,11 @@ const en = {
     legendTitle: 'Character of the place',
     note: 'Illustrated atlas · positions on the drawing are approximate.',
   },
-  addDialog: {
-    eyebrow: 'The map grows step by step',
-    title: 'Suggestions are being prepared.',
+  scopeDialog: {
+    eyebrow: 'A selection, not a full list',
+    title: 'Why 13 gardens?',
     description:
-      'New places can be suggested once their storage and personal review are ready. For now we accept no tips and no contact details here.',
+      'The atlas is an illustrated selection of thirteen Prague community gardens, not a complete list. Each has its own illustration and visiting facts checked against public sources, so we keep the number small and the facts precise. Prague has more community gardens than these.',
     back: 'Back to exploring',
   },
   aboutDialog: {
@@ -230,8 +230,8 @@ const en = {
     step1Text: 'Search by name, district or features.',
     step2Title: 'Open a place',
     step2Text: 'See the illustration, the source and the real location.',
-    step3Title: 'New places, gradually',
-    step3Text: 'Accepting and reviewing your tips is being prepared.',
+    step3Title: 'A selection of 13',
+    step3Text: 'Not a full list: every fact has a source and a check date.',
   },
   dialog: {
     close: 'Close',
@@ -297,8 +297,8 @@ const cs: Dictionary = {
       active
         ? `Filtry, ${active} ${plural(active, { one: 'aktivní', few: 'aktivní', many: 'aktivních' })}`
         : 'Filtry',
-    add: 'Přidat místo · brzy',
-    addLabel: 'Přidávání zahrad připravujeme',
+    scope: 'Proč 13 zahrad?',
+    scopeLabel: 'Proč atlas ukazuje 13 zahrad',
   },
   sound: {
     play: 'Přehrát zvukovou krajinu Zahrady nad Vltavou',
@@ -387,11 +387,11 @@ const cs: Dictionary = {
     legendTitle: 'Charakter místa',
     note: 'Ilustrovaný atlas · polohy na kresbě jsou orientační.',
   },
-  addDialog: {
-    eyebrow: 'Mapa roste postupně',
-    title: 'Přijímání tipů připravujeme.',
+  scopeDialog: {
+    eyebrow: 'Výběr, ne úplný seznam',
+    title: 'Proč 13 zahrad?',
     description:
-      'Nová místa bude možné navrhovat, až bude připravené jejich ukládání a osobní schvalování. Zatím zde žádné tipy ani kontaktní údaje nepřijímáme.',
+      'Atlas je ilustrovaný výběr třinácti pražských komunitních zahrad, ne úplný seznam. Každá má vlastní ilustraci a údaje o návštěvě ověřené ve veřejných zdrojích, proto jich je méně a raději přesně. Komunitních zahrad je v Praze víc.',
     back: 'Zpět k objevování',
   },
   aboutDialog: {
@@ -404,8 +404,8 @@ const cs: Dictionary = {
     step1Text: 'Hledejte podle názvu, čtvrti nebo vlastností.',
     step2Title: 'Rozklikněte místo',
     step2Text: 'Prohlédněte si ilustraci, zdroj a skutečnou polohu.',
-    step3Title: 'Nová místa postupně',
-    step3Text: 'Přijímání a schvalování vašich tipů připravujeme.',
+    step3Title: 'Výběr 13 zahrad',
+    step3Text: 'Ne úplný seznam: každý údaj má zdroj a datum ověření.',
   },
   dialog: {
     close: 'Zavřít',

@@ -249,9 +249,24 @@ await test('no fake submission confirmation or personal-data collection remains'
   assert.ok(!page.includes('Tip jsme přijali'));
   assert.ok(!dictionary.includes('Tip jsme přijali'));
   assert.ok(!page.includes('name="gardenEmail"'));
-  assert.ok(page.includes('t.addDialog.title'));
-  assert.ok(dictionary.includes('Přijímání tipů připravujeme.'));
-  assert.ok(dictionary.includes('Suggestions are being prepared.'));
+  assert.ok(page.includes('t.scopeDialog.title'));
+  assert.ok(dictionary.includes('Proč 13 zahrad?'));
+  assert.ok(dictionary.includes('Why 13 gardens?'));
+});
+await test('the atlas makes no undated promise ("soon", "being prepared")', () => {
+  const dictionary = readFileSync(
+    new URL('../lib/i18n.ts', import.meta.url),
+    'utf8',
+  );
+  for (const promise of [
+    '· soon',
+    '· brzy',
+    'being prepared',
+    'připravujeme',
+    'gradually',
+    'postupně',
+  ])
+    assert.ok(!dictionary.includes(promise), promise);
 });
 await test('boat corridor uses a stroked luminance mask rather than stroke inside clipPath', () => {
   const layer = readFileSync(

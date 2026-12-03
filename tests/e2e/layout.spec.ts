@@ -364,11 +364,11 @@ async function dialogOverflow(page: Page) {
   });
 }
 
-/* The "Add a place" dialog ran past the right edge of a 390 px phone in Czech
- * (found on 12 November 2026). */
+/* The first dialog (then "Add a place", now "Why 13 gardens?") ran past the right
+ * edge of a 390 px phone in Czech (found on 12 November 2026). */
 for (const [path, names] of [
-  ['/', ['Add a place · soon', 'About the map Zahrady Prahy']],
-  ['/cs/', ['Přidat místo · brzy', 'O mapě Zahrady Prahy']],
+  ['/', ['Why 13 gardens?', 'About the map Zahrady Prahy']],
+  ['/cs/', ['Proč 13 zahrad?', 'O mapě Zahrady Prahy']],
 ] as const) {
   for (const width of [320, 360, 390, 430]) {
     test(`both dialogs fit inside a ${width} px phone (${path})`, async ({

@@ -165,7 +165,7 @@ body {
 }
 .header-actions button,
 .header-actions .glass-button,
-.header-actions .add-button,
+.header-actions .scope-button,
 .header-actions .header-sound {
   background: var(--color-bone) !important;
   color: var(--color-ink) !important;
@@ -187,14 +187,14 @@ body {
 }
 .header-actions button:hover,
 .header-actions .glass-button:hover,
-.header-actions .add-button:hover,
+.header-actions .scope-button:hover,
 .header-actions button[aria-pressed='true'],
 .header-actions .glass-button[aria-expanded='true'] {
   background: var(--color-vellum) !important;
   border-color: var(--gallery-line) !important;
   transform: none;
 }
-.header-actions .add-button {
+.header-actions .scope-button {
   border-color: var(--gallery-line) !important;
 }
 .header-actions button > svg {
@@ -604,7 +604,7 @@ body {
   color: var(--color-graphite);
 }
 .about-dialog,
-.add-garden-dialog {
+.scope-dialog {
   background: var(--color-bone);
   border: 1px solid var(--gallery-line);
   border-radius: var(--radius-cards);
@@ -613,7 +613,7 @@ body {
   padding: 40px;
 }
 .about-dialog [data-slot='dialog-title'],
-.add-garden-dialog [data-slot='dialog-title'] {
+.scope-dialog [data-slot='dialog-title'] {
   font: 400 52px/1 var(--font-davinci);
   letter-spacing: -0.47px;
   color: var(--color-ink);
@@ -658,7 +658,7 @@ body {
   color: var(--color-graphite);
 }
 .about-dialog [data-slot='dialog-close'],
-.add-garden-dialog [data-slot='dialog-close'] {
+.scope-dialog [data-slot='dialog-close'] {
   background: var(--color-bone);
   border-color: var(--gallery-line);
   border-radius: 50%;
@@ -669,7 +669,7 @@ body {
   color: var(--color-ink);
 }
 .about-dialog [data-slot='dialog-close'] svg,
-.add-garden-dialog [data-slot='dialog-close'] svg {
+.scope-dialog [data-slot='dialog-close'] svg {
   width: 18px;
   height: 18px;
 }
@@ -678,7 +678,7 @@ body {
 .garden-directory button:focus-visible,
 .garden-directory a:focus-visible,
 .about-dialog button:focus-visible,
-.add-garden-dialog button:focus-visible {
+.scope-dialog button:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
@@ -738,7 +738,7 @@ body {
     gap: 6px;
   }
   .header-actions .glass-button,
-  .header-actions .add-button {
+  .header-actions .scope-button {
     padding-inline: 12px;
   }
 }
@@ -747,7 +747,7 @@ body {
     display: none;
   }
   .header-actions .glass-button,
-  .header-actions .add-button {
+  .header-actions .scope-button {
     width: var(--gallery-control-size);
     padding: 0 !important;
   }
@@ -844,7 +844,7 @@ body {
 .search-shell,
 .header-actions button,
 .header-actions .glass-button,
-.header-actions .add-button,
+.header-actions .scope-button,
 .header-actions .header-sound,
 .filter-tray,
 .map-navigation {
@@ -865,7 +865,7 @@ body {
 }
 .header-actions button:hover,
 .header-actions .glass-button:hover,
-.header-actions .add-button:hover,
+.header-actions .scope-button:hover,
 .header-actions button[aria-pressed='true'],
 .header-actions .glass-button[aria-expanded='true'],
 .filter-tray button:hover,

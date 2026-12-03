@@ -1,6 +1,6 @@
 'use client';
 
-// The atlas's two dialogs: "Add a place" and "About". They and Base UI's dialog
+// The atlas's two dialogs: "Why 13 gardens?" and "About". They and Base UI's dialog
 // code load when a dialog is wanted (app/page.tsx), not with the atlas, so a
 // first visit does not download or run them.
 import { ArrowRight, Flower2, Leaf, Search, Sprout, Wheat } from 'lucide-react';
@@ -18,38 +18,35 @@ import type { Dictionary } from '@/lib/i18n';
 
 type Props = {
   t: Dictionary;
-  addOpen: boolean;
-  onAddOpenChange: (open: boolean) => void;
+  scopeOpen: boolean;
+  onScopeOpenChange: (open: boolean) => void;
   aboutOpen: boolean;
   onAboutOpenChange: (open: boolean) => void;
 };
 
 export default function AtlasDialogs({
   t,
-  addOpen,
-  onAddOpenChange,
+  scopeOpen,
+  onScopeOpenChange,
   aboutOpen,
   onAboutOpenChange,
 }: Props) {
   return (
     <>
-      <Dialog open={addOpen} onOpenChange={onAddOpenChange}>
-        <DialogContent
-          className="add-garden-dialog"
-          closeLabel={t.dialog.close}
-        >
+      <Dialog open={scopeOpen} onOpenChange={onScopeOpenChange}>
+        <DialogContent className="scope-dialog" closeLabel={t.dialog.close}>
           <DialogHeader>
             <span className="dialog-eyebrow">
-              <Sprout /> {t.addDialog.eyebrow}
+              <Sprout /> {t.scopeDialog.eyebrow}
             </span>
-            <DialogTitle>{t.addDialog.title}</DialogTitle>
-            <DialogDescription>{t.addDialog.description}</DialogDescription>
+            <DialogTitle>{t.scopeDialog.title}</DialogTitle>
+            <DialogDescription>{t.scopeDialog.description}</DialogDescription>
           </DialogHeader>
           <Button
             className="dialog-primary"
-            onClick={() => onAddOpenChange(false)}
+            onClick={() => onScopeOpenChange(false)}
           >
-            {t.addDialog.back} <ArrowRight />
+            {t.scopeDialog.back} <ArrowRight />
           </Button>
         </DialogContent>
       </Dialog>
