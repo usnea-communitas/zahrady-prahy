@@ -174,8 +174,12 @@ const en = {
     sourceLink: 'Source and visiting information',
   },
   footer: {
-    discovered: (count: number) =>
-      `${count} ${count === 1 ? 'place discovered' : 'places discovered'}`,
+    /* The whole atlas, or how many of it a search or filter leaves: never
+     * "discovered", which a phone showing five markers would contradict. */
+    count: (shown: number, total: number) =>
+      shown === total
+        ? `${total} ${total === 1 ? 'place' : 'places'} in the atlas`
+        : `${shown} of ${total} places`,
     motionSystem: 'Motion reduced by your system',
     motionSystemTitle: 'Motion is off according to your system settings',
     motionResume: 'Animate the map',
@@ -345,12 +349,10 @@ const cs: Dictionary = {
     sourceLink: 'Zdroj a informace o návštěvě',
   },
   footer: {
-    discovered: (count: number) =>
-      `${count} ${plural(count, {
-        one: 'objevené místo',
-        few: 'objevená místa',
-        many: 'objevených míst',
-      })}`,
+    count: (shown: number, total: number) =>
+      shown === total
+        ? `${total} ${plural(total, { one: 'místo', few: 'místa', many: 'míst' })} v atlasu`
+        : `${shown} z ${total} míst`,
     motionSystem: 'Pohyb omezen systémem',
     motionSystemTitle: 'Pohyb je vypnutý podle nastavení systému',
     motionResume: 'Rozpohybovat mapu',

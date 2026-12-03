@@ -6,6 +6,14 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 1.4.1 — 2026-12-03 — one label at a time, and a count that is true
+
+Two small things found in the walk-through of 1 December 2026, on a phone.
+
+- **One label at a time on a phone.** Choosing Troja moved the map so that Na Polské slid under the resting pointer, and its hover label covered Troja's. On phones, upright or sideways, only the chosen garden's label now shows while a garden is open (a label reached with the keyboard still shows), and on touch screens a tap no longer leaves a hover label behind.
+- **The count says what it counts.** The footer said "13 places discovered" while a phone shows five markers at first. It now says "13 places in the atlas" („13 míst v atlasu“), and "5 of 13 places" when a search or filter narrows the list, the same words as the list of places.
+- **Source read by hand.** The Archiweb (ČTK) article on Na Pláni park, which GitHub's servers cannot reach, was read again on 3 December 2026 and still says the same (source check of 3 December 2026).
+
 ## 1.4.0 — 2026-12-03 — why 13 gardens
 
 The atlas says what it is: a selection of 13 gardens, not a full list.

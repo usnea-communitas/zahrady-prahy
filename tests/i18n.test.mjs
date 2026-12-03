@@ -60,8 +60,10 @@ await test('counted phrases agree with their number in both languages', () => {
   assert.equal(dictionaries.cs.header.placesCount(13), '13 míst');
   assert.equal(plural(0, { one: 'a', few: 'b', many: 'c' }), 'c');
   assert.equal(plural(5, { one: 'a', few: 'b', many: 'c' }), 'c');
-  assert.equal(dictionaries.cs.footer.discovered(2), '2 objevená místa');
-  assert.equal(dictionaries.en.footer.discovered(2), '2 places discovered');
+  assert.equal(dictionaries.cs.footer.count(13, 13), '13 míst v atlasu');
+  assert.equal(dictionaries.cs.footer.count(2, 13), '2 z 13 míst');
+  assert.equal(dictionaries.en.footer.count(13, 13), '13 places in the atlas');
+  assert.equal(dictionaries.en.footer.count(2, 13), '2 of 13 places');
 });
 await test('the verification date is formatted per language without touching the stored value', () => {
   assert.equal(formatDate('2026-09-06', 'cs'), '6. 9. 2026');
