@@ -9,6 +9,9 @@ import {
   normalizeSearch,
   filterOptions,
   navigationUrl,
+  mapyUrl,
+  distanceKm,
+  nearestGardens,
   tagLabels,
   thumbnailUrl,
   illustrationSrcSet,
@@ -209,11 +212,40 @@ await test('search understands Czech and English words alike', () => {
 await test('search also finds what the descriptions mention, in both languages', () => {
   const ids = (query) =>
     gardens.filter((garden) => matchesSearch(garden, query)).map((g) => g.id);
-  assert.deepEqual(ids('pizza'), ['mecislavka']);
+  // no source names the pizza oven an earlier description had
+  assert.deepEqual(ids('pizza'), []);
   assert.deepEqual(ids('beehives'), ['velky-haj']);
   assert.deepEqual(ids('včelí'), ['velky-haj']);
   assert.deepEqual(ids('yurt'), ['na-polske']);
   assert.deepEqual(ids('typí'), ['troja']);
+});
+await test('search finds what the sources say about a place, never an admitted gap', () => {
+  const ids = (query) =>
+    gardens.filter((garden) => matchesSearch(garden, query)).map((g) => g.id);
+  assert.deepEqual(ids('slepice'), ['metrofarm']);
+  assert.deepEqual(ids('hens'), ['metrofarm']);
+  assert.deepEqual(ids('Kobylisy'), ['troja']);
+  assert.deepEqual(ids('malesicka'), ['zizkovska-zahradka']);
+  assert.deepEqual(ids('step-free'), []);
+});
+await test('the nearest gardens come from real coordinates, and an approximate place says so', () => {
+  const garden = (id) => gardens.find((item) => item.id === id);
+  assert.deepEqual(
+    nearestGardens(garden('metrofarm')).map((item) => item.garden.id),
+    ['troja', 'prazelenina', 'na-polske'],
+  );
+  // Troja and MetroFarm: 0.0146° of latitude and 0.0069° of longitude apart
+  const km = distanceKm(garden('troja'), garden('metrofarm'));
+  assert.ok(km > 1.65 && km < 1.75, String(km));
+  for (const from of gardens) {
+    for (const { garden: other, approximate } of nearestGardens(from, 12)) {
+      assert.notEqual(other.id, from.id);
+      assert.equal(
+        approximate,
+        Boolean(from.locationStatus) || Boolean(other.locationStatus),
+      );
+    }
+  }
 });
 await test('compost includes MetroFarm and courtyard does not include Vidimova', () => {
   const metrofarm = gardens.find((garden) => garden.id === 'metrofarm');
@@ -229,6 +261,13 @@ await test('navigation uses geographic coordinates, never the artistic marker po
   for (const garden of gardens) {
     const link = new URL(navigationUrl(garden));
     assert.equal(link.searchParams.get('query'), `${garden.lat},${garden.lon}`);
+    // Mapy.com takes the longitude first
+    const mapy = new URL(mapyUrl(garden));
+    assert.equal(mapy.host, 'mapy.com');
+    assert.equal(
+      mapy.searchParams.get('center'),
+      `${garden.lon},${garden.lat}`,
+    );
   }
 });
 await test('western and eastern places stay on their respective sides of the illustrated river', () => {

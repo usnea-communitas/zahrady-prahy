@@ -98,6 +98,8 @@ const en = {
     markersLegend: 'Gardens on the map',
     markerLabel: (name: string, district: string, category: string) =>
       `${name}, ${district}, ${category}, open details`,
+    markWant: 'you want to visit',
+    markBeen: 'visited',
     planeRole: 'interactive map',
     planeLabel:
       'Map: arrow keys pan, plus and minus zoom, the 0 key shows the whole map',
@@ -167,7 +169,20 @@ const en = {
     disclaimer:
       'According to the listed sources. Check for changes before you go; the position on the drawing is approximate',
     disclaimerAlsoApprox: ' (so is the location)',
-    openInMap: 'Open in a map',
+    openInMap: 'Google Maps',
+    openInMapLabel: 'Google Maps: open the real location',
+    openInMapy: 'Mapy.com',
+    openInMapyLabel: 'Mapy.com: open the real location',
+    marksLabel: 'My gardens, kept only in this browser',
+    want: 'Want to visit',
+    been: 'Visited',
+    nearby: 'Nearest gardens',
+    nearbyNote: 'Distances are as the crow flies.',
+    distance: (km: number, approximate: boolean) =>
+      `${approximate ? 'about ' : ''}${km.toFixed(1)} km`,
+    print: 'Print this garden for the road',
+    pastSeason:
+      'This season is over and the atlas has no newer information yet.',
     share: 'Copy a link to this garden',
     shareCopied: 'Link copied.',
     shareFallback: 'You can copy the link from the address bar.',
@@ -196,6 +211,30 @@ const en = {
     summary: (shown: number, total: number) => `${shown} of ${total} places`,
     noMatch: 'No place matches your selection. Try removing a filter.',
     footnote: 'Pick a place and plan your visit.',
+    marks: (been: number, want: number, total: number) =>
+      been === total
+        ? `You have visited all ${total} gardens.`
+        : [
+            been ? `visited: ${been} of ${total}` : '',
+            want ? `want to visit: ${want}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+  },
+  /* What the sources' own schedules say about today (lib/today.ts). */
+  today: {
+    weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    day: (weekday: string, day: number, month: number) =>
+      `${weekday} ${day} ${englishMonths[month - 1]}`,
+    title: 'Open today',
+    nextTitle: (day: string) => `Next open: ${day}`,
+    now: 'now',
+    openToday: 'Today',
+    openNext: 'Next time',
+    holiday:
+      'On public holidays and between Christmas and New Year, check with the garden first.',
+    freely: 'Freely open all year:',
+    note: 'By the schedules the sources publish. No schedule does not mean closed.',
   },
   caption: {
     title: 'Zahrady Prahy',
@@ -237,6 +276,15 @@ const en = {
     step3Title: 'A selection of 13',
     step3Text: 'Not a full list: every fact has a source and a check date.',
   },
+  offline: {
+    title: 'The atlas in your pocket',
+    text: 'Save the whole atlas in this browser and it opens without a signal too, on the way to a garden. About 3 MB; the music stays online.',
+    save: 'Save for offline use',
+    saving: 'Saving…',
+    saved: 'Saved. The atlas now opens without a signal.',
+    remove: 'Delete the saved copy',
+    failed: 'The atlas could not be saved. Please try again.',
+  },
   dialog: {
     close: 'Close',
   },
@@ -270,6 +318,8 @@ const cs: Dictionary = {
     markersLegend: 'Zahrady na mapě',
     markerLabel: (name: string, district: string, category: string) =>
       `${name}, ${district}, ${category}, otevřít detail`,
+    markWant: 'chcete navštívit',
+    markBeen: 'navštíveno',
     planeRole: 'interaktivní mapa',
     planeLabel:
       'Mapa: šipkami posun, plus a minus přiblížení, klávesou 0 celá mapa',
@@ -342,7 +392,19 @@ const cs: Dictionary = {
     disclaimer:
       'Podle uvedených zdrojů. Před cestou ověřte případné změny; poloha na kresbě je orientační',
     disclaimerAlsoApprox: ' (také přibližná)',
-    openInMap: 'Otevřít v mapě',
+    openInMap: 'Google Mapy',
+    openInMapLabel: 'Google Mapy: otevřít skutečnou polohu',
+    openInMapy: 'Mapy.com',
+    openInMapyLabel: 'Mapy.com: otevřít skutečnou polohu',
+    marksLabel: 'Moje zahrady, uložené jen v tomto prohlížeči',
+    want: 'Chci navštívit',
+    been: 'Navštíveno',
+    nearby: 'Nejbližší zahrady',
+    nearbyNote: 'Vzdálenosti jsou vzdušnou čarou.',
+    distance: (km: number, approximate: boolean) =>
+      `${approximate ? 'asi ' : ''}${km.toFixed(1).replace('.', ',')} km`,
+    print: 'Vytisknout zahradu na cestu',
+    pastSeason: 'Tato sezona už skončila a novější údaj atlas zatím nemá.',
     share: 'Zkopírovat odkaz na zahradu',
     shareCopied: 'Odkaz zkopírován.',
     shareFallback: 'Odkaz můžete zkopírovat z adresního řádku.',
@@ -368,6 +430,29 @@ const cs: Dictionary = {
     summary: (shown: number, total: number) => `${shown} z ${total} míst`,
     noMatch: 'Žádné místo neodpovídá výběru. Zkuste ubrat některý filtr.',
     footnote: 'Vyberte místo a naplánujte si návštěvu.',
+    marks: (been: number, want: number, total: number) =>
+      been === total
+        ? `Navštívili jste všech ${total} zahrad.`
+        : [
+            been ? `navštíveno: ${been} z ${total}` : '',
+            want ? `chci navštívit: ${want}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
+  },
+  today: {
+    weekdays: ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'],
+    day: (weekday: string, day: number, month: number) =>
+      `${weekday} ${day}. ${month}.`,
+    title: 'Dnes otevřeno',
+    nextTitle: (day: string) => `Nejbližší otevřeno: ${day}`,
+    now: 'právě teď',
+    openToday: 'Dnes',
+    openNext: 'Nejblíže',
+    holiday:
+      'O svátcích a mezi Vánoci a Novým rokem se předem zeptejte v zahradě.',
+    freely: 'Volně přístupné po celý rok:',
+    note: 'Podle rozvrhů, které uvádějí zdroje. Kde rozvrh chybí, neznamená to zavřeno.',
   },
   caption: {
     title: 'Zahrady Prahy',
@@ -408,6 +493,15 @@ const cs: Dictionary = {
     step2Text: 'Prohlédněte si ilustraci, zdroj a skutečnou polohu.',
     step3Title: 'Výběr 13 zahrad',
     step3Text: 'Ne úplný seznam: každý údaj má zdroj a datum ověření.',
+  },
+  offline: {
+    title: 'Atlas do kapsy',
+    text: 'Uložte si celý atlas do tohoto prohlížeče a otevře se i bez signálu, cestou do zahrady. Asi 3 MB; hudba zůstává na internetu.',
+    save: 'Uložit pro použití bez signálu',
+    saving: 'Ukládám…',
+    saved: 'Uloženo. Atlas se teď otevře i bez signálu.',
+    remove: 'Smazat uloženou kopii',
+    failed: 'Atlas se nepodařilo uložit. Zkuste to prosím znovu.',
   },
   dialog: {
     close: 'Zavřít',

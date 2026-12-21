@@ -44,7 +44,11 @@ await test('no English string contains Czech diacritics except deliberate proper
     if (allowed.has(key)) continue;
     const value = get(dictionaries.en, key);
     const sample =
-      typeof value === 'function' ? value('Name', 'Prague 1', 3) : value;
+      typeof value !== 'function'
+        ? value
+        : key === 'preview.distance'
+          ? value(1.5, true)
+          : value('Name', 'Prague 1', 3);
     assert.doesNotMatch(
       String(sample),
       /[ěščřžýáíéúůťďňĚŠČŘŽÝÁÍÉÚŮŤĎŇ]/,
@@ -64,6 +68,12 @@ await test('counted phrases agree with their number in both languages', () => {
   assert.equal(dictionaries.cs.footer.count(2, 13), '2 z 13 míst');
   assert.equal(dictionaries.en.footer.count(13, 13), '13 places in the atlas');
   assert.equal(dictionaries.en.footer.count(2, 13), '2 of 13 places');
+  assert.equal(dictionaries.cs.preview.distance(1.7, false), '1,7 km');
+  assert.equal(dictionaries.cs.preview.distance(3.58, true), 'asi 3,6 km');
+  assert.equal(
+    dictionaries.cs.directory.marks(2, 1, 13),
+    'navštíveno: 2 z 13 · chci navštívit: 1',
+  );
 });
 await test('the verification date is formatted per language without touching the stored value', () => {
   assert.equal(formatDate('2026-09-06', 'cs'), '6. 9. 2026');

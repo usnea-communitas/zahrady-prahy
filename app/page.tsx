@@ -13,8 +13,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import Image from '@/components/ui/image';
+import { OpeningNote, PastSeasonNote, TodayBoard } from '@/components/today';
 import {
   ArrowRight,
+  Bookmark,
   List,
   Navigation,
   Share2,
@@ -29,6 +31,7 @@ import {
   Music2,
   Pause,
   Play,
+  Printer,
   Search,
   SlidersHorizontal,
   Sprout,
@@ -64,7 +67,9 @@ import {
   filterGardenCatalogue,
   ILLUSTRATION_SIZES,
   illustrationSrcSet,
+  mapyUrl,
   navigationUrl,
+  nearestGardens,
   tagLabels,
   thumbnailUrl,
   type GardenCategory,
@@ -77,6 +82,14 @@ import {
   visitFacts,
 } from '@/lib/garden-visits';
 import { formatDate } from '@/lib/i18n';
+import {
+  countMarks,
+  MY_GARDENS_KEY,
+  parseMyGardens,
+  toggleMark,
+  type GardenMark,
+  type MyGardens,
+} from '@/lib/my-gardens';
 
 const gardenCategoryIcons = {
   community: Sprout,
@@ -216,6 +229,7 @@ export default function Home({
     '',
   );
   const [revealRequest, setRevealRequest] = useState(0);
+  const [myGardens, setMyGardens] = useState<MyGardens>({});
   /** The garden whose detail text has been scrolled up to the close button. */
   const [scrolledPreview, setScrolledPreview] = useState<string | null>(null);
   const [preferencesReady, setPreferencesReady] = useState(false);
@@ -264,6 +278,7 @@ export default function Home({
   }, [locale, selectedGarden]);
   const selectedVisit = selectedGarden?.visit ?? null;
   const isSoundPlaying = soundState === 'playing';
+  const marks = countMarks(myGardens);
   const isMotionPaused = motionPaused || prefersReducedMotion;
 
   /* oxlint-disable react/react-compiler -- Browser-only preferences and URL state must be restored after SSR hydration. */
@@ -395,6 +410,39 @@ export default function Home({
     [updateNavigation],
   );
 
+  // The visitor's own marks, also when they change in another tab.
+  useEffect(() => {
+    const read = () => {
+      try {
+        setMyGardens(
+          parseMyGardens(
+            localStorage.getItem(MY_GARDENS_KEY),
+            gardens.map((garden) => garden.id),
+          ),
+        );
+      } catch {
+        /* Storage can be unavailable; the marks then last for this visit. */
+      }
+    };
+    read();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === MY_GARDENS_KEY || event.key === null) read();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  function markGarden(mark: GardenMark) {
+    if (!selectedGarden) return;
+    const next = toggleMark(myGardens, selectedGarden.id, mark);
+    setMyGardens(next);
+    try {
+      localStorage.setItem(MY_GARDENS_KEY, JSON.stringify(next));
+    } catch {
+      /* Storage can be unavailable; the marks then last for this visit. */
+    }
+  }
+
   async function shareGarden() {
     if (!selectedGarden) return;
     const url = gardenShareUrl(
@@ -402,12 +450,35 @@ export default function Home({
       selectedGarden.id,
       locale,
     );
+    // A phone has its own share sheet; elsewhere the link is copied.
+    if (
+      typeof navigator.share === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      try {
+        await navigator.share({ title: selectedGarden.name, url: url.href });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError')
+          return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url.href);
       setShareStatus('copied');
     } catch {
       setShareStatus('fallback');
     }
+  }
+
+  /** A neighbour may be hidden by the search or a filter: show the whole
+   * atlas again, or its panel could not open. */
+  function openNearby(id: string) {
+    if (!filteredGardens.some((garden) => garden.id === id)) resetFilters();
+    // the garden first opened stays the place the focus returns to
+    const returnTarget = lastFocusRef.current;
+    selectGarden(id);
+    lastFocusRef.current = returnTarget;
   }
 
   function resetFilters() {
@@ -1214,6 +1285,14 @@ export default function Home({
               ? ` · ${categoryLabels[categoryFilter][locale]}`
               : ''}
           </p>
+          {(marks.been > 0 || marks.want > 0) && (
+            <p className="directory-marks">
+              {t.directory.marks(marks.been, marks.want, gardens.length)}
+            </p>
+          )}
+          {listOpen && !query && !categoryFilter && !activeFilters.size && (
+            <TodayBoard onSelect={selectGarden} />
+          )}
           {(query || categoryFilter || activeFilters.size > 0) && (
             <button
               className="text-action"
@@ -1247,6 +1326,14 @@ export default function Home({
                     <strong lang="cs">{garden.name}</strong>
                     <small>
                       {garden.district} · {garden.area[locale]}
+                      {myGardens[garden.id] && (
+                        <>
+                          {' · '}
+                          {myGardens[garden.id] === 'been'
+                            ? t.map.markBeen
+                            : t.map.markWant}
+                        </>
+                      )}
                     </small>
                   </span>
                   <ArrowRight />
@@ -1315,6 +1402,7 @@ export default function Home({
             {filteredGardens.map((garden) => {
               const isSelected = selectedId === garden.id;
               const position = garden.artPosition;
+              const mark = myGardens[garden.id];
               const CategoryIcon = gardenCategoryIcons[garden.category];
 
               return (
@@ -1334,17 +1422,29 @@ export default function Home({
                     } as CSSProperties
                   }
                   onClick={() => selectGarden(garden.id)}
-                  aria-label={t.map.markerLabel(
+                  aria-label={`${t.map.markerLabel(
                     garden.name,
                     garden.district,
                     categoryLabels[garden.category][locale],
-                  )}
+                  )}${
+                    mark
+                      ? `, ${mark === 'been' ? t.map.markBeen : t.map.markWant}`
+                      : ''
+                  }`}
                   aria-pressed={isSelected}
                 >
                   <span className="marker-aura" aria-hidden="true" />
                   <span className="marker-core" aria-hidden="true">
                     <CategoryIcon />
                   </span>
+                  {mark && (
+                    <span
+                      className={`marker-mark is-${mark}`}
+                      aria-hidden="true"
+                    >
+                      {mark === 'been' ? <Check /> : <Bookmark />}
+                    </span>
+                  )}
                   <span className="marker-label">
                     <strong>{garden.name}</strong>{' '}
                     <small>
@@ -1461,6 +1561,23 @@ export default function Home({
                     <li key={tag}>{tagLabels[tag][locale]}</li>
                   ))}
                 </ul>
+                <fieldset className="garden-marks">
+                  <legend className="sr-only">{t.preview.marksLabel}</legend>
+                  <button
+                    type="button"
+                    aria-pressed={myGardens[selectedGarden.id] === 'want'}
+                    onClick={() => markGarden('want')}
+                  >
+                    <Bookmark /> {t.preview.want}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={myGardens[selectedGarden.id] === 'been'}
+                    onClick={() => markGarden('been')}
+                  >
+                    <Check /> {t.preview.been}
+                  </button>
+                </fieldset>
                 {selectedVisit && (
                   <div className="visit-note">
                     <div className="visit-note-heading">
@@ -1479,6 +1596,10 @@ export default function Home({
                             {fact.text[locale]}
                             {fact.appliesTo && (
                               <small>{fact.appliesTo[locale]}</small>
+                            )}
+                            <PastSeasonNote fact={fact} />
+                            {key === 'hours' && (
+                              <OpeningNote gardenId={selectedGarden.id} />
                             )}
                           </dd>
                         </div>
@@ -1505,14 +1626,47 @@ export default function Home({
                     </div>
                   </div>
                 )}
+                <section className="nearby" aria-labelledby="nearby-title">
+                  <h3 id="nearby-title">{t.preview.nearby}</h3>
+                  <ul>
+                    {nearestGardens(selectedGarden).map(
+                      ({ garden, km, approximate }) => (
+                        <li key={garden.id}>
+                          <a
+                            href={routePath({ locale, gardenId: garden.id })}
+                            onClick={(event) => {
+                              if (!isPlainClick(event)) return;
+                              event.preventDefault();
+                              openNearby(garden.id);
+                            }}
+                          >
+                            <span lang="cs">{garden.name}</span>
+                            <small>{t.preview.distance(km, approximate)}</small>
+                          </a>
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                  <p>{t.preview.nearbyNote}</p>
+                </section>
                 <div className="preview-actions">
                   <a
                     className="preview-button"
                     href={navigationUrl(selectedGarden)}
                     target="_blank"
                     rel="noreferrer"
+                    aria-label={t.preview.openInMapLabel}
                   >
                     <Navigation /> {t.preview.openInMap}
+                  </a>
+                  <a
+                    className="preview-button"
+                    href={mapyUrl(selectedGarden)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={t.preview.openInMapyLabel}
+                  >
+                    {t.preview.openInMapy}
                   </a>
                   <button
                     type="button"
@@ -1538,6 +1692,13 @@ export default function Home({
                 >
                   {t.preview.sourceLink} <ArrowRight />
                 </a>
+                <button
+                  type="button"
+                  className="source-link print-link"
+                  onClick={() => window.print()}
+                >
+                  {t.preview.print} <Printer />
+                </button>
               </div>
             </div>
           </aside>

@@ -59,7 +59,7 @@ test('a garden link opens the garden in place, and a held key leaves it to the b
   const errors = collectErrors(page);
   await openAtlas(page);
   await page.locator('button[aria-controls="garden-list"]').click();
-  const link = page.locator('#garden-list li a').first();
+  const link = page.locator('#garden-list > ul a').first();
   const href = await link.getAttribute('href');
   await link.click();
   await expect(page.locator('.garden-preview')).toBeVisible();

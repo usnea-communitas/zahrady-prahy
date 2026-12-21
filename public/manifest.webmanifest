@@ -1,0 +1,37 @@
+{
+  "name": "Zahrady Prahy — Gardens of Prague",
+  "short_name": "Zahrady Prahy",
+  "description": "An illustrated atlas of 13 Prague community gardens. Ilustrovaný atlas 13 pražských komunitních zahrad.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#c4c3b6",
+  "theme_color": "#c4c3b6",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

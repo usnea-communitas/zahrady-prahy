@@ -51,6 +51,10 @@ body {
   height: calc(var(--atlas-frame-width) / 1.776833 + var(--atlas-band));
   min-height: 0;
   flex: none;
+  /* clip, not only hidden: a link reached with the keyboard inside a panel
+     must not scroll the header out of the frame */
+  overflow: hidden;
+  overflow: clip;
   border-radius: var(--radius-cards);
   background: var(--color-putty);
 }
@@ -501,6 +505,7 @@ body {
 }
 .directory-heading button,
 .share-button {
+  flex: none;
   width: var(--gallery-control-size);
   height: var(--gallery-control-size);
 }
@@ -1211,4 +1216,296 @@ body {
   .visit-facts {
     gap: 9px;
   }
+}
+
+/* The filter tray lies over the northern gardens: solid enough to read on. */
+.filter-tray {
+  background: rgba(231, 229, 228, 0.9) !important;
+}
+
+/* With a garden open the map may slide in from under its frame: its side
+ * edges then melt into the blurred backdrop instead of ending in a line. */
+.map-canvas.has-selection .map-art,
+.map-canvas.has-selection .map-art-placeholder {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+}
+
+/* The visitor's own marks: two toggles in the panel, a small seal on the map. */
+.garden-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-inline-size: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.garden-marks button,
+.offline-copy button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--gallery-line);
+  border-radius: var(--radius-buttons);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 13px;
+}
+.garden-marks svg,
+.offline-copy svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.garden-marks button:hover,
+.offline-copy button:hover:not(:disabled) {
+  background: var(--color-putty);
+}
+.garden-marks button[aria-pressed='true'] {
+  border-color: var(--color-graphite);
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+.marker-mark {
+  position: absolute;
+  z-index: 3;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--color-paper);
+  border-radius: 50%;
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+.marker-mark svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.marker-mark.is-want svg {
+  fill: currentColor;
+}
+
+/* "Where to today?": what the sources' schedules say about today. */
+.today-board {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(89, 88, 85, 0.24);
+  border-radius: var(--radius-links);
+  background: rgba(239, 237, 225, 0.72);
+}
+.today-board h3,
+.nearby h3 {
+  margin: 0;
+  color: var(--color-graphite);
+  font: 500 12px/1.35 var(--font-helvetica-now);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.garden-directory .today-board ul,
+.nearby ul {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.garden-directory .today-board li a {
+  display: block;
+  padding: 6px 0 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  font-size: 14px;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: rgba(89, 88, 85, 0.36);
+  text-underline-offset: 3px;
+}
+.garden-directory .today-board li a:hover {
+  background: none;
+  text-decoration-color: currentColor;
+}
+.garden-directory .today-board li small {
+  margin-top: 1px;
+}
+.garden-directory .today-board li small[data-now] {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.today-board p,
+.directory-marks,
+.nearby p {
+  margin: 0;
+  color: var(--color-graphite);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.today-board p a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(89, 88, 85, 0.36);
+  text-underline-offset: 3px;
+}
+.today-board p + p {
+  margin-top: 6px;
+}
+.directory-marks {
+  margin: -8px 0 16px;
+  font-size: 13px;
+}
+.opening-note {
+  display: block;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--color-bone);
+}
+.opening-note strong {
+  font-size: inherit;
+  font-weight: 500;
+}
+.opening-note[data-now] {
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+.visit-fact dd .opening-note[data-now] small {
+  color: inherit;
+}
+
+/* The nearest other gardens, by their real coordinates. */
+.nearby {
+  margin: 0 0 20px;
+}
+.nearby li + li {
+  border-top: 1px solid rgba(89, 88, 85, 0.18);
+}
+.nearby li a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.nearby li a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nearby li small {
+  flex: none;
+  color: var(--color-graphite);
+  font-size: 12px;
+}
+.print-link {
+  width: 100%;
+  min-height: 24px;
+  margin-top: 10px;
+  text-align: left;
+}
+
+/* "The atlas in your pocket", in the dialog about the map. */
+.offline-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gallery-line);
+}
+.offline-copy > div {
+  flex: 1 1 260px;
+}
+.offline-copy h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.offline-copy p {
+  margin: 4px 0 0;
+  color: var(--color-graphite);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.offline-copy output {
+  flex: 1 0 100%;
+  color: var(--color-graphite);
+  font-size: 13px;
+}
+.offline-copy output:empty {
+  display: none;
+}
+.offline-copy output svg {
+  display: inline-block;
+  vertical-align: -2px;
+}
+.offline-spinner {
+  animation: map-loading-spin 1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .offline-spinner {
+    animation: none;
+  }
+}
+
+/* An address that does not exist (404.html, scripts/build-static.mjs). */
+.not-found {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  min-height: 100svh;
+  padding: 24px;
+  background: var(--color-paper);
+  text-align: center;
+}
+.not-found img {
+  width: min(560px, 100%);
+  height: auto;
+  border-radius: var(--radius-cards);
+}
+.not-found h1 {
+  margin: 0;
+  font: 400 clamp(30px, 5vw, 48px)/1.1 var(--font-davinci);
+  letter-spacing: -0.03em;
+}
+.not-found h1 span,
+.not-found p span {
+  display: block;
+  color: var(--color-graphite);
+}
+.not-found p {
+  margin: 0;
+  line-height: 1.5;
+}
+.not-found nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.not-found nav a {
+  padding: 12px 20px;
+  border: 1px solid var(--color-graphite);
+  border-radius: var(--radius-buttons);
+  background: var(--color-putty);
+}
+.not-found nav a:hover {
+  background: var(--color-vellum);
 }

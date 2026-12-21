@@ -38,7 +38,6 @@ export type GardenTag =
   | 'families'
   | 'book-box'
   | 'public'
-  | 'oven'
   | 'housing-estate'
   | 'neighbourhood'
   | 'school'
@@ -59,7 +58,6 @@ export const tagLabels: Record<GardenTag, Localized> = {
   families: { cs: 'rodiny', en: 'families' },
   'book-box': { cs: 'knihobudka', en: 'book exchange box' },
   public: { cs: 'veřejná', en: 'public' },
-  oven: { cs: 'pec', en: 'oven' },
   'housing-estate': { cs: 'sídliště', en: 'housing estate' },
   neighbourhood: { cs: 'sousedství', en: 'neighbourhood' },
   school: { cs: 'školní', en: 'school grounds' },
@@ -172,10 +170,10 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     district: 'Nusle',
     area: prague(4),
     description: {
-      cs: 'Veřejně přístupná zahrada s vyvýšenými záhony, kompostérem, grilem a komunitní pecí na pizzu.',
-      en: 'A publicly accessible garden with raised beds, a composter, a grill and a community pizza oven.',
+      cs: 'Veřejně přístupná zahrada s vyvýšenými záhony, kompostérem, ohništěm a grilem.',
+      en: 'A publicly accessible garden with raised beds, a composter, a fire pit and a grill.',
     },
-    tags: ['public', 'compost', 'oven'],
+    tags: ['public', 'compost', 'beds'],
     lat: 50.0649253,
     lon: 14.4442846,
     sourceUrl: 'https://www.vnitrobloky.cz/mecislavka',
@@ -223,8 +221,8 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     district: 'Krč',
     area: prague(4),
     description: {
-      cs: 'Pětihektarová zahrada u lesa se záhony, pergolou, květnatou loukou, včelími úly a výběhem pro koně.',
-      en: 'A five-hectare garden by the forest with beds, a pergola, a flower meadow, beehives and a horse paddock.',
+      cs: 'Pětihektarová zahrada u lesa se záhony, pergolou, včelími úly a výběhem pro koně; přibýt má i květnatá louka.',
+      en: 'A five-hectare garden by the forest with beds, a pergola, beehives and a horse paddock; a flower meadow is to follow.',
     },
     tags: ['new-place', 'orchard', 'beds'],
     lat: 50.0327,
@@ -383,8 +381,13 @@ export function normalizeSearch(value: string) {
 }
 
 /** Words of both languages are searchable regardless of the interface language,
- * including what the description says (a pizza oven, beehives, a yurt). */
+ * including what the description says (beehives, a yurt) and what the sources
+ * say about the place and the way there (hens, a street, a stop). Admitted gaps
+ * and the facts on access stay out: "we did not find step-free access" must
+ * not answer a search for it. */
+const searchableFacts = ['special', 'entrance', 'transport'] as const;
 function searchHaystack(garden: Garden) {
+  const visit: GardenVisit = garden.visit;
   const locales: Locale[] = ['cs', 'en'];
   return normalizeSearch(
     [
@@ -397,11 +400,22 @@ function searchHaystack(garden: Garden) {
       ...garden.tags.flatMap((tag) =>
         locales.map((locale) => tagLabels[tag][locale]),
       ),
+      ...searchableFacts.flatMap((key) => {
+        const fact = visit[key];
+        return fact?.state === 'published'
+          ? locales.map((locale) => fact.text[locale])
+          : [];
+      }),
     ].join(' '),
   );
 }
+const haystacks = new Map<string, string>();
 export function matchesSearch(garden: Garden, query: string) {
-  const haystack = searchHaystack(garden);
+  let haystack = haystacks.get(garden.id);
+  if (haystack === undefined) {
+    haystack = searchHaystack(garden);
+    haystacks.set(garden.id, haystack);
+  }
   return normalizeSearch(query)
     .split(/\s+/)
     .every((word) =>
@@ -433,6 +447,39 @@ export function navigationUrl(garden: Garden) {
     'https://www.google.com/maps/search/?api=1&query=' +
     encodeURIComponent(garden.lat + ',' + garden.lon)
   );
+}
+
+/** The same point in Mapy.com, the map most people in Czechia walk with
+ * (documented addresses: developer.mapy.com; longitude comes first). */
+export function mapyUrl(garden: Garden) {
+  return `https://mapy.com/fnc/v1/showmap?mapset=outdoor&center=${garden.lon},${garden.lat}&zoom=17&marker=true`;
+}
+
+/** Distance as the crow flies between two gardens, in kilometres. */
+export function distanceKm(
+  a: Pick<Garden, 'lat' | 'lon'>,
+  b: Pick<Garden, 'lat' | 'lon'>,
+) {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) *
+      Math.cos(b.lat * rad) *
+      Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+/** The nearest other gardens by their real coordinates, never by the drawing. */
+export function nearestGardens(garden: Garden, count = 3) {
+  return gardens
+    .filter((other) => other.id !== garden.id)
+    .map((other) => ({
+      garden: other,
+      km: distanceKm(garden, other),
+      approximate: Boolean(garden.locationStatus ?? other.locationStatus),
+    }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, count);
 }
 
 export function filterGardenCatalogue(

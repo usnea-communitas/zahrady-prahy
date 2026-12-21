@@ -24,6 +24,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+import { isPastFact } from '../lib/garden-visits.ts';
+
 /** A fact older than this is due for a re-check. */
 export const MAX_AGE_DAYS = 120;
 
@@ -89,19 +91,16 @@ export function staleFacts(gardens, today, maxDays = MAX_AGE_DAYS) {
   return stale;
 }
 
-/** Seasonal facts whose season (a year in `appliesTo`) is over on `today`. */
+/** Seasonal facts whose season (`until`, or a year in `appliesTo`) is over. */
 export function pastSeasons(gardens, today) {
-  const year = Number(today.slice(0, 4));
   const past = [];
   for (const garden of gardens) {
     for (const [key, fact] of Object.entries(garden.visit)) {
-      const season = fact.appliesTo?.en;
-      const years = (season?.match(/\b(19|20)\d\d\b/g) ?? []).map(Number);
-      if (years.length && Math.max(...years) < year) {
+      if (isPastFact(fact, today)) {
         past.push({
           garden: garden.name,
           fact: FACT_NAMES[key] ?? key,
-          season,
+          season: fact.appliesTo?.en ?? `until ${fact.until}`,
         });
       }
     }

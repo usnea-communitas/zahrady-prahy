@@ -161,6 +161,19 @@
     flex: 1 1 auto;
     justify-content: center;
     min-height: 48px;
+    padding: 0 10px;
+    white-space: nowrap;
+  }
+  .map-experience .garden-preview .share-button {
+    width: 48px;
+    height: 48px;
+  }
+
+  /* Two map buttons and sharing fit side by side from 320 px. */
+  @media (max-width: 350px) {
+    .map-experience .garden-preview .preview-button svg {
+      display: none;
+    }
   }
 
   /* Garden list as a bottom sheet. */

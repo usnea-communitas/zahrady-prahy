@@ -1,0 +1,97 @@
+/* A garden on paper: its picture and everything the sources say, without the
+ * map and the controls. Sources print with their addresses. An atlas page
+ * without an open garden prints the list of gardens. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body,
+  .map-experience,
+  .map-experience .map-canvas {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+  .gallery-caption,
+  .map-canvas::before,
+  .map-header,
+  .map-stage,
+  .map-navigation,
+  .map-footer,
+  .map-loading,
+  .filter-tray,
+  .skip-link,
+  .preview-close,
+  .preview-bar,
+  .preview-glyph,
+  .reveal-garden,
+  .garden-marks,
+  .opening-note,
+  .preview-actions,
+  .share-feedback,
+  .source-link,
+  .directory-heading button,
+  .today-board,
+  .directory-footnote,
+  .map-canvas.has-selection .garden-directory {
+    display: none !important;
+  }
+  .map-experience .garden-preview,
+  .map-experience .preview-scroll,
+  .map-canvas:not(.has-selection) .garden-directory {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+  .map-experience .garden-preview .preview-illustration {
+    height: 70mm !important;
+    border-radius: 6px;
+    print-color-adjust: exact;
+  }
+  .map-experience .garden-preview .preview-body {
+    padding: 6mm 0 0 !important;
+  }
+  .visit-note {
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+  .visit-fact,
+  .nearby {
+    break-inside: avoid;
+  }
+  .visit-fact dd {
+    font-size: 11pt;
+  }
+  .visit-sources {
+    display: block;
+  }
+  .visit-sources a {
+    display: block;
+    margin-top: 2mm;
+    text-decoration: none;
+  }
+  .visit-sources a::after {
+    content: ' ' attr(href);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .visit-sources svg {
+    display: none;
+  }
+  .garden-directory ul {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -6,14 +6,17 @@
  * 3. every page – the atlas and the 13 gardens, in English and Czech – as HTML
  *    with its own title, description, addresses, share preview and data,
  * 4. a 1200 × 630 share picture per garden from its illustration (dist/og/),
- *    the sitemap and a 404 page.
+ *    the sitemap and a 404 page,
+ * 5. the worker that keeps a copy for use without a signal (src/sw.js), with
+ *    the list of files it keeps.
  *
  * It stops when vercel.json does not allow the one inline script by its hash.
  */
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
@@ -71,7 +74,7 @@ const notFound = template
   .replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace(
     '<!--app-->',
-    '<main class="not-found"><h1>Page not found · Stránka nenalezena</h1><p><a href="/">Gardens of Prague</a> · <a href="/cs/">Zahrady Prahy</a></p></main>',
+    '<main class="not-found"><img src="/map/prague-storybook-vltava-v6-960.webp" alt="" width="960" height="540"><h1>Page not found <span lang="cs">Stránka nenalezena</span></h1><p>Nothing grows at this address. <span lang="cs">Na této adrese nic neroste.</span></p><nav><a href="/">Gardens of Prague</a><a href="/cs/" lang="cs">Zahrady Prahy</a></nav></main>',
   );
 await writeFile('dist/404.html', notFound);
 
@@ -85,6 +88,59 @@ for (const { id, illustration } of server.shareImages) {
 
 await writeFile('dist/sitemap.xml', server.sitemap());
 await rm('.ssr', { recursive: true, force: true });
+
+/** What the offline copy leaves out: larger sizes and formats another kept file
+ * stands in for (src/sw.js), the music, share pictures and search engine files. */
+const LEFT_OUT = [
+  /^\/(audio|og)\//,
+  /^\/gardens\/.+-illustrated(-800)?\.webp$/,
+  /^\/map\/.+-(960|1280)\.webp$/,
+  /^\/map\/.+-(wide|strip-\w+)\.webp$/,
+  /\.(txt|xml|png)$/,
+  /^\/(404\.html|zahrady-prahy-og\.jpg)$/,
+];
+const kept = {};
+let keptBytes = 0;
+for (const entry of await readdir('dist', {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!entry.isFile()) continue;
+  const file = path.join(entry.parentPath, entry.name);
+  const address = '/' + path.relative('dist', file).split(path.sep).join('/');
+  if (LEFT_OUT.some((pattern) => pattern.test(address))) continue;
+  const bytes = await readFile(file);
+  kept[address.replace(/index\.html$/, '')] = createHash('sha256')
+    .update(bytes)
+    .digest('hex')
+    .slice(0, 12);
+  keptBytes += /\.(html|js|css|svg)$/.test(address)
+    ? gzipSync(bytes).length
+    : bytes.length;
+}
+// The dialog tells the visitor "about 3 MB" (lib/i18n.ts, `offline.text`).
+const keptMegabytes = keptBytes / 1e6;
+if (keptMegabytes < 2 || keptMegabytes > 3.5)
+  throw new Error(
+    `The offline copy is ${keptMegabytes.toFixed(1)} MB; the dialog says about 3 MB.`,
+  );
+const list = JSON.stringify(
+  Object.fromEntries(Object.entries(kept).sort(([a], [b]) => (a < b ? -1 : 1))),
+);
+const workerSource = await readFile('src/sw.js', 'utf8');
+const worker = workerSource
+  .replace('const FILES = {};', () => `const FILES = ${list};`)
+  .replace(
+    "const VERSION = 'dev';",
+    `const VERSION = '${createHash('sha256')
+      .update(list + workerSource)
+      .digest('hex')
+      .slice(0, 12)}';`,
+  );
+if (!worker.includes(list) || worker.includes("VERSION = 'dev'"))
+  throw new Error('src/sw.js has lost the lines the build fills in');
+await writeFile('dist/sw.js', worker);
+
 console.log(
-  `Built ${server.routes.length} pages, ${server.shareImages.length} share pictures, the sitemap and 404.html into dist/.`,
+  `Built ${server.routes.length} pages, ${server.shareImages.length} share pictures, the sitemap, 404.html and the offline copy (${Object.keys(kept).length} files, ${keptMegabytes.toFixed(1)} MB) into dist/.`,
 );

@@ -24,7 +24,7 @@ there is one.
 - [ ] `npm test` passes
 - [ ] `npm run lint` passes
 - [ ] `npm run typecheck` passes
-- [ ] `npm run build:vercel` passes
+- [ ] `npm run build` passes
 - [ ] Keyboard operation, focus return and announcements still work (for interface changes; describe what you tried)
 - [ ] Nothing autoplays and nothing collects data
 - [ ] No fake states, invented users or statistics were added
