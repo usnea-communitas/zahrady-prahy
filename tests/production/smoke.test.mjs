@@ -55,7 +55,12 @@ await test('security headers, icons, sitemap and the share preview', async () =>
     html.match(/property="og:image" content="([^"]+)"/)?.[1] ?? '';
   assert.match(preview, /^https:\/\//, 'og:image is an absolute address');
   assert.equal((await fetch(preview)).status, 200, `GET ${preview}`);
-  for (const path of ['/favicon.ico', '/robots.txt', '/sitemap.xml']) {
+  for (const path of [
+    '/favicon.ico',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/sw.js',
+  ]) {
     assert.equal((await fetch(new URL(path, site))).status, 200, `GET ${path}`);
   }
 });
@@ -101,7 +106,7 @@ await test('a ?lang=cs link opens a garden in Czech on a phone', async () => {
   assert.equal(await page.locator('html').getAttribute('lang'), 'cs');
   assert.match(
     await page.locator('.garden-preview').innerText(),
-    /Otevřít v mapě/,
+    /Google Mapy/,
   );
   assert.deepEqual(problems, []);
   await page.close();
