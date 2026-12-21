@@ -21,7 +21,9 @@
  *
  * To correct a fact, change the text in both languages, keep (or add) the
  * source that supports it and update `GARDEN_VISIT_CHECKED_AT` only when you
- * have re-checked every source.
+ * have re-checked every source. A single corrected fact carries its own day
+ * (`checkedAt` in the last argument of `fact`); the panel shows the oldest day of a garden.
+ * Hours that change with the season are also in `lib/today.ts`.
  */
 import type { Localized } from './i18n.ts';
 
@@ -39,6 +41,8 @@ export type VisitFact = {
   /** ISO date (YYYY-MM-DD) on which the sources were last checked. */
   checkedAt: string;
   appliesTo?: Localized;
+  /** The last day the fact holds, when its source names one. */
+  until?: string;
 };
 
 export type GardenVisit = {
@@ -79,21 +83,42 @@ export function visitCheckedAt(visit: GardenVisit) {
     .sort()[0];
 }
 
+/**
+ * Whether the time a fact speaks of is over on `today` (YYYY-MM-DD): its last
+ * day has passed, or every year its season names has.
+ */
+export function isPastFact(
+  fact: Pick<VisitFact, 'appliesTo' | 'until'>,
+  today: string,
+) {
+  if (fact.until) return fact.until < today;
+  const years = (fact.appliesTo?.en.match(/\b(?:19|20)\d\d\b/g) ?? []).map(
+    Number,
+  );
+  return years.length > 0 && Math.max(...years) < Number(today.slice(0, 4));
+}
+
 /** The day all listed sources were last checked (11 November 2026). */
 export const GARDEN_VISIT_CHECKED_AT = '2026-11-11';
+/** The day the facts that had changed since then were corrected. */
+const CORRECTED_AT = '2026-12-21';
+
+type FactDates = { checkedAt?: string; until?: string };
 
 function fact(
   text: Localized,
   state: VisitFactState,
   sources: VisitSource[],
   appliesTo?: Localized,
+  { checkedAt = GARDEN_VISIT_CHECKED_AT, until }: FactDates = {},
 ): VisitFact {
   return {
     text,
     state,
     sources,
-    checkedAt: GARDEN_VISIT_CHECKED_AT,
+    checkedAt,
     ...(appliesTo ? { appliesTo } : {}),
+    ...(until ? { until } : {}),
   };
 }
 
@@ -187,6 +212,13 @@ const mecislavka = source('https://www.vnitrobloky.cz/mecislavka', {
   cs: 'Bieno · Mečislavka (festival 2018)',
   en: 'Bieno · Mečislavka (2018 festival)',
 });
+const mecislavkaOpenGardens = source(
+  'https://www.vikendotevrenychzahrad.cz/komunitni-zahrada-mecislavka',
+  {
+    cs: 'Víkend otevřených zahrad · Mečislavka',
+    en: 'Víkend otevřených zahrad (Open Gardens Weekend) · Mečislavka',
+  },
+);
 const vidimova = source(
   'https://www.kokoza.cz/projekty/komunitni-zahrada-vidimova/',
   {
@@ -249,6 +281,10 @@ const prazeleninaRules = source('https://prazelenina.cz/pages/pravidla/', {
 const prazeleninaHome = source('https://www.prazelenina.cz/', {
   cs: 'Prazelenina · sezona',
   en: 'Prazelenina · season',
+});
+const prazelenina2027 = source('https://prazelenina.cz/posts/2027-sezona/', {
+  cs: 'Prazelenina · sezona 2027',
+  en: 'Prazelenina · 2027 season',
 });
 const zizkovskaHome = source('https://www.zizkovskazahradka.cz/', {
   cs: 'Žižkovská zahrádka · domů',
@@ -386,11 +422,13 @@ export const gardenVisits = {
     ),
     hours: fact(
       {
-        cs: 'Út 10:00–18:00 a čt 10:00–18:00; ostatní dny zavřeno.',
-        en: 'Tue 10:00–18:00 and Thu 10:00–18:00; closed on other days.',
+        cs: 'Zimní otevírací doba (prosinec 2026 – únor 2027): út 10:00–16:00, ostatní dny zavřeno. Provozní řád uvádí út a čt 10:00–18:00.',
+        en: 'Winter hours (December 2026 – February 2027): Tue 10:00–16:00, closed on other days. The site rules give Tue and Thu 10:00–18:00.',
       },
       'published',
       [kotlaskaContact, kotlaskaRules],
+      { cs: 'zima 2026/2027', en: 'winter 2026–2027' },
+      { checkedAt: CORRECTED_AT, until: '2027-02-28' },
     ),
     access: fact(
       {
@@ -483,14 +521,25 @@ export const gardenVisits = {
       'published',
       [mecislavka],
     ),
-    hours: fact(hoursNotFound.website, 'not-found', [mecislavka]),
-    access: fact(
+    hours: fact(
       {
-        cs: 'Projekt vnitrobloku popisuje místo jako přístupný plácek s komunitní zahradou.',
-        en: 'The courtyard project describes the place as an accessible open space with a community garden.',
+        cs: 'Podle Víkendu otevřených zahrad je otevřeno po celý rok; konkrétní hodiny neuvádí.',
+        en: 'According to Víkend otevřených zahrad (Open Gardens Weekend) it is open all year round; no specific hours are given.',
       },
       'published',
-      [mecislavka],
+      [mecislavkaOpenGardens],
+      undefined,
+      { checkedAt: CORRECTED_AT },
+    ),
+    access: fact(
+      {
+        cs: 'Zahrada je volně přístupná všem návštěvníkům, i se psem.',
+        en: 'The garden is freely open to all visitors, dogs included.',
+      },
+      'published',
+      [mecislavkaOpenGardens, mecislavka],
+      undefined,
+      { checkedAt: CORRECTED_AT },
     ),
     entrance: fact(
       {
@@ -500,14 +549,25 @@ export const gardenVisits = {
       'published',
       [mecislavka],
     ),
-    transport: fact(transportNotFound.website, 'not-found', [mecislavka]),
-    accessibility: fact(
+    transport: fact(
       {
-        cs: 'Do zapuštěného dvora vede dlážděná rampa; zda je přístup bezbariérový, zdroj neuvádí.',
-        en: 'A paved ramp leads into the sunken courtyard; the source does not say whether access is step-free.',
+        cs: 'Víkend otevřených zahrad uvádí jako spojení nádraží Vršovice, náměstí Bratří Synků a Otakarovu; čísla linek neuvádí.',
+        en: 'Víkend otevřených zahrad (Open Gardens Weekend) lists Vršovice railway station, náměstí Bratří Synků and Otakarova as connections; it gives no line numbers.',
       },
       'published',
-      [mecislavka],
+      [mecislavkaOpenGardens],
+      undefined,
+      { checkedAt: CORRECTED_AT },
+    ),
+    accessibility: fact(
+      {
+        cs: 'Do zapuštěného dvora vede dlážděná rampa. Víkend otevřených zahrad zahradu uvádí jako vhodnou pro vozíčkáře; podrobnosti nepopisuje.',
+        en: 'A paved ramp leads into the sunken courtyard. Víkend otevřených zahrad (Open Gardens Weekend) lists the garden as suitable for wheelchair users; it gives no details.',
+      },
+      'published',
+      [mecislavka, mecislavkaOpenGardens],
+      undefined,
+      { checkedAt: CORRECTED_AT },
     ),
     participation: fact(
       {
@@ -719,12 +779,13 @@ export const gardenVisits = {
     ]),
     participation: fact(
       {
-        cs: 'Pěstitelem se lze stát za příspěvek 1 500 Kč za rok; záhonek je třeba si domluvit e-mailem před začátkem sezony. Na rok 2026 jsou podle webu záhonky zadané.',
-        en: 'You can become a grower for a contribution of CZK 1,500 a year; arrange a bed by e-mail before the season starts. According to the website, the beds for 2026 are already assigned.',
+        cs: 'Pěstitelem se lze stát za příspěvek 1 500 Kč za rok (pravidla pro rok 2026). O záhonek na sezonu 2027 je třeba napsat e-mailem na začátku března 2027; čekací listinu zahrada nevede.',
+        en: 'You can become a grower for a contribution of CZK 1,500 a year (rules for 2026). To ask for a bed for the 2027 season, write by e-mail at the start of March 2027; the garden keeps no waiting list.',
       },
       'published',
-      [prazeleninaRules, prazeleninaHome],
-      { cs: 'sezona 2026', en: '2026 season' },
+      [prazelenina2027, prazeleninaRules],
+      { cs: 'sezona 2027', en: '2027 season' },
+      { checkedAt: CORRECTED_AT },
     ),
   },
   'na-plani': {

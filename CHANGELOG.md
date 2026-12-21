@@ -6,6 +6,23 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 1.5.0 — 2026-12-21 — where to today
+
+The atlas now helps on the day of the visit: it says what is open today,
+remembers which gardens you want to see, shows the nearest others and, if you
+ask it to, opens without a signal. Facts that had changed since November are
+corrected.
+
+- **"Open today" in the list.** The list of gardens starts with the places whose sources publish regular hours and that are open today, or on the next such day, by the clock in Prague; the garden's panel says the same under "When to come". A garden without published hours is never called closed, and on public holidays and between Christmas and the New Year the atlas promises nothing. A season that is over says so by itself.
+- **Your own marks.** Every garden can be marked "Want to visit" or "Visited"; the mark shows on the map and in the list. Marks stay in the browser and nothing is sent anywhere.
+- **The atlas in your pocket.** "About the map" can save the whole atlas (about 3 MB, without the music) for a walk without a signal, and remove it again. Until a visitor asks for it, nothing is stored.
+- **The nearest gardens.** Each garden's panel lists the three nearest others by their real coordinates, with the distance as the crow flies.
+- **Mapy.com beside Google Maps, a paper page and the phone's own sharing.** The panel opens the real location in either map, a garden prints as a clean page with its sources, and on a phone the share button opens the phone's own share sheet.
+- **Facts read again on 21 December 2026.** Kotlaska has winter hours until the end of February; Mečislavka is open all year and has its connections and a note on wheelchair access from the Open Gardens Weekend, and no longer claims a pizza oven its sources do not mention; Prazelenina takes requests for the 2027 season at the start of March; the flower meadow at Velký háj is planned, not there yet. All sources were read; facts that had not changed keep the date of their full check in November.
+- **Search knows more.** It also finds words from the published facts on what makes a garden special, its entrance and the way there ("Otakarova"). Admitted gaps stay out of it.
+- **Less to download.** Two styling libraries and unused button variants are gone, so the code the atlas starts with is about 10 kB (compressed) smaller in spite of the new features.
+- **Small repairs.** The page for an address that does not exist has a picture and both languages; the filter panel is easier to read over the map; the map no longer ends in a hard edge beside an open garden on a computer; the keyboard focus in a panel can no longer push the header out of the frame.
+
 ## 1.4.1 — 2026-12-03 — one label at a time, and a count that is true
 
 Two small things found in the walk-through of 1 December 2026, on a phone.

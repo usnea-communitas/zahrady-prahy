@@ -29,8 +29,8 @@ fully available in Czech.
 - **An illustrated atlas, not a navigation map.** Prague is drawn as a
   hand-painted storybook plate; the thirteen gardens are placed on it
   editorially. Each garden has its own illustration, labelled as an artistic
-  rendering. A link in every detail panel opens the real coordinates in a
-  geographic map.
+  rendering. Links in every detail panel open the real coordinates in
+  Google Maps or Mapy.com.
 - **Search that ignores diacritics**, in both languages: "liboza", "LIBÓZA",
   "wheelchair" and "bezbariérové" all work, and words can come in any order.
 - **Category legend and feature filters** (for children, wheelchair accessible,
@@ -44,6 +44,15 @@ fully available in Czech.
   separate fact with a source link and a check date. When a source does not
   say, the atlas admits it instead of guessing: _not found_ means "the
   sources do not say", never "closed", "out of reach" or "not accessible".
+- **Open today.** The list starts with the gardens whose sources publish
+  regular hours and that are open today, or on the next such day, by the clock
+  in Prague. A garden without published hours is left out, never called closed,
+  and public holidays promise nothing.
+- **Your own marks** ("Want to visit", "Visited") on the map and in the list,
+  and **the nearest other gardens** in every panel, as the crow flies.
+- **Works without a signal if you ask it to.** "About the map" can save the
+  whole atlas (about 3 MB, without the music) in your browser, and remove it
+  again. A garden also prints as a clean page with its sources.
 - **An optional soundscape**, "Zahrady nad Vltavou", that plays only when you
   press the note button. Nothing autoplays.
 - **Keyboard accessible**: the map pans with the arrow keys and zooms with
@@ -51,8 +60,8 @@ fully available in Czech.
   (sound, full screen, copied link) are announced through `aria-live`
   regions.
 - **No tracking, no data collection.** No analytics, no cookies, no forms. The
-  only things stored are in your own browser: the chosen language and the
-  postcard's position.
+  only things stored are in your own browser: the chosen language, the
+  postcard's position, your marks and, only on request, the offline copy.
 - Built for desktop; a phone layout exists (held upright, the map fills the
   height and pans sideways; details and list as bottom sheets) but is
   secondary.
@@ -72,7 +81,8 @@ their own, at their own pace. It is built and maintained by
 - [Tailwind CSS 4](https://tailwindcss.com) for utilities, plus hand-written
   CSS for the atlas
 - [Base UI](https://base-ui.com) primitives through
-  [shadcn](https://ui.shadcn.com) (button, input, dialog)
+  [shadcn](https://ui.shadcn.com) (the dialog; the button and input are plain
+  elements in the same style)
 - [lucide-react](https://lucide.dev) icons
 - Unit tests with the built-in `node:test` runner, browser tests with
   [Playwright](https://playwright.dev) and axe, linting with
@@ -133,20 +143,27 @@ app/
   globals.css           Base styles and atlas chrome
   atlas.css, gallery.css, mobile.css
                         Structural, theme and phone-layout overrides
+  print.css             A garden on paper
 src/
   main.tsx              Styles, then the app once the page is on screen
   hydrate.tsx           Hydrates the prerendered page with its route
+  sw.js                 The worker behind the offline copy; the build adds its file list
   entry-server.tsx      Renders each page and its head for the build
   fonts.css             The fonts (latin-ext cut to Czech and Slovak letters)
 components/
   i18n/                 LocaleProvider (locale state, useT hook) and LanguageSwitcher
   map/                  MapViewport (pan/zoom, keyboard), MapArt (the illustration
                         and its phone versions) and MapMotionLayer (boats, birds)
+  today.tsx             "Open today" in the list and in the panel
+  offline-copy.tsx      Saving the atlas for use without a signal
   ui/                   shadcn/Base UI primitives
 lib/
   i18n.ts               Interface dictionary (en, cs), locale helpers, date formatting
   gardens.ts            The garden catalogue, categories, tags, filters and search
   garden-visits.ts      Visiting facts with sources and check dates, per garden
+  today.ts              The published regular hours, compared with the clock in Prague
+  my-gardens.ts         The visitor's own marks (localStorage)
+  offline.ts            Makes and removes the offline copy
   routes.ts             Page addresses: /, /cs/, /zahrada/<id>/, /cs/zahrada/<id>/
   page-meta.ts          Titles, descriptions, share pictures and structured data
   atlas-navigation.ts   Address state: the page path plus ?q, ?typ, ?filtry
@@ -155,7 +172,7 @@ lib/
 public/
   map/, gardens/, audio/  Illustrations, sprites and the soundscape (see LICENSE-ASSETS.md)
 tests/                  Unit tests: catalogue, fonts, i18n, navigation, viewport
-tests/e2e/              Browser tests (Playwright): smoke, layout, every text fits, map picture, accessibility
+tests/e2e/              Browser tests (Playwright): smoke, layout, every text fits, map picture, visit tools, accessibility
 tests/production/       Live-site check run after each production deployment
 docs/                   Rebuild notes and media provenance (prompts and tools)
 design/                 Design tokens and theme reference
@@ -186,8 +203,10 @@ The catalogue is plain TypeScript, so a correction is a small pull request.
    schedule was not found, the English text must say the same. Never fill a
    gap with a guess; a test checks this.
 4. **Record the check date.** `GARDEN_VISIT_CHECKED_AT` is the day all sources
-   were last verified. Update it only after re-checking every source; for a
-   single correction, mention the date you checked in the pull request.
+   were last verified. Update it only after re-checking every source; a single
+   corrected fact carries its own `checkedAt` (and `until`, when its source
+   names the last day it holds). Regular hours are also in
+   [`lib/today.ts`](lib/today.ts): change both together.
 5. A new garden also needs an illustration in `public/gardens/` (then run
    `node scripts/build-thumbnails.mjs` for its list thumbnail), an entry in
    `artPositions` (its editorial place on the drawing; the tests check that
@@ -230,9 +249,10 @@ content field.
 What is live today:
 
 - The illustrated map and the content for all 13 gardens, with sources checked
-  on 11 November 2026.
+  on 11 November 2026 and corrections of 21 December 2026.
 - English and Czech interface and content.
 - Search, filters, shareable links, keyboard navigation, the soundscape.
+- What is open today, own marks, nearest gardens, an offline copy on request.
 - A phone layout that works but is secondary to the desktop experience.
 
 Deliberate gaps and what comes next:

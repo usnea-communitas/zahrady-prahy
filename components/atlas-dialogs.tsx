@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { OfflineCopy } from '@/components/offline-copy';
 import Image from '@/components/ui/image';
 import type { Dictionary } from '@/lib/i18n';
 
@@ -131,6 +132,7 @@ export default function AtlasDialogs({
               </span>
             </li>
           </ol>
+          <OfflineCopy />
         </DialogContent>
       </Dialog>
     </>

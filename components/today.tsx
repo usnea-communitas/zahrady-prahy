@@ -1,0 +1,130 @@
+'use client';
+
+// What the sources' schedules say about today (lib/today.ts). The static pages
+// cannot know the day they are read on, so all of this appears after hydration.
+import { useEffect, useState } from 'react';
+
+import { useLocale } from '@/components/i18n/LocaleProvider';
+import { isPastFact, type VisitFact } from '@/lib/garden-visits';
+import { gardens } from '@/lib/gardens';
+import { isPlainClick, routePath } from '@/lib/routes';
+import {
+  formatDay,
+  formatHours,
+  freelyOpen,
+  isUncertainDay,
+  nextOpenDay,
+  nextOpening,
+  pragueClock,
+  schedules,
+  type Clock,
+} from '@/lib/today';
+
+/** The clock in Prague, kept current; null until the page runs. */
+function usePragueClock() {
+  const [clock, setClock] = useState<Clock | null>(null);
+  useEffect(() => {
+    const read = () => setClock(pragueClock(new Date()));
+    read();
+    const timer = setInterval(read, 60_000);
+    // a phone taken out of the pocket hours later
+    document.addEventListener('visibilitychange', read);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', read);
+    };
+  }, []);
+  return clock;
+}
+
+/** One line under "When to come": today, or the next time. */
+export function OpeningNote({ gardenId }: { gardenId: string }) {
+  const { locale, t } = useLocale();
+  const clock = usePragueClock();
+  const next = clock && nextOpening(gardenId, clock);
+  if (!next) return null;
+  const isToday = next.date === clock.date;
+  const what = schedules[gardenId].what?.[locale];
+  return (
+    <span className="opening-note" data-now={next.now || undefined}>
+      <strong>{isToday ? t.today.openToday : t.today.openNext}</strong>{' '}
+      {isToday ? '' : `${formatDay(next.date, locale)}, `}
+      {formatHours(next)}
+      {next.now ? ` · ${t.today.now}` : ''}
+      {what ? ` (${what})` : ''}
+      {isUncertainDay(clock.date) && <small>{t.today.holiday}</small>}
+    </span>
+  );
+}
+
+/** Says so when the season a fact speaks of is over. */
+export function PastSeasonNote({ fact }: { fact: VisitFact }) {
+  const { t } = useLocale();
+  const clock = usePragueClock();
+  if (!clock || !isPastFact(fact, clock.date)) return null;
+  return <small className="past-season">{t.preview.pastSeason}</small>;
+}
+
+/** The answer to "Where to today?" at the top of the list. */
+export function TodayBoard({ onSelect }: { onSelect: (id: string) => void }) {
+  const { locale, t } = useLocale();
+  const clock = usePragueClock();
+  if (!clock) return null;
+  const openings = nextOpenDay(clock);
+  const day = openings[0]?.date;
+  const link = (id: string) => {
+    const garden = gardens.find((item) => item.id === id)!;
+    return (
+      <a
+        href={routePath({ locale, gardenId: id })}
+        lang="cs"
+        onClick={(event) => {
+          if (!isPlainClick(event)) return;
+          event.preventDefault();
+          onSelect(id);
+        }}
+      >
+        {garden.name}
+      </a>
+    );
+  };
+  return (
+    <section className="today-board" aria-labelledby="today-title">
+      <h3 id="today-title">
+        {!day || day === clock.date
+          ? t.today.title
+          : t.today.nextTitle(formatDay(day, locale))}
+      </h3>
+      {day && (
+        <ul>
+          {openings.map((opening) => {
+            const what = schedules[opening.gardenId].what?.[locale];
+            return (
+              <li key={opening.gardenId}>
+                {link(opening.gardenId)}
+                <small data-now={opening.now || undefined}>
+                  {formatHours(opening)}
+                  {opening.now ? ` · ${t.today.now}` : ''}
+                  {what ? ` · ${what}` : ''}
+                </small>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p>
+        {t.today.freely}{' '}
+        {Object.entries(freelyOpen).map(([id, what], index) => (
+          <span key={id}>
+            {index > 0 && ', '}
+            {link(id)}
+            {what && ` (${what[locale]})`}
+          </span>
+        ))}
+        .
+      </p>
+      {isUncertainDay(clock.date) && <p>{t.today.holiday}</p>}
+      <p>{t.today.note}</p>
+    </section>
+  );
+}

@@ -40,7 +40,11 @@ await test(`a fact is due for a re-check after ${MAX_AGE_DAYS} days`, () => {
     gardens,
     addDays(GARDEN_VISIT_CHECKED_AT, MAX_AGE_DAYS + 1),
   );
-  assert.equal(due.length, facts.length);
+  // a fact corrected on its own later is due later
+  assert.equal(
+    due.length,
+    facts.filter((fact) => fact.checkedAt === GARDEN_VISIT_CHECKED_AT).length,
+  );
   assert.equal(due[0].days, MAX_AGE_DAYS + 1);
 });
 
@@ -49,8 +53,16 @@ await test('a seasonal fact is flagged once its season is over', () => {
     /\b20\d\d\b/.test(fact.appliesTo?.en ?? ''),
   );
   assert.ok(seasonal.length > 0);
-  assert.deepEqual(pastSeasons(gardens, '2026-11-11'), []);
-  assert.equal(pastSeasons(gardens, '2027-01-03').length, seasonal.length);
+  assert.deepEqual(pastSeasons(gardens, '2026-12-31'), []);
+  assert.equal(
+    pastSeasons(gardens, '2027-01-03').length,
+    seasonal.filter((fact) => !/2027/.test(fact.appliesTo.en)).length,
+  );
+  // a season with a last day ends on it, not with the year it names
+  const kotlaska = (today) =>
+    pastSeasons(gardens, today).filter(({ garden }) => /Kotlaska/.test(garden));
+  assert.equal(kotlaska('2027-02-28').length, 0);
+  assert.equal(kotlaska('2027-03-01').length, 1);
 });
 
 await test('only a different page counts as leading elsewhere', () => {

@@ -32,7 +32,9 @@ A storybook-style illustrated map of Prague in which every practical piece of vi
 - Feedback and personal-data collection are switched off at the owner's request. There is no suggestion form and no false "sent" state; the header button "Why 13 gardens?" says the atlas is a selection, not a complete list (decision of 3 December 2026). The atlas does not link to other maps of community gardens.
 - No database and no subscription.
 - Catalogue: `lib/gardens.ts`. Practical visiting information: `lib/garden-visits.ts`, each fact with a source and a check date, in both languages. `not-found` means "no regular schedule found", not "closed".
-- Garden positions on the illustration (`artPositions`) are editorial placements, not navigation. Links to a real map serve for the journey.
+- Garden positions on the illustration (`artPositions`) are editorial placements, not navigation. Links to a real map (Google Maps, Mapy.com) serve for the journey, and the nearest gardens are measured by real coordinates.
+- "Open today" repeats only regular hours that a source publishes (`lib/today.ts` mirrors `lib/garden-visits.ts`). A garden without hours is left out, never called closed; public holidays promise nothing.
+- What a visitor keeps stays in the browser: language, postcard position, marks (want to visit, visited) and, only on request, an offline copy. Nothing is sent.
 - Keyboard navigation, focus return and `aria-live` announcements are implemented and must be preserved.
 
 ## Brand Commitments
@@ -45,7 +47,7 @@ A storybook-style illustrated map of Prague in which every practical piece of vi
 ## Evidence on Hand
 
 - Illustrations and maps in `public/`; provenance and prompts in `docs/visual-generation-prompts.md`; media licence in `LICENSE-ASSETS.md`.
-- Verified visiting information (check date 11 November 2026): for every garden what makes it special, when to come, access, where, getting there, accessibility and how to join in, or an admitted gap.
+- Verified visiting information (full check 11 November 2026, corrections 21 December 2026): for every garden what makes it special, when to come, access, where, getting there, accessibility and how to join in, or an admitted gap.
 - No testimonials, visitor quotes or statistics exist; do not invent them.
 
 ## Product Principles

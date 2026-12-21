@@ -49,10 +49,18 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
 - `app/page.tsx`: the whole atlas; its two dialogs are in
   `components/atlas-dialogs.tsx`, which loads when a pointer or the focus
   reaches a button that opens one. Styles are layered `globals.css`,
-  `atlas.css`, `gallery.css`, then `mobile.css` (the phone layout, last).
+  `atlas.css`, `gallery.css`, then `mobile.css` (the phone layout) and `print.css`
+  (a garden on paper).
 - `lib/gardens.ts` (catalogue, search), `lib/garden-visits.ts` (visiting facts
   with sources), `lib/i18n.ts` (dictionary: `en` sets the shape, `cs` mirrors
   it).
+- `lib/today.ts`: the published regular hours behind "Open today"
+  (`components/today.tsx`). It repeats `hours` and `participation` facts, so
+  change both together; seasons that do not return carry full dates.
+- `lib/my-gardens.ts`: the visitor's own marks. `lib/offline.ts`, `src/sw.js`:
+  the offline copy, registered only on the visitor's click;
+  `scripts/build-static.mjs` fills in its file list and stops when its size no
+  longer matches the "about 3 MB" the dialog states.
 - `components/map/MapViewport.tsx` and `lib/map/viewport.ts`: pan, zoom,
   pinch and the camera maths. `components/map/MapArt.tsx`: the illustration.
   A phone held upright shows it as high as the stage in three full-resolution
@@ -78,7 +86,7 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
   latin-ext fonts hold only Czech and Slovak letters; `src/fonts.css` says how
   to cut them, and `tests/fonts.test.mjs` fails when a text needs another
   letter. `tests/`: unit tests; `tests/e2e/`: smoke, layout, every text fits,
-  map picture and accessibility tests.
+  map picture, visit tools and accessibility tests.
 - Design work: the Impeccable skill (`.agents/skills/impeccable`,
   `.claude/skills/impeccable`) with its hooks, and `design/README.md`.
 
