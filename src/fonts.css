@@ -1,5 +1,5 @@
-/* Eczar (Rosetta) for names and headings, Atkinson Hyperlegible Next (Braille
-   Institute) for everything one reads: the variable latin and latin-ext files
+/* Brygada 1918 (Capitalics) for names and headings, Ysabeau Office (Catharsis
+   Fonts) for everything one reads: the variable latin and latin-ext files
    of Fontsource. SIL Open Font License 1.1: public/fonts/OFL-*.txt
 
    The latin-ext files hold only the Czech and Slovak letters beyond Latin-1:
@@ -9,22 +9,22 @@
    (tests/fonts.test.mjs) checks that every letter of the texts is covered. */
 /* latin-ext */
 @font-face {
-  font-family: 'Eczar';
+  font-family: 'Brygada 1918';
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/eczar-1f1fac94.woff2') format('woff2');
+  src: url('/fonts/brygada-1918-34ffe6a6.woff2') format('woff2');
   unicode-range:
     U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
     U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
 }
 /* latin */
 @font-face {
-  font-family: 'Eczar';
+  font-family: 'Brygada 1918';
   font-style: normal;
-  font-weight: 400 800;
+  font-weight: 400 700;
   font-display: swap;
-  src: url('/fonts/eczar-ad918e23.woff2') format('woff2');
+  src: url('/fonts/brygada-1918-e5f15ca6.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
@@ -32,22 +32,22 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Ysabeau Office';
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 1 1000;
   font-display: swap;
-  src: url('/fonts/atkinson-hyperlegible-next-22fe51f4.woff2') format('woff2');
+  src: url('/fonts/ysabeau-office-242bd871.woff2') format('woff2');
   unicode-range:
     U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
     U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
 }
 /* latin */
 @font-face {
-  font-family: 'Atkinson Hyperlegible Next';
+  font-family: 'Ysabeau Office';
   font-style: normal;
-  font-weight: 200 800;
+  font-weight: 1 1000;
   font-display: swap;
-  src: url('/fonts/atkinson-hyperlegible-next-18b2a1a3.woff2') format('woff2');
+  src: url('/fonts/ysabeau-office-91513964.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,

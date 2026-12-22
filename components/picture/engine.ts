@@ -1,25 +1,25 @@
 /**
- * Moves the picture map and what follows it: the live canvas, the still
- * picture under it, the gardens' buttons and the names of places. React only
+ * Moves the painted map and what follows it: the live canvas, the still
+ * painting under it, the gardens' buttons and the names of places. React only
  * tells it what is chosen; frames never pass through React.
  */
 import {
   bounded,
   flight,
   flightTime,
+  gardenPlace,
   gardenWidth,
-  HOME,
   homeScale,
+  homeView,
   MAX_SCALE,
-  nudge,
-  onPlane,
   PLANE,
+  PLANE_WIDTH,
   type Point,
   type View,
 } from '@/lib/picture/camera';
 import { declutter, type Box } from '@/lib/model/declutter';
 import { modelLabels, type ModelLabel } from '@/lib/model/labels';
-import { gardenGround } from '@/lib/model/places.generated';
+import { paintedGardens, paintedPlaces } from '@/lib/picture/places';
 import type { SeasonId } from '@/lib/model/sun';
 import { drawnBy } from '../gpu';
 import type { PictureScene } from './scene';
@@ -39,22 +39,10 @@ type Options = {
 };
 
 /** How far the map comes to a chosen garden, for a stage 900 pixels wide. */
-const CLOSE = 190;
-/** The town grows once, when the live map first appears. */
-const GROWING = 2.6;
+const CLOSE = 185;
 const REST_AFTER = 240_000;
 /** Pixels drawn for each on the page where there is no graphics card. */
 const PROCESSOR_RATIO = 1;
-/** The town grows once in a visit, not on every page. */
-function first() {
-  try {
-    if (sessionStorage.getItem('zahrady.grown')) return false;
-    sessionStorage.setItem('zahrady.grown', 'yes');
-  } catch {
-    /* Storage can be unavailable: then it grows again. */
-  }
-  return true;
-}
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
@@ -83,8 +71,6 @@ export class PictureEngine {
   private glide: Point | null = null;
   private held = false;
   private light: { moment: Date; season: SeasonId } | null = null;
-  private open: ReadonlySet<string> = new Set();
-  private shown: ReadonlySet<string> | null = null;
   private stops: readonly string[] = [];
   private readonly sizes = new Map<
     HTMLElement,
@@ -131,7 +117,7 @@ export class PictureEngine {
     try {
       const { PictureScene } = await import('./scene');
       if (this.closed) return;
-      scene = new PictureScene(canvas);
+      scene = new PictureScene(canvas, () => this.wake(true));
       await scene.load();
       if (this.closed) return scene.dispose();
       this.ratio =
@@ -150,24 +136,16 @@ export class PictureEngine {
         canvas.removeEventListener('webglcontextlost', onLost),
       );
       this.scene = scene;
-      Object.assign(scene, {
-        open: this.open,
-        selected: this.selected,
-        shownGardens: this.shown,
-      });
       if (this.light)
         scene.setLight(this.light.moment, this.light.season, true);
       this.options.onDark(scene.isDark);
-      // a page of one garden, or a calm visitor, sees the grown town at once
-      const grows = this.moving && !this.selected && this.isHome && first();
-      scene.grown = grows ? 0 : 1;
       this.drawn = performance.now();
       this.draw();
       onState('live');
       this.wake(true);
     } catch (error) {
       scene?.dispose();
-      console.info('The picture map stays a still picture:', error);
+      console.info('The painted map stays a still picture:', error);
     }
   }
 
@@ -175,11 +153,7 @@ export class PictureEngine {
     return !this.paused && !this.reduced && !this.processor;
   }
   private home(): View {
-    return bounded(
-      { x: HOME.x, y: HOME.y, s: homeScale(this.width, this.height) },
-      this.width,
-      this.height,
-    );
+    return homeView(this.width, this.height);
   }
   private get isHome() {
     return this.view.s < homeScale(this.width, this.height) * 1.03;
@@ -188,14 +162,14 @@ export class PictureEngine {
     return bounded(view, this.width, this.height);
   }
   private aim(id: string): View {
-    const [x, , z] = gardenGround[id];
-    const at = onPlane({ x, z });
     const s = clamp(
       CLOSE * (Math.min(this.width * 1.1, this.height) / 800),
-      95,
-      210,
+      100,
+      230,
     );
-    return this.keep({ x: at.x, y: at.y - (gardenWidth(s) * 0.28) / s, s });
+    // its name hangs below: the pair stands in the middle
+    const { x, y } = gardenPlace(id, s);
+    return this.keep({ x, y: y + 12 / s, s });
   }
 
   private resize() {
@@ -239,7 +213,6 @@ export class PictureEngine {
     if (id === this.selected) return;
     if (id && !this.selected) this.before = this.flight?.to ?? this.view;
     this.selected = id;
-    if (this.scene) this.scene.selected = id;
     if (id) this.flyTo(this.aim(id));
     else {
       const back = this.before;
@@ -251,8 +224,8 @@ export class PictureEngine {
     this.flyTo(this.home());
   }
   goTo(place: ModelLabel) {
-    const { x, y } = onPlane(place);
-    this.flyTo(this.keep({ x, y, s: clamp(420 / place.view, 90, 180) }));
+    const at = paintedPlaces[place.id];
+    if (at) this.flyTo(this.keep({ ...at, y: at.y - 0.6, s: 170 }));
   }
   zoomBy(factor: number, at?: Point, smooth = true) {
     const from = this.flight?.to ?? this.view;
@@ -295,22 +268,11 @@ export class PictureEngine {
   setMotion(paused: boolean, reduced: boolean) {
     this.paused = paused;
     this.reduced = reduced;
-    if (!this.moving && this.scene) this.scene.grown = 1;
     this.wake(true);
   }
-  /** Flags over the open gardens, the others of a search aside, and the walk. */
-  setGardens(
-    open: readonly string[],
-    shown: readonly string[],
-    walk: readonly string[],
-  ) {
-    this.open = new Set(open);
-    this.shown = new Set(shown);
+  /** The gardens of a walk, in its order. */
+  setWalk(walk: readonly string[]) {
     this.stops = walk;
-    if (this.scene) {
-      this.scene.open = this.open;
-      this.scene.shownGardens = this.shown;
-    }
     this.wake(true);
   }
 
@@ -348,30 +310,21 @@ export class PictureEngine {
     const alive =
       Boolean(scene) && this.moving && now - this.woken < REST_AFTER;
     const busy = Boolean(this.flight || this.glide || this.held);
-    const growing = alive && scene!.grown < 1;
     // the river and the trees alone need no more than thirty frames a second
     if (
       this.dirty ||
       busy ||
-      growing ||
       this.changing ||
       (alive && now - this.drawn > 31)
     ) {
-      const real = clamp((now - this.drawn) / 1000, 0, 1);
-      const passed = Math.min(real, 0.1);
+      const passed = clamp((now - this.drawn) / 1000, 0, 0.1);
       this.drawn = now;
       if (scene) {
         if (alive) scene.time += passed;
-        // by the clock, however slow the frames; whoever moves on need not wait
-        if (growing)
-          scene.grown = Math.min(
-            1,
-            scene.grown + real / (busy ? GROWING / 5 : GROWING),
-          );
         if (this.changing) this.changing = scene.step(passed);
       }
       this.draw();
-      if (busy || growing) this.measure(passed * 1000);
+      if (busy) this.measure(passed * 1000);
     }
     this.dirty = false;
     if (alive || busy || this.changing) {
@@ -411,19 +364,17 @@ export class PictureEngine {
       const corner = this.at({ x: PLANE.left, y: PLANE.top });
       still.style.left = '0';
       still.style.top = '0';
-      still.style.width = `${((PLANE.right - PLANE.left) * s).toFixed(1)}px`;
+      still.style.width = `${(PLANE_WIDTH * s).toFixed(1)}px`;
       still.style.transform = `translate(${corner.x.toFixed(1)}px, ${corner.y.toFixed(1)}px)`;
     }
     const size = gardenWidth(s);
     stage.style.setProperty('--garden', `${size.toFixed(1)}px`);
-    stage.toggleAttribute('data-near', s > 36);
+    stage.toggleAttribute('data-near', s > 62);
     const markers = this.options.markers();
     const pins: Box[] = [];
     const feet: Record<string, Point> = {};
-    for (const [id, [x, , z]] of Object.entries(gardenGround)) {
-      const plane = onPlane({ x, z });
-      const by = nudge(id, s);
-      const p = this.at({ x: plane.x + by.x, y: plane.y + by.y });
+    for (const id of Object.keys(paintedGardens)) {
+      const p = this.at(gardenPlace(id, s));
       feet[id] = p;
       const marker = markers[id];
       if (!marker) continue;
@@ -432,15 +383,15 @@ export class PictureEngine {
       const off =
         p.x < -size / 2 ||
         p.x > this.width + size / 2 ||
-        p.y < -size * 0.3 ||
-        p.y > this.height + size;
+        p.y < -size ||
+        p.y > this.height + size / 2;
       marker.toggleAttribute('data-off', off);
       if (!off)
         pins.push({
           x: p.x,
-          y: p.y - size * 0.25,
-          width: size * 0.95,
-          height: size * 1.2,
+          y: p.y + 10,
+          width: size * 1.1,
+          height: size + 26,
         });
     }
     const points = this.stops
@@ -453,13 +404,11 @@ export class PictureEngine {
     const labels = this.options.labels();
     const { s } = this.view;
     const elements = modelLabels.map(({ id }) => labels[id]);
-    const boxes = modelLabels.map(({ x, z, from, kind }, i): Box | null => {
+    const boxes = modelLabels.map(({ id }, i): Box | null => {
       const element = elements[i];
-      // from afar the drawings speak for themselves
-      if (!element || s < (kind === 'water' ? 40 : 78)) return null;
-      if (2100 / s > from * 1.4) return null;
-      const p = this.at(onPlane({ x, z }));
-      if (kind === 'landmark') p.y += 9;
+      const place = paintedPlaces[id];
+      if (!element || !place || s < 70) return null;
+      const p = this.at(place);
       if (p.x < 20 || p.x > this.width - 20 || p.y < 12) return null;
       if (p.y > this.height - 8) return null;
       let size = this.sizes.get(element);
@@ -605,8 +554,8 @@ export class PictureEngine {
       const id = marker?.dataset.garden;
       if (!id || !marker.matches(':focus-visible')) return;
       if (!marker.hasAttribute('data-off')) return;
-      const [x, , z] = gardenGround[id];
-      this.flyTo(this.keep({ ...onPlane({ x, z }), s: this.view.s }));
+      const { s } = this.view;
+      this.flyTo(this.keep({ ...gardenPlace(id, s), s }));
     });
   }
   /** Arrows, plus, minus and 0 on the map; true when the key was used. */

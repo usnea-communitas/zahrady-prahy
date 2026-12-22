@@ -12,8 +12,7 @@ reader still need the real device (H4).
 - **Safari downloaded pictures it did not show.** A `<picture>` added after the
   page has loaded makes WebKit fetch its `<img>` before it reads its `<source>`s.
   A picture that comes in more than one version therefore belongs in the static
-  page; the still picture of the drawn map does. (Found on the painted map, which
-  was removed in 3.0.0.)
+  page; the still painting does.
 - **Firefox crashed while axe read the panel.** With `aria-labelledby` pointing
   from a section of the panel to its heading, the page's process ended with
   signal 11 in about four of ten axe runs; without those references in none of 48. It was not seen without axe. The sections of the panel therefore carry the

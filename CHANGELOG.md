@@ -4,9 +4,20 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 `package.json`; each version is also a
 [GitHub release](https://github.com/usnea-communitas/zahrady-prahy/releases).
 
-## Unreleased
+## 4.0.0 — 2026-12-22 — the painting comes alive
 
-- `LICENSE-ASSETS.md` names the drawings, fonts and icons the atlas uses since 3.0.0. The terms are the same.
+The original painted map of Prague is the first thing on the page again, now moving
+from end to end, and the page around it was designed from the painting. The facts,
+their sources and check dates are the same.
+
+- **The painted map is back.** The paint itself moves: the Vltava flows and glints, trees lean in the wind, clouds drift and throw shadows over the city, boats pass under the bridges, chimneys smoke. It moves without a sound, one button stops it and reduced motion is honoured.
+- **Evening and seasons in the same painting.** At dusk homes light up one after another, at night there are stars; spring blossoms, autumn turns the parks to rust and winter lays snow on the roofs. What is open at the chosen hour is marked at the same time.
+- **The original illustrations of the thirteen gardens** are back: round on the map, wide in the list and on each garden's page.
+- **A new interface that belongs to the painting.** A quiet column in the colours of the river at dusk, words in its evening sky, gold for what is open and roof red for what is chosen. New type, Brygada 1918 and Ysabeau Office, and a new sign: the river with three leaves.
+- **More room on phones and tablets.** The controls stand in the sky, so no garden is hidden under them, and all thirteen gardens fit on an upright and on a square screen.
+- **Honest about places.** The painting is an artist's view and says under the map that places are approximate. The 3D model, one switch away, keeps the exact ones.
+- `LICENSE-ASSETS.md` lists the pictures, fonts and sign the atlas uses now. The terms are the same.
+- **Gone:** the printed picture map and the matchbox labels of 3.0.0.
 
 ## 3.0.0 — 2026-12-22 — a picture map that lives
 

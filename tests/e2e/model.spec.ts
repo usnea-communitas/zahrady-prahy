@@ -14,7 +14,7 @@ import {
  * still picture, which is what the other tests look at.
  */
 
-test('the drawn map comes first; the model waits for the switch and is remembered', async ({
+test('the painted map comes first; the model waits for the switch and is remembered', async ({
   page,
 }) => {
   const errors = collectErrors(page);
@@ -38,7 +38,7 @@ test('the drawn map comes first; the model waits for the switch and is remembere
   expect(await page.evaluate(() => localStorage.getItem('zahrady.view'))).toBe(
     'model',
   );
-  await page.getByRole('button', { name: 'Drawn map' }).click();
+  await page.getByRole('button', { name: 'Painted map' }).click();
   await expect(page.locator('.picture-stage')).toBeVisible();
   expect(errors).toEqual([]);
 });

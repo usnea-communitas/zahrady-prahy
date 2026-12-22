@@ -1,23 +1,23 @@
-// The drawn map: its camera, and where things stand on it.
+// The painted map: its camera, and where things stand on it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { gardens } from '../lib/gardens.ts';
-import { gardenGround } from '../lib/model/places.generated.ts';
 import {
   bounded,
   flight,
+  gardenPlace,
   gardenWidth,
-  HOME,
-  homeScale,
+  homeView,
   MAX_SCALE,
-  nudge,
+  homeScale,
   NUDGES,
-  onPlane,
   PLANE,
-  placeOf,
 } from '../lib/picture/camera.ts';
-import { PICTURE_STILLS } from '../lib/picture/still.ts';
+import { modelLabels } from '../lib/model/labels.ts';
+import { isPainted, paintedGardens } from '../lib/picture/places.ts';
+import { PAINTING } from '../lib/picture/still.ts';
 
 const stages = [
   [1452, 1080],
@@ -31,35 +31,38 @@ const stages = [
   [430, 390],
 ];
 
-await test('the whole map covers the stage and shows every garden', () => {
+await test('the painting covers the stage and shows every garden', () => {
   for (const [width, height] of stages) {
-    const s = homeScale(width, height);
+    const { x: middle, y: level, s } = homeView(width, height);
     assert.ok((PLANE.right - PLANE.left) * s >= width - 0.01);
     assert.ok((PLANE.bottom - PLANE.top) * s >= height - 0.01);
-    for (const garden of gardens) {
-      const at = placeOf(garden);
-      const by = nudge(garden.id, s);
-      const x = width / 2 + (at.x + by.x - HOME.x) * s;
-      const y = height / 2 + (at.y + by.y - HOME.y) * s;
+    for (const { id } of gardens) {
+      const at = gardenPlace(id, s);
+      const x = width / 2 + (at.x - middle) * s;
+      const y = height / 2 + (at.y - level) * s;
       const half = gardenWidth(s) / 2;
-      const what = `${garden.id} at ${width}×${height}: ${x}, ${y}`;
+      const what = `${id} at ${width}×${height}: ${x}, ${y}`;
       assert.ok(x > half * 0.4 && x < width - half * 0.4, what);
       assert.ok(y > half * 0.7 && y < height - 4, what);
     }
   }
 });
 
-await test('a garden stands at its real coordinates; close neighbours step aside only from afar', () => {
-  for (const garden of gardens) {
-    const at = placeOf(garden);
-    const [x, , z] = gardenGround[garden.id];
-    const ground = onPlane({ x, z });
-    assert.ok(Math.hypot(at.x - ground.x, at.y - ground.y) < 0.01, garden.id);
-    const near = nudge(garden.id, 190);
-    assert.ok(near.x === 0 && near.y === 0, garden.id);
-  }
+await test('every garden has its place on the painting and leaves it only from afar', () => {
+  assert.deepEqual(
+    Object.keys(paintedGardens).toSorted(),
+    gardens.map(({ id }) => id).toSorted(),
+  );
+  for (const { id } of gardens)
+    assert.deepEqual(gardenPlace(id, 190), paintedGardens[id]);
   for (const [id, by] of Object.entries(NUDGES))
-    assert.ok(Math.hypot(by.x, by.y) < 0.8, id);
+    assert.ok(Math.hypot(by.x, by.y) < 0.5, id);
+});
+
+await test('only landmarks one can see in the painting are found on it', () => {
+  const known = modelLabels.filter(isPainted);
+  assert.equal(known.length, 7);
+  assert.ok(!isPainted({ id: 'nowhere' }));
 });
 
 await test('the view never leaves the map', () => {
@@ -91,14 +94,17 @@ await test('a flight starts and ends where it should and never jumps', () => {
   }
 });
 
-await test('the still pictures exist, smaller in AVIF than in WebP', () => {
-  for (const { name } of Object.values(PICTURE_STILLS)) {
-    const size = (type) => {
+await test('the painting exists in both sizes, smaller in AVIF than in WebP', async () => {
+  for (const { name, width, height } of Object.values(PAINTING)) {
+    const [avif, webp] = ['avif', 'webp'].map((type) => {
       const file = new URL(`../public${name}.${type}`, import.meta.url);
-      assert.ok(existsSync(file), 'run scripts/build-picture-stills.mjs');
-      return readFileSync(file).length;
-    };
-    assert.ok(size('avif') < size('webp'), name);
-    assert.ok(size('avif') < 260_000, name);
+      assert.ok(existsSync(file), 'run scripts/painted-map/prepare.py');
+      return file;
+    });
+    assert.ok(readFileSync(avif).length < readFileSync(webp).length, name);
+    const size = await sharp(readFileSync(webp)).metadata();
+    assert.deepEqual([size.width, size.height], [width, height]);
   }
+  const first = new URL('../public/picture/prague.avif', import.meta.url);
+  assert.ok(readFileSync(first).length < 260_000);
 });

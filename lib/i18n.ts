@@ -85,14 +85,14 @@ const en = {
     shareTitle: 'Zahrady Prahy — Gardens of Prague',
     shareDescription:
       'Prague grows together. A living map of community gardens.',
-    shareImageAlt: 'A drawn map of Prague with its community gardens',
+    shareImageAlt: 'A painted map of Prague with its community gardens',
     gardenImageAlt: 'Illustration of {name}',
   },
   skipLink: 'Skip the map and show the list of gardens',
   map: {
-    canvasLabel: 'Picture map of Prague',
+    canvasLabel: 'Painted map of Prague',
     artAlt:
-      'A drawn map of Prague: the Vltava, woods, houses and landmarks, and thirteen gardens drawn larger than life',
+      'Prague painted from above: the Vltava winding between the Castle and the Old Town, terracotta roofs, parks and hills on the horizon',
     markersLegend: 'Gardens on the map',
     markerLabel: (name: string, district: string, category: string) =>
       `${name}, ${district}, ${category}, open details`,
@@ -108,7 +108,7 @@ const en = {
     enlarge: 'Enlarge the map',
     shrink: 'Make the map smaller',
     views: 'How to show Prague',
-    drawing: 'Drawn map',
+    drawing: 'Painted map',
     model: '3D model',
   },
   header: {
@@ -180,7 +180,8 @@ const en = {
     motionSystem: 'Motion reduced by your system',
     motionResume: 'Animate the map',
     motionPause: 'Pause motion',
-    scale: 'Gardens drawn larger than life',
+    scale: 'Gardens larger than life',
+    artist: 'Artist’s view, places approximate',
     osm: '© OpenStreetMap contributors',
   },
   directory: {
@@ -224,13 +225,13 @@ const en = {
   },
   about: {
     title: 'About the atlas',
-    lead: 'Thirteen Prague community gardens, each with a drawing of its own and with facts for a visit: when to come, how to get in and how to join.',
+    lead: 'Thirteen Prague community gardens, each with a painting of its own and with facts for a visit: when to come, how to get in and how to join.',
     why: 'Why 13 gardens?',
     whyText:
       'It is a selection, not a full list. Every fact is checked against public sources and carries a date, so we keep the number small and the facts precise. Prague has more community gardens than these.',
     maps: 'Two maps of one city',
     drawingText:
-      'On the drawn map the river, woods and gardens lie where they really are. Houses, trees and landmarks are drawn much larger, and where gardens crowd together they step aside a little. For the way there use the link to a real map with each garden.',
+      'The first map is a painting: Prague as one remembers it, not as a surveyor measures it. Landmarks are larger, the outskirts closer, and the gardens stand only roughly where they belong. For the way there use the link to a real map with each garden; the 3D model keeps their true places.',
     close: 'Back to the map',
   },
   /* The 3D model (components/model/ModelStage.tsx). */
@@ -298,14 +299,14 @@ const cs: Dictionary = {
       'Zahrady Prahy: objevte komunitní zahrady, sousedská místa a zelené oázy na ilustrované mapě Prahy. Česky i anglicky.',
     shareTitle: 'Zahrady Prahy — Gardens of Prague',
     shareDescription: 'Praha roste společně. Živá mapa komunitních zahrad.',
-    shareImageAlt: 'Kreslená mapa Prahy s komunitními zahradami',
+    shareImageAlt: 'Malovaná mapa Prahy s komunitními zahradami',
     gardenImageAlt: 'Ilustrace: {name}',
   },
   skipLink: 'Přeskočit mapu a zobrazit seznam zahrad',
   map: {
-    canvasLabel: 'Kreslená mapa Prahy',
+    canvasLabel: 'Malovaná mapa Prahy',
     artAlt:
-      'Kreslená mapa Prahy: Vltava, lesy, domy, památky a třináct zahrad větších než ve skutečnosti',
+      'Praha namalovaná z výšky: Vltava mezi Hradem a Starým Městem, červené střechy, parky a kopce na obzoru',
     markersLegend: 'Zahrady na mapě',
     markerLabel: (name: string, district: string, category: string) =>
       `${name}, ${district}, ${category}, otevřít detail`,
@@ -321,7 +322,7 @@ const cs: Dictionary = {
     enlarge: 'Zvětšit mapu',
     shrink: 'Zmenšit mapu',
     views: 'Jak ukázat Prahu',
-    drawing: 'Kreslená mapa',
+    drawing: 'Malovaná mapa',
     model: '3D model',
   },
   header: {
@@ -392,7 +393,8 @@ const cs: Dictionary = {
     motionSystem: 'Pohyb omezen systémem',
     motionResume: 'Rozpohybovat mapu',
     motionPause: 'Pozastavit pohyb',
-    scale: 'Zahrady jsou zvětšené kresby',
+    scale: 'Zahrady jsou zvětšené',
+    artist: 'Umělecký pohled, místa přibližně',
     osm: '© Přispěvatelé OpenStreetMap',
   },
   directory: {
@@ -436,13 +438,13 @@ const cs: Dictionary = {
   },
   about: {
     title: 'O atlasu',
-    lead: 'Třináct pražských komunitních zahrad, každá s vlastní kresbou a s údaji pro návštěvu: kdy přijít, kudy dovnitř a jak se zapojit.',
+    lead: 'Třináct pražských komunitních zahrad, každá s vlastní malbou a s údaji pro návštěvu: kdy přijít, kudy dovnitř a jak se zapojit.',
     why: 'Proč 13 zahrad?',
     whyText:
       'Je to výběr, ne úplný seznam. Každý údaj ověřujeme ve veřejných zdrojích a uvádíme u něj datum, proto jich je méně a raději přesně. Komunitních zahrad je v Praze víc.',
     maps: 'Dvě mapy jednoho města',
     drawingText:
-      'Na kreslené mapě leží řeka, lesy i zahrady tam, kde opravdu jsou. Domy, stromy a památky jsou nakreslené mnohem větší a kde je zahrad těsně vedle sebe víc, trochu si uhnou. Na cestu použijte odkaz na skutečnou mapu u každé zahrady.',
+      'První mapa je malba: Praha, jak si ji člověk pamatuje, ne jak ji měří zeměměřič. Památky jsou větší, okraje města blíž a zahrady stojí jen zhruba tam, kam patří. Na cestu použijte odkaz na skutečnou mapu u každé zahrady; přesná místa drží 3D model.',
     close: 'Zpět na mapu',
   },
   model: {

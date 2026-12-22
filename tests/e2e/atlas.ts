@@ -15,9 +15,9 @@ async function withoutWebGL(page: Page) {
 }
 
 /**
- * Opens the drawn map, the first view (the 3D model is in model.spec.ts).
- * `live` waits for the live drawing, which the machines of the CI draw without
- * a graphics card; otherwise its still picture is all there is.
+ * Opens the painted map, the first view (the 3D model is in model.spec.ts).
+ * `live` waits for the living painting, which the machines of the CI draw without
+ * a graphics card; otherwise the still painting is all there is.
  */
 export async function openAtlas(
   page: Page,

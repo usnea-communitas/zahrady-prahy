@@ -4,39 +4,37 @@ import { Bookmark, Check } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { useLocale } from '@/components/i18n/LocaleProvider';
-import type { View } from '@/components/light';
 import { openWords } from '@/components/today';
 import { categoryLabels, type Garden } from '@/lib/gardens';
-import { shortName, smallDrawing } from '@/lib/look';
+import { shortName, smallPicture } from '@/lib/look';
 import type { MyGardens } from '@/lib/my-gardens';
 import { gardenPoint, homeCamera, project } from '@/lib/model/camera';
-import { HOME, nudge, placeOf } from '@/lib/picture/camera';
+import { gardenPlace, NUDGES, PLANE } from '@/lib/picture/camera';
 import type { Clock } from '@/lib/today';
 
-/** Where a garden stands on the still pictures: in kilometres from the middle
- * of the drawn map, and in screen units on a wide and a tall model. */
-function placesOn({ id, lat, lon }: Garden): CSSProperties {
-  const at = placeOf({ lat, lon });
-  const by = nudge(id, 50);
+/** Where a garden stands on the still pictures: from the upper left corner of
+ * the painting, and in screen units on a wide and a tall model. */
+function placesOn({ id }: Garden): CSSProperties {
+  const at = gardenPlace(id, 90);
   const [wide, tall] = (['wide', 'tall'] as const).map((layout) =>
     project(homeCamera(layout), gardenPoint(id)),
   );
   return {
-    '--px': (at.x + by.x - HOME.x).toFixed(3),
-    '--py': (at.y + by.y - HOME.y).toFixed(3),
+    '--px': (at.x - PLANE.left).toFixed(3),
+    '--py': (at.y - PLANE.top).toFixed(3),
+    '--nx': NUDGES[id]?.x ?? 0,
+    '--ny': NUDGES[id]?.y ?? 0,
     '--wx': wide.x.toFixed(4),
     '--wy': wide.y.toFixed(4),
     '--tx': tall.x.toFixed(4),
     '--ty': tall.y.toFixed(4),
-    zIndex: Math.round(500 + at.y * 20),
+    zIndex: Math.round(500 + at.y * 30),
   } as CSSProperties;
 }
 
-/** The gardens on the map. On the drawing a button lies over the picture of
- * its garden; on the model it is a pin with that picture. */
+/** The gardens on either map: round pictures of them, each with its name. */
 export function GardenMarkers({
   gardens,
-  view,
   selectedId,
   clock,
   planned,
@@ -45,7 +43,6 @@ export function GardenMarkers({
   onSelect,
 }: {
   gardens: readonly Garden[];
-  view: View;
   selectedId: string;
   clock: Clock | null;
   planned: string | null;
@@ -85,11 +82,9 @@ export function GardenMarkers({
             aria-label={words.filter(Boolean).join(', ')}
             aria-pressed={selectedId === id}
           >
-            {view === 'model' && (
-              <span className="marker-pin" aria-hidden="true">
-                <img src={smallDrawing(id)} alt="" width={200} height={200} />
-              </span>
-            )}
+            <span className="marker-pin" aria-hidden="true">
+              <img src={smallPicture(id)} alt="" width={240} height={240} />
+            </span>
             <span className="marker-name" aria-hidden="true" lang="cs">
               {mark && (mark === 'been' ? <Check /> : <Bookmark />)}
               {shortName(id)}

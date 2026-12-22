@@ -1,8 +1,8 @@
 # Desktop atlas revision — 2026-09-06
 
-> History. The painted map, its editorial positions and this look were replaced in
-> 3.0.0; see [`design/README.md`](../design/README.md) and
-> [`drawn-map.md`](drawn-map.md). The data conventions still hold.
+> History. The painting and the gardens' places on it are back since 4.0.0, the look
+> around it is new; see [`design/README.md`](../design/README.md) and
+> [`painted-map.md`](painted-map.md). The data conventions still hold.
 
 ## Scope
 

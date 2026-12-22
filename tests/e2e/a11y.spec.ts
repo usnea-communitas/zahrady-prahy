@@ -58,7 +58,7 @@ test('the keyboard moves through the page in the order it is seen', async ({
         ['.search-block', 'search'],
         ['.today-board', 'open today'],
         ['.wishes', 'filters'],
-        ['.garden-labels', 'gardens'],
+        ['.garden-cards', 'gardens'],
       ];
       return (
         groups.find(([selector]) => focused?.closest(selector))?.[1] ??

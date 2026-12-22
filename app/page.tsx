@@ -39,9 +39,9 @@ import {
   type MyGardens,
 } from '@/lib/my-gardens';
 import { pageTitle } from '@/lib/page-meta';
+import { isPainted } from '@/lib/picture/places';
 import { NARROW } from '@/lib/picture/still';
 import { isPlainClick, parseRoutePath, routePath } from '@/lib/routes';
-import { openState } from '@/lib/today';
 import { registerGardenSearch } from '@/lib/webmcp';
 
 // The 3D model and everything it needs come only when it is asked for.
@@ -103,12 +103,7 @@ export default function Home({
   const clock = usePragueClock(planned);
 
   const found = useMemo(() => find(navigation), [navigation]);
-  const shown = useMemo(() => found.map(({ id }) => id), [found]);
   const selected = found.find(({ id }) => id === navigation.selectedId) ?? null;
-  const open = useMemo(
-    () => (clock ? gardenIds.filter((id) => openState(id, clock)) : []),
-    [clock],
-  );
   const wanted = useMemo(
     () => gardenIds.filter((id) => marks[id] === 'want'),
     [marks],
@@ -122,11 +117,11 @@ export default function Home({
         : [],
     [wanted],
   );
-  const places = useMemo(
-    () =>
-      view === 'drawing' || modelLive ? placesMatching(navigation.query) : [],
-    [view, modelLive, navigation.query],
-  );
+  // on the painting only what is painted; the model knows the whole city
+  const places = useMemo(() => {
+    if (view === 'drawing') return placesMatching(navigation.query, isPainted);
+    return modelLive ? placesMatching(navigation.query) : [];
+  }, [view, modelLive, navigation.query]);
 
   // The static page carries the title of its garden; keep it in step.
   useEffect(() => {
@@ -294,7 +289,6 @@ export default function Home({
     children: (
       <GardenMarkers
         gardens={found}
-        view={view}
         selectedId={selected?.id ?? ''}
         clock={clock}
         planned={planned}
@@ -356,7 +350,7 @@ export default function Home({
             />
           </Suspense>
         ) : (
-          <PictureStage {...stage} open={open} shown={shown} walk={walk} />
+          <PictureStage {...stage} walk={walk} />
         )}
         <fieldset className="view-switch">
           <legend className="sr-only">{t.map.views}</legend>
@@ -384,13 +378,13 @@ export default function Home({
           {enlarged ? <Minimize2 /> : <Maximize2 />}
         </button>
         <p className="map-credit">
-          <span>{t.footer.scale}</span>
+          <span>{view === 'model' ? t.footer.scale : t.footer.artist}</span>
           <a
             href="https://www.openstreetmap.org/copyright"
             target="_blank"
             rel="noreferrer"
           >
-            {t.footer.osm}
+            {view === 'model' ? t.footer.osm : '© OpenStreetMap'}
           </a>
         </p>
       </section>

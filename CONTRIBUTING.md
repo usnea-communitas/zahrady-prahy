@@ -29,9 +29,9 @@ These come from [`PRODUCT.md`](PRODUCT.md) and are checked in review:
    is `{ cs, en }`. If the Czech text admits a gap, the English must admit the
    same gap. Garden names, neighbourhoods and street addresses are proper
    nouns and stay in Czech.
-3. **The maps are an experience, not a navigation layer.** Gardens stand at their
-   real `lat`/`lon`, but they are drawn larger than life and may step aside a
-   little where they crowd. The way there leads through the link to a real map.
+3. **The maps are an experience, not a navigation layer.** On the 3D model
+   gardens stand at their real `lat`/`lon`; on the painting their places are
+   approximate and the map says so. The way there leads through the link to a real map.
 4. **Calm.** Nothing starts by itself (no autoplay, no sound on first click),
    nothing collects data (no analytics, no forms that send anything), no
    third-party scripts at runtime.
@@ -104,7 +104,7 @@ in components.
 - Keep the media licence in mind: new illustrations or audio must be yours to
   license under CC BY-NC-SA 4.0 (see [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md))
   and their provenance goes into
-  [`design/picture-map/README.md`](design/picture-map/README.md).
+  [`docs/visual-generation-prompts.md`](docs/visual-generation-prompts.md).
 - Do not add dependencies for things a few lines of code can do.
 - By contributing code you agree that it is released under the MIT licence of
   this repository.

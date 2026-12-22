@@ -8,7 +8,7 @@ Maintainer workspace: if an untracked `STAV.md` exists in the repo root, read it
 ## What this is
 
 Zahrady Prahy (Gardens of Prague) is a bilingual atlas of 13 Prague community
-gardens, a living drawn map of the city with a 3D model one switch away: <https://zahrady-prahy.vercel.app>. English is the
+gardens, a living painted map of the city with a 3D model one switch away: <https://zahrady-prahy.vercel.app>. English is the
 default; Czech is complete and chosen with the CS/EN switcher. Code is MIT,
 the drawings, maps and music are CC BY-NC-SA 4.0
 ([`LICENSE`](LICENSE), [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md)).
@@ -61,14 +61,15 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
   the offline copy, registered only on the visitor's click;
   `scripts/build-static.mjs` fills in its file list and stops when its size no
   longer matches the "about 4 MB" the dialog states.
-- `components/picture/`: the drawn map, the default view. `PictureStage.tsx` is the
-  page's part, `engine.ts` the camera, input and frames, `scene.ts` and `shaders.ts`
-  the WebGL 2 drawing without a library. The static page carries a still picture
-  (`public/picture/prague-*`) with the gardens placed by CSS from the same camera
+- `components/picture/`: the painted map, the default view. `PictureStage.tsx` is
+  the page's part, `engine.ts` the camera, input and frames, `scene.ts` and
+  `shaders.ts` the WebGL 2 drawing without a library: the shader moves the paint of
+  the picture itself. The static page carries the same painting
+  (`public/picture/prague*`) with the gardens placed by CSS from the same camera
   (`lib/picture/camera.ts`), so nothing moves when the live map takes over, and the
-  page works without it. After any change to the drawings, the inks or the overview
-  run `node scripts/build-picture-stills.mjs`. Data and sheets come from
-  `scripts/picture-map/`; see `docs/drawn-map.md`.
+  page works without it. Where gardens and landmarks stand on the painting is in
+  `lib/picture/places.ts`. After a change to the painting run
+  `scripts/painted-map/prepare.py` and `share.mjs`; see `docs/painted-map.md`.
 - `components/model/`: the 3D model, the second view (`controller.ts`, `scene/`,
   three.js as a lazy chunk), with its own still picture
   (`public/model/overview-*.webp`) and camera (`lib/model/camera.ts`). After any
@@ -113,11 +114,11 @@ The ones most easily broken by accident:
   runtime scripts. There is no "Add a place"; "Why 13 gardens?" explains the
   scope, with no link to other garden maps.
 - Calm: nothing starts by itself, and motion can be paused.
-- On both maps a garden stands at its real coordinates; its drawing and its
-  miniature may show only features the atlas documents, and the words that call
-  them enlarged illustrations stay. On the drawn map crowded gardens step aside a
-  little (`nudge` in `lib/picture/camera.ts`); do not use it for anything else.
-- The drawn map comes first and the 3D model loads only after the switch.
+- On the 3D model a garden stands at its real coordinates. On the painting its place
+  is approximate, on the right side of the river and among the right neighbours, and
+  the words that say so under the map stay. Pictures and miniatures of gardens are
+  called illustrations; miniatures show only features the atlas documents.
+- The painted map comes first and the 3D model loads only after the switch.
 - Both languages say the same thing.
 - Keyboard use, focus return, `aria-live` messages and the axe test stay
   intact.

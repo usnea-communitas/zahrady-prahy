@@ -20,14 +20,6 @@ import { gzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
-/** The covers of app/styles/base.css. */
-const INKS = {
-  yolk: '#ffc531',
-  sky: '#8fd0f2',
-  rose: '#f9a9c2',
-  peach: '#ffab85',
-  ice: '#cfe0ff',
-};
 const run = (command) => execSync(command, { stdio: 'inherit' });
 
 await rm('dist', { recursive: true, force: true });
@@ -82,30 +74,16 @@ const notFound = template
   .replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace(
     '<!--app-->',
-    '<main class="not-found"><img src="/gardens/zizkovska-zahradka-medium.webp" alt="" width="440" height="440"><h1>Page not found <span lang="cs">Stránka nenalezena</span></h1><p>Nothing grows at this address. <span lang="cs">Na této adrese nic neroste.</span></p><nav><a href="/">Gardens of Prague</a><a href="/cs/" lang="cs">Zahrady Prahy</a></nav></main>',
+    '<main class="not-found"><img src="/gardens/zizkovska-zahradka-medium.webp" alt="" width="640" height="360"><h1>Page not found <span lang="cs">Stránka nenalezena</span></h1><p>Nothing grows at this address. <span lang="cs">Na této adrese nic neroste.</span></p><nav><a href="/">Gardens of Prague</a><a href="/cs/" lang="cs">Zahrady Prahy</a></nav></main>',
   );
 await writeFile('dist/404.html', notFound);
 
 await mkdir('dist/og', { recursive: true });
-for (const { id, illustration, cover } of server.shareImages) {
-  // a matchbox label: the drawing on the garden's own ink, in a thin frame
-  const drawing = await sharp(path.join('public', illustration))
-    .resize({ height: 540 })
-    .toBuffer();
-  await sharp({
-    create: { width: 1200, height: 630, channels: 3, background: INKS[cover] },
-  })
-    .composite([
-      {
-        input: Buffer.from(
-          '<svg width="1200" height="630"><rect x="20" y="20" width="1160" height="590" fill="none" stroke="#1e2a78" stroke-width="5"/></svg>',
-        ),
-      },
-      { input: drawing },
-    ])
+for (const { id, illustration } of server.shareImages)
+  await sharp(path.join('public', illustration))
+    .resize(1200, 630, { fit: 'cover' })
     .jpeg({ quality: 82, mozjpeg: true })
     .toFile(`dist/og/${id}.jpg`);
-}
 
 await writeFile('dist/sitemap.xml', server.sitemap());
 await rm('.ssr', { recursive: true, force: true });
@@ -115,7 +93,7 @@ await rm('.ssr', { recursive: true, force: true });
 const LEFT_OUT = [
   /^\/(audio|og)\//,
   /^\/gardens\/((?!.*-(small|medium)\.webp).+)$/,
-  /^\/picture\/prague-\w+\.webp$/,
+  /^\/picture\/prague(\.webp|-large\..+)$/,
   /^\/model\/prague-detail\.zpm$/,
   /\.(txt|xml|png)$/,
   /^\/(404\.html|zahrady-prahy-og\.jpg)$/,

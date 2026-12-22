@@ -1,60 +1,59 @@
 /**
- * The camera of the picture map, without any graphics: the static page places
+ * The camera of the painted map, without any graphics: the static page places
  * the gardens with it before a script runs, the live map draws with it.
  *
- * The map is a flat plane seen a little from the south: x in kilometres east
- * and y in "map kilometres" south of MODEL_ORIGIN, squeezed by TILT. A view is
- * the point in the middle of the stage and its scale in pixels per kilometre.
+ * The painting is a flat plane. Its unit is a hundred of its own pixels, the
+ * origin the upper left corner; the sky goes on above it, so that a tall stage
+ * is filled too. A view is the point in the middle of the stage and its scale
+ * in pixels per unit.
  */
-import { toModel } from '../model/geo.ts';
+import { paintedGardens, type Point } from './places.ts';
 
-export const TILT = 0.92;
+export type { Point } from './places.ts';
 export type View = { x: number; y: number; s: number };
-export type Point = { x: number; y: number };
 
-export const onPlane = ({ x, z }: { x: number; z: number }): Point => ({
-  x,
-  y: z * TILT,
-});
-export const placeOf = (point: { lat: number; lon: number }) =>
-  onPlane(toModel(point));
-
-/** What the map shows from edge to edge; it is drawn a little past its data. */
 export const PLANE = {
-  left: -12.4,
-  right: 12.4,
-  top: -9.8,
-  bottom: 8.4,
+  left: 0,
+  right: 16.72,
+  top: -5.95,
+  bottom: 9.41,
 } as const;
-const PLANE_WIDTH = PLANE.right - PLANE.left;
-const PLANE_HEIGHT = PLANE.bottom - PLANE.top;
-export const HOME = {
-  x: (PLANE.left + PLANE.right) / 2,
-  y: (PLANE.top + PLANE.bottom) / 2,
-} as const;
+export const PLANE_WIDTH = PLANE.right - PLANE.left;
+export const PLANE_HEIGHT = PLANE.bottom - PLANE.top;
+/** The middle of the gardens. */
+export const HOME = { x: 8.45, y: 4.4 } as const;
 /** The part in which all thirteen gardens stand. */
-const GARDENS_WIDTH = 19.2;
-const GARDENS_HEIGHT = 14.4;
+const GARDENS_WIDTH = 13;
+const GARDENS_HEIGHT = 9;
 export const MAX_SCALE = 300;
 
-/** All gardens, and never past the edge of the map. */
+/** All gardens, and never past the edge of the painting. */
 export const homeScale = (width: number, height: number) =>
   Math.max(
     width / PLANE_WIDTH,
     height / PLANE_HEIGHT,
     Math.min(width / GARDENS_WIDTH, height / GARDENS_HEIGHT),
   );
-/** The same for the static page, where the stage is a size container. */
-export const homeScaleCss = `max(${(100 / PLANE_WIDTH).toFixed(3)}cqw, ${(
-  100 / PLANE_HEIGHT
-).toFixed(
-  3,
-)}cqh, min(${(100 / GARDENS_WIDTH).toFixed(3)}cqw, ${(100 / GARDENS_HEIGHT).toFixed(3)}cqh))`;
+
+const share = (size: number) => (100 / size).toFixed(4);
+/** The same for the static page, where the stage is a size container: the
+ * scale, and where the upper left corner of the plane lies. */
+export const homeCss = {
+  '--s': `max(${share(PLANE_WIDTH)}cqw, ${share(PLANE_HEIGHT)}cqh, min(${share(
+    GARDENS_WIDTH,
+  )}cqw, ${share(GARDENS_HEIGHT)}cqh))`,
+  '--left': `clamp(100cqw - ${PLANE_WIDTH.toFixed(2)} * var(--s), 50cqw - ${(
+    HOME.x - PLANE.left
+  ).toFixed(2)} * var(--s), 0px)`,
+  '--top': `clamp(100cqh - ${PLANE_HEIGHT.toFixed(2)} * var(--s), 50cqh - ${(
+    HOME.y - PLANE.top
+  ).toFixed(2)} * var(--s), 0px)`,
+};
 
 const clamp = (value: number, min: number, max: number) =>
   min > max ? (min + max) / 2 : Math.min(max, Math.max(min, value));
 
-/** Keeps the view on the map. */
+/** Keeps the view on the painting. */
 export function bounded(view: View, width: number, height: number): View {
   const s = clamp(view.s, homeScale(width, height), MAX_SCALE);
   const [w, h] = [width / 2 / s, height / 2 / s];
@@ -64,21 +63,29 @@ export function bounded(view: View, width: number, height: number): View {
     y: clamp(view.y, PLANE.top + h, PLANE.bottom - h),
   };
 }
+export const homeView = (width: number, height: number): View =>
+  bounded({ ...HOME, s: homeScale(width, height) }, width, height);
 
-/** Drawn things grow slower than the map, as on a picture map: how wide a
- * garden is on the screen at a scale, in pixels. */
-export const gardenWidth = (s: number) => 66 * (s / 22) ** 0.6;
-/** Gardens close together step aside while the map is seen from afar. */
+/** The medallions of the gardens grow slower than the map: how wide one is on
+ * the screen at a scale, in pixels. */
+export const gardenWidth = (s: number) =>
+  Math.min(20 + 0.42 * s, 50.8 + 0.14 * s);
+/** On a small map the outermost gardens keep off its edge and neighbours off
+ * each other: pixels for every pixel the scale is under 90, 50 at most. */
 export const NUDGES: Readonly<Record<string, Point>> = {
-  troja: { x: -0.75, y: -0.1 },
-  metrofarm: { x: -0.35, y: 0.35 },
-  prazelenina: { x: 0.35, y: 0.35 },
+  liboza: { x: 0.23, y: 0 },
+  prales: { x: -0.23, y: 0 },
+  metrofarm: { x: -0.08, y: 0.06 },
+  'velky-haj': { x: 0, y: -0.42 },
+  prokopka: { x: 0.06, y: -0.26 },
+  vidimova: { x: -0.45, y: -0.12 },
 };
-export const nudge = (id: string, s: number): Point => {
+export function gardenPlace(id: string, s: number): Point {
+  const { x, y } = paintedGardens[id];
   const by = NUDGES[id];
-  const t = Math.min(1, Math.max(0, (150 - s) / 80));
-  return by ? { x: by.x * t, y: by.y * t } : { x: 0, y: 0 };
-};
+  const t = clamp(90 - s, 0, 50) / s;
+  return by ? { x: x + by.x * t, y: y + by.y * t } : { x, y };
+}
 
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 export const flightTime = (from: View, to: View) =>

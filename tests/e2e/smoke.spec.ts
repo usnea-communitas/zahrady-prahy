@@ -218,16 +218,18 @@ test.describe('on a phone', () => {
       .toBe(map.height);
   });
 
-  test('the map credit and the motion pause stay on screen', async ({
+  test('the word on accuracy and the motion pause stay on screen', async ({
     page,
     browserName,
   }) => {
     test.skip(browserName !== 'chromium', LIVE_ONLY_CHROMIUM);
     await openAtlas(page, '/', { live: true });
     await expect(
-      page.getByRole('link', { name: '© OpenStreetMap contributors' }),
+      page.getByRole('link', { name: '© OpenStreetMap' }),
     ).toBeInViewport();
-    await expect(page.locator('.map-credit')).toContainText('larger than life');
+    await expect(page.locator('.map-credit')).toContainText(
+      'places approximate',
+    );
     await expect(
       page.getByRole('button', { name: 'Pause motion' }),
     ).toBeInViewport();
