@@ -162,6 +162,33 @@ test('on a phone the title makes room for the filters', async ({ page }) => {
   await expect(page.locator('.garden-marker')).toHaveCount(1);
 });
 
+test('the credit of OpenStreetMap stays in sight beside the open list', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [768, 1024],
+    [1024, 768],
+    [1280, 800],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await openModel(page, '/?q=dog');
+    await expect(page.locator('.garden-directory')).toBeVisible();
+    const credit = page.locator('.map-footer a');
+    expect(
+      await credit.evaluate((link) => {
+        const box = link.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        );
+        return link.contains(hit);
+      }),
+      `${width}×${height}`,
+    ).toBe(true);
+  }
+});
+
 test('the painted map is one button away and is remembered', async ({
   page,
 }) => {

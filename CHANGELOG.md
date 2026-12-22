@@ -6,6 +6,10 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 2.1.1 — 2026-12-22 — the credit stays in sight
+
+- On a tablet the open list of gardens covered the credit of OpenStreetMap; it now moves beside the list.
+
 ## 2.1.0 — 2026-12-22 — a garden for this afternoon
 
 The atlas was walked through once more as somebody who wants to go to a garden
