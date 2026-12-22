@@ -6,31 +6,39 @@ separately, as described here.
 
 ## What this covers
 
-All creative media in `public/`:
+The drawings, pictures and music made for the atlas:
 
-- the illustrated map of Prague (`public/map/*.webp`),
-- the animated overlay sprites (`public/map/motion/*`),
-- the thirteen garden illustrations (`public/gardens/*.webp`),
-- the postcard and social preview image (`public/zahrady-prahy-postcard.webp`,
-  `public/zahrady-prahy-og.jpg`),
+- the drawings of the picture map: the thirteen gardens, the town, the
+  landmarks and everything that moves (`design/picture-map/*.webp`, and cut and
+  packed from them `public/gardens/*.webp`, `public/picture/gardens.webp`,
+  `public/picture/town.webp` and `public/picture/town-lit.webp`),
+- the still pictures of both maps (`public/picture/prague-*`,
+  `public/model/overview-*.webp`) and the screenshots in `docs/screenshots/`,
+- the picture for shared links (`public/zahrady-prahy-og.jpg`),
+- the beetroot, the sign of the atlas (`public/favicon.svg`,
+  `public/favicon.ico`, `public/apple-touch-icon.png`, `public/icon-*.png`),
 - the soundscape "Zahrady nad Vltavou" (`public/audio/*`).
 
 It also covers the production prompts and provenance notes in
+[`design/picture-map/README.md`](design/picture-map/README.md) and
 [`docs/visual-generation-prompts.md`](docs/visual-generation-prompts.md),
 which are part of the same creative work.
 
-It does **not** cover the leaf inside the atlas seal (`public/favicon.svg`,
-also drawn in `public/apple-touch-icon.png` and `public/favicon.ico`): the leaf is the "leaf" icon
-from [Lucide](https://lucide.dev), ISC License, Copyright (c) 2026 Lucide
-Icons and Contributors; the round frame around it belongs to this project.
-Nor does it cover any third-party fonts the build downloads and self-hosts
-(Playfair Display, Inter and JetBrains Mono are distributed under the SIL
-Open Font License by their respective authors).
-Nor does it cover the data of the 3D model of Prague (in `public/model/`:
-`*.zpm`, `land.webp`, `water.webp`, `roads.webp` and `built.webp`): they are
-derived from OpenStreetMap data, © OpenStreetMap contributors, and available
-under the Open Database License (ODbL) 1.0; the sources, including the
-Copernicus terrain, are in [`docs/3d-model.md`](docs/3d-model.md).
+It does **not** cover:
+
+- the fonts in `public/fonts/`: Eczar, copyright 2014 The Eczar Project
+  Authors, and Atkinson Hyperlegible Next, copyright 2020-2024 The Atkinson
+  Hyperlegible Next Project Authors, both under the SIL Open Font License 1.1,
+  whose text is stored beside them (`public/fonts/OFL-*.txt`);
+- the small icons on the buttons, which come from
+  [Lucide](https://lucide.dev), ISC License, copyright (c) 2026 Lucide Icons
+  and Contributors;
+- the map data of both maps (in `public/model/`: `*.zpm`, `land.webp`,
+  `water.webp`, `roads.webp` and `built.webp`; in `public/picture/`:
+  `ground.webp` and `town.zpm`): they are derived from OpenStreetMap data,
+  © OpenStreetMap contributors, and available under the Open Database License
+  (ODbL) 1.0; the sources, including the Copernicus terrain, are in
+  [`docs/3d-model.md`](docs/3d-model.md).
 
 ## Licence
 
@@ -52,25 +60,21 @@ If you want to use the artwork commercially, write to <martin@usnea.ngo>.
 
 ## Provenance
 
-The media were produced for this project in August and September 2026 with
-AI generation tools, from prompts written for the project, and were then
-edited and converted by hand. The exact prompts, the tools and each
-intermediate step are recorded in
-[`docs/visual-generation-prompts.md`](docs/visual-generation-prompts.md).
-In brief:
+The media were produced for this project with AI generation tools, from
+prompts written for the project, and were then cut, packed and converted by
+the project's own scripts. In brief:
 
 | Asset | How it was made |
 | --- | --- |
-| Illustrated map of Prague (`map/prague-storybook-vltava-v6-wide.webp`; the earlier `-v5.webp` it was outpainted from was removed on 10 November 2026 and stays in the git history) | Image generation and image editing built into the Codex/ChatGPT environment (OpenAI image generation), guided by the real course of the Vltava from OpenStreetMap data, then outpainted to a wider frame. |
-| Blurred map placeholder (`-v6-placeholder.webp`) | Mechanically derived from the wide map. |
-| Animated tree cluster sprite (`map/motion/tree-cluster-v1.png`) | OpenAI image generation (transparent sprite), mechanically resized. |
-| Boat and bird sprites (`map/motion/*.webp`) | Cut from a sprite atlas created with Picsart and converted by `scripts/build-motion-sprites.mjs`. |
-| Garden illustrations (`gardens/*-illustrated.webp`, thirteen files), postcard and social preview | AI-generated illustrations in the same storybook style, added on 4 September 2026; the individual prompts and tool were not recorded in the provenance notes. They are artistic renderings of real places, not documentary pictures. |
-| Soundscape "Zahrady nad Vltavou" (`audio/*`) | Generated with ElevenLabs Music v2 through Picsart, instrumental, then looped and mastered. |
+| Drawings of the picture map (thirteen gardens, town, landmarks, movers) | Generated on 22 December 2026 with the image model `gpt-image-2.6-sunburst` in ElevenLabs; every prompt is in [`design/picture-map/README.md`](design/picture-map/README.md). Cut and packed by `scripts/picture-map/sprites.py`. They are artistic renderings of real places, not documentary pictures. |
+| Still pictures of the two maps, screenshots, picture for shared links | Taken from the atlas itself (`scripts/build-picture-stills.mjs`, `scripts/build-model-stills.mjs`). They show OpenStreetMap data, © OpenStreetMap contributors. |
+| The beetroot | Drawn as code for this project (`public/favicon.svg`, `components/brand.tsx`); `scripts/build-icons.mjs` makes the other sizes. |
+| Soundscape "Zahrady nad Vltavou" (`public/audio/*`) | Generated with ElevenLabs Music v2 through Picsart, instrumental, then looped and mastered; see [`docs/visual-generation-prompts.md`](docs/visual-generation-prompts.md). |
 
-The river geometry in `lib/map/geometry.generated.ts` is derived from
-OpenStreetMap data, © OpenStreetMap contributors, available under the
-Open Database License (ODbL); the application credits this in its footer.
+The painted map, its sprites, the first garden illustrations and the postcard
+were used until version 2.1.1. They stay in the git history under the same
+licence, and their origin is recorded in
+[`docs/visual-generation-prompts.md`](docs/visual-generation-prompts.md).
 
 ## Why a separate licence
 

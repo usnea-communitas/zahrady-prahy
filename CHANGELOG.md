@@ -6,6 +6,8 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+- `LICENSE-ASSETS.md` names the drawings, fonts and icons the atlas uses since 3.0.0. The terms are the same.
+
 ## 3.0.0 — 2026-12-22 — a picture map that lives
 
 The atlas was designed again from nothing. It opens on a drawn, moving map of
