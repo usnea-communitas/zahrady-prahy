@@ -155,6 +155,15 @@ test('the atlas opens without a signal once the visitor saves it', async ({
         .evaluate((image: HTMLImageElement) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
+  // a sharp screen asks for larger pictures; the kept ones stand in
+  for (const large of [
+    '/gardens/prales-painting.webp',
+    '/picture/prague-large.avif',
+  ])
+    expect(
+      await page.evaluate(async (file) => (await fetch(file)).ok, large),
+      large,
+    ).toBe(true);
   const model = await context.newPage();
   await model.addInitScript(() =>
     localStorage.setItem('zahrady.view', 'model'),

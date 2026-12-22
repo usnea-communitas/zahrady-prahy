@@ -149,10 +149,10 @@ sheet.save(OUT / 'boats.webp', quality=86, method=6)
 # --- the gardens in a round frame: a square cut around what each is known for ---
 cuts = json.loads((HERE / 'scripts/painted-map/cuts.json').read_text())
 for garden, (left, top, side) in cuts.items():
-    picture = Image.open(HERE / f'public/gardens/{garden}.webp').convert('RGB')
+    picture = Image.open(HERE / f'public/gardens/{garden}-painting.webp').convert('RGB')
     picture = picture.crop((left, top, left + side, top + side))
     picture.resize((240, 240), Image.LANCZOS).save(
-        HERE / f'public/gardens/{garden}-small.webp', quality=78, method=6
+        HERE / f'public/gardens/{garden}-round.webp', quality=78, method=6
     )
 
 for file in sorted(OUT.iterdir()):

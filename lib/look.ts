@@ -19,6 +19,7 @@ const shortNames: Readonly<Record<string, string>> = {
 export const shortName = (id: string) => shortNames[id];
 /** The painting of a garden, 1000 × 563, the same 640 wide, and a square cut
  * of what the garden is known for, 240 wide. */
-export const painting = (id: string) => `/gardens/${id}.webp`;
-export const mediumPainting = (id: string) => `/gardens/${id}-medium.webp`;
-export const smallPicture = (id: string) => `/gardens/${id}-small.webp`;
+export const painting = (id: string) => `/gardens/${id}-painting.webp`;
+export const mediumPainting = (id: string) =>
+  `/gardens/${id}-painting-640.webp`;
+export const smallPicture = (id: string) => `/gardens/${id}-round.webp`;

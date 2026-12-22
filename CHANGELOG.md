@@ -4,6 +4,11 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 `package.json`; each version is also a
 [GitHub release](https://github.com/usnea-communitas/zahrady-prahy/releases).
 
+## 4.0.1 — 2026-12-22 — the right pictures for everyone
+
+- Whoever opened 3.0.0 earlier the same day kept seeing its garden drawings on the painted map, because the browser remembered them under the same addresses. The illustrations now have addresses of their own.
+- Without a signal, sharp screens show the saved copy of a garden's illustration and of the painted map instead of an empty frame.
+
 ## 4.0.0 — 2026-12-22 — the painting comes alive
 
 The original painted map of Prague is the first thing on the page again, now moving
