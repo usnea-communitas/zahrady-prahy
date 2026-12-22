@@ -54,17 +54,25 @@ const REST_AFTER = 60_000;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
+/** Names under which browsers draw WebGL on the processor. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 /** What draws WebGL 2 here: a graphics card, only the processor, or nothing. */
 function drawnBy() {
   if (!('DecompressionStream' in window)) return null;
-  const can = (failIfMajorPerformanceCaveat: boolean) => {
-    const probe = document
+  const probe = (failIfMajorPerformanceCaveat: boolean) => {
+    const gl = document
       .createElement('canvas')
       .getContext('webgl2', { failIfMajorPerformanceCaveat });
-    probe?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(probe);
+    if (!gl) return null;
+    // some browsers let the processor pass for a card; its name tells
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(
+      gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+    );
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return SOFTWARE.test(name) ? 'processor' : 'card';
   };
-  return can(true) ? 'card' : can(false) ? 'processor' : null;
+  return probe(true) ?? (probe(false) && 'processor');
 }
 
 export class StageController {
