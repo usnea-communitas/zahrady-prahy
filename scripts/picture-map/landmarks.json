@@ -1,0 +1,14 @@
+[
+  { "id": "castle", "lat": 50.0905, "lon": 14.4005, "clear": 0.75 },
+  { "id": "tyn", "lat": 50.0876, "lon": 14.4225, "clear": 0.34 },
+  { "id": "petrin", "lat": 50.0835, "lon": 14.3951, "clear": 0.3 },
+  { "id": "zizkov-tower", "lat": 50.081, "lon": 14.4513, "clear": 0.32 },
+  { "id": "vysehrad", "lat": 50.0645, "lon": 14.4178, "clear": 0.42 },
+  { "id": "national-theatre", "lat": 50.0812, "lon": 14.4136, "clear": 0.3 },
+  { "id": "bridge-tower", "lat": 50.0862, "lon": 14.4136, "clear": 0.2 },
+  { "id": "national-museum", "lat": 50.0789, "lon": 14.4308, "clear": 0.4 },
+  { "id": "dancing-house", "lat": 50.0755, "lon": 14.4141, "clear": 0.22 },
+  { "id": "hvezda", "lat": 50.0832, "lon": 14.3263, "clear": 0.3 },
+  { "id": "troja-chateau", "lat": 50.1165, "lon": 14.4128, "clear": 0.25 },
+  { "id": "station", "lat": 50.083, "lon": 14.436, "clear": 0.25 }
+]
