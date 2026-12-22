@@ -26,6 +26,11 @@ Icons and Contributors; the round frame around it belongs to this project.
 Nor does it cover any third-party fonts the build downloads and self-hosts
 (Playfair Display, Inter and JetBrains Mono are distributed under the SIL
 Open Font License by their respective authors).
+Nor does it cover the data of the 3D model of Prague (in `public/model/`:
+`*.zpm`, `land.webp`, `water.webp`, `roads.webp` and `built.webp`): they are
+derived from OpenStreetMap data, © OpenStreetMap contributors, and available
+under the Open Database License (ODbL) 1.0; the sources, including the
+Copernicus terrain, are in [`docs/3d-model.md`](docs/3d-model.md).
 
 ## Licence
 

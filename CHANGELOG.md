@@ -6,6 +6,8 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+- The asset licence says that the data of the 3D model come from OpenStreetMap and are under the ODbL.
+
 ## 2.0.0 — 2026-12-22 — Prague in three dimensions
 
 The atlas opens on a living model of Prague: the real hills, the real Vltava
