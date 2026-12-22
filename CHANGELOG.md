@@ -6,8 +6,9 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
-## 2.1.1 — 2026-12-22 — the credit stays in sight
+## 2.1.1 — 2026-12-22 — an early press counts
 
+- A garden or a button pressed before the page is fully awake is no longer lost: the press is carried out as soon as the atlas listens.
 - On a tablet the open list of gardens covered the credit of OpenStreetMap; it now moves beside the list.
 
 ## 2.1.0 — 2026-12-22 — a garden for this afternoon
