@@ -35,12 +35,12 @@ function sources(directory) {
 }
 
 await test('every font file the faces name exists', () => {
-  assert.ok(faces.length >= 18);
+  assert.ok(faces.length >= 4);
   for (const face of faces)
     assert.ok(existsSync(path.join('public', face.file)), face.file);
 });
 
-await test('Inter covers every letter the atlas texts use', () => {
+await test('the text font covers every letter the atlas texts use', () => {
   // The latin-ext files hold only the Czech and Slovak letters (see the note
   // in src/fonts.css); a new garden name with another letter needs a new cut.
   const missing = new Set();
@@ -52,7 +52,7 @@ await test('Inter covers every letter the atlas texts use', () => {
   ]) {
     for (const character of readFileSync(file, 'utf8')) {
       if (!/\p{L}/u.test(character)) continue;
-      if (!covers('Inter', character.codePointAt(0)))
+      if (!covers('Atkinson Hyperlegible Next', character.codePointAt(0)))
         missing.add(`${character} (${file})`);
     }
   }
@@ -60,7 +60,7 @@ await test('Inter covers every letter the atlas texts use', () => {
 });
 
 await test('the Czech letters are in every family', () => {
-  for (const family of ['Inter', 'Playfair Display', 'JetBrains Mono'])
+  for (const family of ['Eczar', 'Atkinson Hyperlegible Next'])
     for (const letter of 'ČčĎďĚěŇňŘřŠšŤťŮůŽžÁáÉéÍíÓóÚúÝý')
       assert.ok(covers(family, letter.codePointAt(0)), `${family} ${letter}`);
 });

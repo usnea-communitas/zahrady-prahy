@@ -1,5 +1,9 @@
 # Desktop atlas revision — 2026-09-06
 
+> History. The painted map, its editorial positions and this look were replaced in
+> 3.0.0; see [`design/README.md`](../design/README.md) and
+> [`drawn-map.md`](drawn-map.md). The data conventions still hold.
+
 ## Scope
 
 Preserves the supplied palette, illustrated Prague, 13 garden illustrations, music and motion. Suggestions and personal-data collection are deliberately disabled at the owner's request. No database, subscription or new generated media was provisioned.

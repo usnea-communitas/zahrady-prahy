@@ -1,6 +1,8 @@
 # The model of Prague
 
-What the 3D view shows, where it comes from, and what in it is not to scale.
+The second view of the atlas, loaded when a visitor switches to it; the first is the
+[drawn map](drawn-map.md). What it shows, where it comes from, and what in it is not to
+scale.
 
 ## Sources
 
@@ -15,7 +17,7 @@ What the 3D view shows, where it comes from, and what in it is not to scale.
 `built`) and `lib/model/places.generated.ts` are databases derived from
 OpenStreetMap and are therefore available under the
 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The atlas credits
-OpenStreetMap on the stage and lists all the sources in "About the map".
+OpenStreetMap on the stage and lists all the sources in "About the atlas".
 
 ## What is real and what is not
 
@@ -31,7 +33,7 @@ OpenStreetMap on the stage and lists all the sources in "About the map".
 - **Illustration:** the thirteen garden miniatures. They are drawn about seven
   times larger than life and composed only of features the atlas documents
   (`lib/gardens.ts`, `lib/garden-visits.ts`). They are not plans of the gardens.
-  The legend says so all the time.
+  A line on the map says so all the time.
 - **Not shown:** weather, traffic and anything else the atlas does not know.
   A season means its colours and its sun, not a forecast of snow.
 
@@ -60,19 +62,12 @@ distance from which each may appear. `lib/model/declutter.ts` then lets the
 more important name win wherever two meet, and pins and panels always win over
 names. The same list is what a search finds and the camera flies to.
 
-## A postcard
-
-`components/model/postcard.ts` draws the current view, its name, light and the
-credit of OpenStreetMap on a canvas in the browser and hands it to the system's
-sharing or to downloads.
-
 ## The still pictures
 
 `public/model/overview-wide.webp` and `-tall.webp` are photographs of the scene
 at its home camera, taken by `scripts/build-model-stills.mjs` after a build.
-They are what the static page shows. `public/model/gardens/` holds the same pair
-for every garden, seen from its own camera, for its own page; they are not part
-of the offline copy, which shows the whole city instead. Take them again after changing the look of
+They stand in while the scene loads and where it cannot run. `tall` is the overview for
+stages less than 1.2 times as wide as high. Take them again after changing the look of
 the scene, or the hand-over from picture to scene will be visible.
 
 ## Making the data again

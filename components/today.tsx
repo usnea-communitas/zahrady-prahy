@@ -2,7 +2,6 @@
 
 // What the sources' schedules say about today (lib/today.ts). The static pages
 // cannot know the day they are read on, so all of this appears after hydration.
-import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useLocale } from '@/components/i18n/LocaleProvider';
@@ -47,35 +46,6 @@ export function usePragueClock(time: string | null = null) {
   );
 }
 
-/** What is open, in one line under the title; opens the list. */
-export function OpenToday({
-  clock,
-  planned,
-  onOpen,
-}: {
-  clock: Clock | null;
-  planned: string | null;
-  onOpen: () => void;
-}) {
-  const { t } = useLocale();
-  if (!clock) return null;
-  const states = gardens.map(({ id }) => openState(id, clock));
-  const open = states.filter(Boolean).length;
-  const [next] = nextOpenDay(clock);
-  const text = states.includes('now')
-    ? planned
-      ? t.today.openAt(shortTime(planned), open)
-      : t.today.openNow(open)
-    : next?.date === clock.date
-      ? t.today.opens(shortTime(next.from))
-      : t.today.freelyCount(open);
-  return (
-    <button type="button" className="open-today" onClick={onOpen}>
-      <i aria-hidden="true" /> {text} <ArrowRight aria-hidden="true" />
-    </button>
-  );
-}
-
 /** Beside a garden in the list, and in the name of its marker. */
 export function openWords(
   id: string,
@@ -102,7 +72,7 @@ export function OpeningNote({ gardenId }: { gardenId: string }) {
       <strong>{isToday ? t.today.openToday : t.today.openNext}</strong>{' '}
       {isToday ? '' : `${formatDay(next.date, locale)}, `}
       {formatHours(next)}
-      {next.now ? ` · ${t.today.now}` : ''}
+      {next.now ? `, ${t.today.now}` : ''}
       {what ? ` (${what})` : ''}
       {isUncertainDay(clock.date) ? (
         <small>{t.today.holiday}</small>
@@ -134,8 +104,8 @@ export function TodayBoard({
   onSelect: (id: string) => void;
 }) {
   const { locale, t } = useLocale();
-  if (!clock) return null;
-  const openings = nextOpenDay(clock);
+  // the page as built cannot know the day; it keeps the room for it
+  const openings = clock ? nextOpenDay(clock) : [];
   const day = openings[0]?.date;
   const link = (id: string) => {
     const garden = gardens.find((item) => item.id === id)!;
@@ -153,14 +123,17 @@ export function TodayBoard({
       </a>
     );
   };
+  const title =
+    !day || day === clock?.date
+      ? t.today.title
+      : t.today.nextTitle(formatDay(day, locale));
   return (
-    <section className="today-board" aria-labelledby="today-title">
-      <h3 id="today-title">
-        {!day || day === clock.date
-          ? t.today.title
-          : t.today.nextTitle(formatDay(day, locale))}
-      </h3>
-      {day && (
+    // aria-label, not aria-labelledby: see "Found and fixed" in docs/BROWSERS.md
+    <section className="today-board" aria-label={title}>
+      <h2>{title}</h2>
+      {!clock ? (
+        <div className="today-wait" />
+      ) : (
         <ul>
           {openings.map((opening) => {
             const what = schedules[opening.gardenId].what?.[locale];
@@ -169,10 +142,12 @@ export function TodayBoard({
                 {link(opening.gardenId)}
                 <small data-now={opening.now || undefined}>
                   {formatHours(opening)}
-                  {opening.now
-                    ? ` · ${planned ? t.today.at(shortTime(planned)) : t.today.now}`
-                    : ''}
-                  {what ? ` · ${what}` : ''}
+                  {opening.now && (
+                    <b>
+                      {planned ? t.today.at(shortTime(planned)) : t.today.now}
+                    </b>
+                  )}
+                  {what && <span>{what}</span>}
                 </small>
               </li>
             );
@@ -190,7 +165,7 @@ export function TodayBoard({
         ))}
         .
       </p>
-      {isUncertainDay(clock.date) && <p>{t.today.holiday}</p>}
+      {clock && isUncertainDay(clock.date) && <p>{t.today.holiday}</p>}
       <p>{t.today.note}</p>
     </section>
   );

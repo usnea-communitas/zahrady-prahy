@@ -1,47 +1,62 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Opens the painted map (the other view is in model.spec.ts) and waits until
- * it has loaded. */
-export async function openAtlas(page: Page, path = '/') {
+/** The browser is left without WebGL: the still pictures have to do. */
+async function withoutWebGL(page: Page) {
+  await page.addInitScript(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- called with its canvas below
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: Parameters<typeof original>
+    ) {
+      return args[0] === 'webgl2' ? null : original.apply(this, args);
+    } as typeof original;
+  });
+}
+
+/**
+ * Opens the drawn map, the first view (the 3D model is in model.spec.ts).
+ * `live` waits for the live drawing, which the machines of the CI draw without
+ * a graphics card; otherwise its still picture is all there is.
+ */
+export async function openAtlas(
+  page: Page,
+  path = '/',
+  { live = false }: { live?: boolean } = {},
+) {
   await page.addInitScript(() =>
     localStorage.setItem('zahrady.view', 'drawing'),
   );
+  if (!live) await withoutWebGL(page);
   await page.goto(path);
-  await expect(page.locator('.map-stage')).toBeVisible();
-  await expect(page.locator('.map-loading')).toHaveCount(0);
-  await expect(page.locator('.garden-marker').first()).toBeVisible();
+  await expect(page.locator('.picture-stage[data-placed]')).toBeVisible();
+  if (live)
+    await expect(page.locator('.picture-stage.is-live')).toBeVisible({
+      timeout: 30_000,
+    });
 }
 
 /**
  * Opens the 3D model. `live` waits for the scene itself, drawn without a
  * graphics card, so motion is reduced and only the frames asked for are drawn;
- * otherwise the browser is left without WebGL and shows the still picture.
+ * otherwise the still picture stands in.
  */
 export async function openModel(
   page: Page,
   path = '/',
   { live = false }: { live?: boolean } = {},
 ) {
+  await page.addInitScript(() => localStorage.setItem('zahrady.view', 'model'));
   if (live) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(() =>
       localStorage.setItem('zahrady.model', 'always'),
     );
-  } else
-    await page.addInitScript(() => {
-      // oxlint-disable-next-line typescript/unbound-method -- called with its canvas below
-      const original = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (
-        this: HTMLCanvasElement,
-        ...args: Parameters<typeof original>
-      ) {
-        return args[0] === 'webgl2' ? null : original.apply(this, args);
-      } as typeof original;
-    });
+  } else await withoutWebGL(page);
   await page.goto(path);
   await expect(
     page.locator(`.model-stage.is-${live ? 'live' : 'unavailable'}`),
-  ).toBeVisible({ timeout: live ? 45_000 : 10_000 });
+  ).toBeVisible({ timeout: live ? 45_000 : 15_000 });
 }
 
 /** Collects console errors and uncaught exceptions for the whole test. */
@@ -64,3 +79,6 @@ export const WEBKIT_WITHOUT_GPU =
 // Firefox in Playwright cannot send two-finger touches.
 export const FIREFOX_TOUCH =
   'Playwright cannot send two-finger touches to Firefox (docs/BROWSERS.md)';
+/** Software WebGL is switched on in Chromium only (playwright.config.ts). */
+export const LIVE_ONLY_CHROMIUM =
+  'WebGL without a graphics card: Chromium only';

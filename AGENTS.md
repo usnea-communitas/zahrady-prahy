@@ -8,13 +8,13 @@ Maintainer workspace: if an untracked `STAV.md` exists in the repo root, read it
 ## What this is
 
 Zahrady Prahy (Gardens of Prague) is a bilingual atlas of 13 Prague community
-gardens, a 3D model of the city with a painted map beside it: <https://zahrady-prahy.vercel.app>. English is the
+gardens, a living drawn map of the city with a 3D model one switch away: <https://zahrady-prahy.vercel.app>. English is the
 default; Czech is complete and chosen with the CS/EN switcher. Code is MIT,
-the illustrations, maps and music are CC BY-NC-SA 4.0
+the drawings, maps and music are CC BY-NC-SA 4.0
 ([`LICENSE`](LICENSE), [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md)).
 
 Stack: React 19 on Vite, prerendered to static HTML at build time (no server
-code at runtime), strict TypeScript, Tailwind 4 with hand-written CSS,
+code at runtime), strict TypeScript, hand-written CSS,
 Playwright and axe for browser tests. Vercel serves `dist/` as static files
 (`vercel.json`).
 
@@ -46,11 +46,11 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
 
 ## Where things are
 
-- `app/page.tsx`: the whole atlas; its two dialogs are in
-  `components/atlas-dialogs.tsx`, which loads when a pointer or the focus
-  reaches a button that opens one. Styles are layered `globals.css`,
-  `atlas.css`, `gallery.css`, then `mobile.css` (the phone layout), `model.css`
-  (the 3D stage) and `print.css` (a garden on paper).
+- `app/page.tsx`: the whole atlas; the faces of its panel are
+  `components/garden-list.tsx`, `garden-detail.tsx` and `about.tsx`. Styles in
+  `app/styles/`: `base.css` (inks, type, layout), `stage.css` (both maps),
+  `panel.css`, `print.css`. The look and its rules: `design/README.md`.
+- `lib/look.ts`: a garden's short name on the map, its ink and its drawings.
 - `lib/gardens.ts` (catalogue, search), `lib/garden-visits.ts` (visiting facts
   with sources), `lib/i18n.ts` (dictionary: `en` sets the shape, `cs` mirrors
   it).
@@ -61,26 +61,27 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
   the offline copy, registered only on the visitor's click;
   `scripts/build-static.mjs` fills in its file list and stops when its size no
   longer matches the "about 4 MB" the dialog states.
-- `components/model/ModelStage.tsx`: the 3D view, the default. The static page
-  carries a still picture (`public/model/overview-*.webp`) and markers placed
-  by CSS from the same camera maths (`lib/model/camera.ts`), so nothing moves
-  when the live scene (`controller.ts`, `scene/`, three.js as a lazy chunk)
-  takes over, and the page works without it. After any change to the look of
-  the scene or the home camera run `node scripts/build-model-stills.mjs`.
-  Data come from `scripts/prague-model/`; see `docs/3d-model.md`. The choice
-  between the views is `zahrady.view` in localStorage; `zahrady.model` set to
-  `always` runs the live scene without a graphics card (tests do that through
-  `openModel`, while `openAtlas` opens the painted map).
-- The painted map: `components/map/MapViewport.tsx` and `lib/map/viewport.ts`: pan, zoom,
-  pinch and the camera maths. `components/map/MapArt.tsx`: the illustration.
-  A phone held upright shows it as high as the stage in three full-resolution
-  strips (the side ones once they come into view or the map is touched), and
-  `app/mobile.css` gives it that height before the app runs; a
-  small phone held sideways starts with a lighter copy and gets the original
-  once zoomed in (`lib/map/art.ts`, made by `scripts/build-map-variants.mjs`).
-  The strips and the original also come in AVIF, offered first; the garden
-  panel's illustration comes in 640, 800 and 1000 px
-  (`scripts/build-illustration-sizes.mjs`).
+- `components/picture/`: the drawn map, the default view. `PictureStage.tsx` is the
+  page's part, `engine.ts` the camera, input and frames, `scene.ts` and `shaders.ts`
+  the WebGL 2 drawing without a library. The static page carries a still picture
+  (`public/picture/prague-*`) with the gardens placed by CSS from the same camera
+  (`lib/picture/camera.ts`), so nothing moves when the live map takes over, and the
+  page works without it. After any change to the drawings, the inks or the overview
+  run `node scripts/build-picture-stills.mjs`. Data and sheets come from
+  `scripts/picture-map/`; see `docs/drawn-map.md`.
+- `components/model/`: the 3D model, the second view (`controller.ts`, `scene/`,
+  three.js as a lazy chunk), with its own still picture
+  (`public/model/overview-*.webp`) and camera (`lib/model/camera.ts`). After any
+  change to the look of the scene or the home camera run
+  `node scripts/build-model-stills.mjs`. Data come from `scripts/prague-model/`; see
+  `docs/3d-model.md`.
+- Both views share `components/markers.tsx`, `light.tsx` and `motion.tsx`. The choice
+  between them is `zahrady.view` in localStorage (`drawing`, `model`);
+  `zahrady.model` set to `always` runs live scenes in full without a graphics card.
+  The tests open them with `openAtlas` and `openModel` (`tests/e2e/atlas.ts`).
+- Upright screens up to 1199 px wide show the map above the panel, everything else
+  side by side: `NARROW` in `lib/picture/still.ts` and the media queries in the
+  styles say the same and change together.
 - Addresses (`lib/routes.ts`): `/` and `/cs/` for the atlas, `/zahrada/<id>/`
   and `/cs/zahrada/<id>/` for each garden; titles, descriptions and
   structured data in `lib/page-meta.ts`. `src/main.tsx` loads the styles
@@ -92,11 +93,11 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
 - `scripts/check-sources.mjs`: the monthly check of every source address and
   of the facts' check dates; `.github/workflows/source-check.yml` writes its
   result into one issue labelled `source-check` (it never edits data).
-- `scripts/`: asset scripts (thumbnails, icons, sprites, map copies). The
+- `scripts/`: asset scripts (icons, both maps and their pictures). The
   latin-ext fonts hold only Czech and Slovak letters; `src/fonts.css` says how
   to cut them, and `tests/fonts.test.mjs` fails when a text needs another
   letter. `tests/`: unit tests; `tests/e2e/`: smoke, layout, every text fits,
-  the model, map picture, visit tools and accessibility tests.
+  the model, links, visit tools and accessibility tests.
 - Design work: the Impeccable skill (`.agents/skills/impeccable`,
   `.claude/skills/impeccable`) with its hooks, and `design/README.md`.
 
@@ -112,11 +113,11 @@ The ones most easily broken by accident:
   runtime scripts. There is no "Add a place"; "Why 13 gardens?" explains the
   scope, with no link to other garden maps.
 - Calm: nothing starts by itself, and motion can be paused.
-- In the model a garden stands at its real coordinates; its miniature may show
-  only features the atlas documents, and the labels that call it an enlarged
-  illustration stay.
-- Marker positions on the painted map are editorial, not geography; do not
-  move them to fix a layout problem.
+- On both maps a garden stands at its real coordinates; its drawing and its
+  miniature may show only features the atlas documents, and the words that call
+  them enlarged illustrations stay. On the drawn map crowded gardens step aside a
+  little (`nudge` in `lib/picture/camera.ts`); do not use it for anything else.
+- The drawn map comes first and the 3D model loads only after the switch.
 - Both languages say the same thing.
 - Keyboard use, focus return, `aria-live` messages and the axe test stay
   intact.

@@ -1,6 +1,6 @@
 # Zahrady Prahy — Gardens of Prague
 
-**A living model of Prague with thirteen community gardens in it.**
+**A living picture map of Prague with thirteen community gardens on it.**
 
 [![Code: MIT](https://img.shields.io/badge/code-MIT-4c7a3a.svg)](LICENSE)
 [![CI](https://github.com/usnea-communitas/zahrady-prahy/actions/workflows/ci.yml/badge.svg)](https://github.com/usnea-communitas/zahrady-prahy/actions/workflows/ci.yml)
@@ -10,45 +10,46 @@
 
 **Live:** <https://zahrady-prahy.vercel.app>
 
-Zahrady Prahy ("Gardens of Prague") is a three-dimensional model of Prague,
-built from open map data, with thirteen community gardens standing in it as
-small hand-modelled scenes. A painted storybook map of the same gardens is one
-click away. Choose a garden and you get its illustration, a short description, practical visiting information where
-every fact carries its source and the date it was checked, and a link to the
-real location on a geographic map. The interface is in English by default and
-fully available in Czech.
+Zahrady Prahy ("Gardens of Prague") opens on a drawn map of Prague in which the
+river flows, trees sway and boats sail, over the city's real ground plan. Thirteen
+community gardens stand on it, each with a drawing of its own. Choose one and you
+get what you need for a visit: whether it is open, how to get there and in, and how
+to join, where every fact carries its source and the date it was checked. A
+three-dimensional model of Prague, built from open map data, is one click away. The
+interface is in English by default and fully available in Czech.
 
-![A model of Prague in low light with the Vltava, its bridges and thirteen garden markers, search, the EN | CS switcher, filters and the slider of the day](docs/screenshots/atlas-desktop.webp)
+![The drawn map of Prague with the Vltava, landmarks and thirteen gardens, beside the search, the filters and the list of gardens as matchbox labels](docs/screenshots/atlas-desktop.webp)
 
-![The same model on a summer night: street lamps along the roads, lit windows and a violet sky](docs/screenshots/atlas-night.webp)
+![The same map on a summer night, with lit windows](docs/screenshots/atlas-night.webp)
 
-![Velký háj open on a computer: its enlarged miniature with pines, beehives and horses among the real streets and woods, beside the panel with sourced facts](docs/screenshots/garden-desktop.webp)
+![Velký háj open on a computer: the map has flown to its drawing with the horse, beehives and beekeeper, beside the panel with sourced facts](docs/screenshots/garden-desktop.webp)
+
+![The second view, the 3D model of Prague with its hills, buildings and the same gardens](docs/screenshots/model-desktop.webp)
 
 <p align="center">
-  <img src="docs/screenshots/atlas-phone.webp" alt="The model of Prague on a phone held upright, with all thirteen garden markers" width="32%">
-  <img src="docs/screenshots/garden-detail-phone.webp" alt="A garden detail on a phone: illustration labelled as an artistic rendering, description, tags and sourced visiting information" width="32%">
+  <img src="docs/screenshots/atlas-phone.webp" alt="The atlas on a phone held upright: the drawn map above, search and the list of gardens below" width="32%">
+  <img src="docs/screenshots/garden-detail-phone.webp" alt="A garden on a phone: its drawing, when to come and sourced visiting information" width="32%">
 </p>
 
 ## What it does
 
-- **Prague in three dimensions.** Real hills, river, bridges, woods and
-  buildings (OpenStreetMap and the European height model), lit by the real
-  position of the sun, through the day and the four seasons. The gardens stand
-  at their coordinates as enlarged illustrated miniatures. How it is made and
-  what in it is not to scale: [`docs/3d-model.md`](docs/3d-model.md).
-- **A guided flight** over the thirteen gardens, only when you ask for it.
-- **The painted map**, a hand-painted storybook plate on which the gardens are
-  placed editorially. Each garden has its own illustration, labelled as an artistic
-  rendering. Links in every detail panel open the real coordinates in
-  Google Maps or Mapy.com.
+- **A drawn map that lives.** The river, woods and gardens lie where they really
+  are; houses, trees and landmarks are drawn larger than life. When a visit begins
+  the town grows out of the map once. Morning, dusk, night and four seasons change its inks. How it is
+  made and what in it is not to scale: [`docs/drawn-map.md`](docs/drawn-map.md).
+- **Prague in three dimensions**, loaded only when you switch to it. Real hills,
+  river, bridges and buildings (OpenStreetMap and the European height model), lit
+  by the real position of the sun, with a guided flight over the gardens if you ask
+  for it: [`docs/3d-model.md`](docs/3d-model.md).
+- **Real places one click away.** Every garden links to its coordinates in Google
+  Maps and Mapy.com.
 - **Search in every published fact**, in both languages and without diacritics:
   "liboza", "dog", "tram" and "bezbariérové" all work, each result shows the
-  sentence it was found in, and districts, parks and landmarks are found on the
-  model.
+  sentence it was found in, and districts, parks and landmarks are found on
+  either map.
 - **Filters that show their reason** (a bed, joining in without one, children,
-  step-free access, events, compost), the kinds of gardens by colour, and a
-  plain list for anyone who prefers it to the map.
-- **A postcard** of the view in the model, made in the browser.
+  step-free access, events, compost), the kinds of gardens, and the
+  whole list beside the map at all times.
 - **Shareable links.** `?zahrada=liboza` opens a garden directly (`?garden=`
   is accepted as an alias); search, category and filters round-trip through
   the URL too.
@@ -58,15 +59,15 @@ fully available in Czech.
   separate fact with a source link and a check date. When a source does not
   say, the atlas admits it instead of guessing: _not found_ means "the
   sources do not say", never "closed", "out of reach" or "not accessible".
-- **Open now and today.** The map marks the gardens that are open at this
-  moment, or at the hour set on the slider, and the list starts with the gardens whose sources publish
+- **Open now and today.** Both maps mark the gardens that are open at this
+  moment, or at the hour set under "Light and season", and the list starts with the gardens whose sources publish
   regular hours and that are open today, or on the next such day, by the clock
   in Prague. A garden without published hours is left out, never called closed,
   and public holidays promise nothing.
 - **Your own marks** ("Want to visit", "Visited") on the map and in the list,
   a walking route through the ones you want to visit (in Mapy.com), and **the
   nearest other gardens** in every panel, as the crow flies.
-- **Works without a signal if you ask it to.** "About the map" can save the
+- **Works without a signal if you ask it to.** "About the atlas" can save the
   whole atlas (about 4 MB, without the music) in your browser, and remove it
   again. A garden also prints as a clean page with its sources.
 - **An optional soundscape**, "Zahrady nad Vltavou", that plays only when you
@@ -77,11 +78,10 @@ fully available in Czech.
   (sound, full screen, copied link) are announced through `aria-live`
   regions.
 - **No tracking, no data collection.** No analytics, no cookies, no forms. The
-  only things stored are in your own browser: the chosen language and map, the
-  postcard's position, your marks and, only on request, the offline copy.
-- Built for desktop; a phone layout exists (held upright, the map fills the
-  height and pans sideways; details and list as bottom sheets) but is
-  secondary.
+  only things stored are in your own browser: the chosen language and map, your
+  marks and, only on request, the offline copy.
+- **Computers, tablets and phones.** Held upright, a phone shows the map on top and
+  the gardens under it; sideways and on a computer they stand side by side.
 
 ## Who it is for
 
@@ -95,22 +95,19 @@ their own, at their own pace. It is built and maintained by
   static HTML at build time: 28 pages (the atlas and each garden, in English
   and Czech), no server code at runtime
 - [TypeScript](https://www.typescriptlang.org), strict
-- [Tailwind CSS 4](https://tailwindcss.com) for utilities, plus hand-written
-  CSS for the atlas
-- [Base UI](https://base-ui.com) primitives through
-  [shadcn](https://ui.shadcn.com) (the dialog; the button and input are plain
-  elements in the same style)
-- [three.js](https://threejs.org) for the model, loaded after the page and only
-  where it can run; the shaders, miniatures and data format are the project's own
+- Hand-written CSS (`app/styles/`), no component library; the look is described in
+  [`design/README.md`](design/README.md)
+- WebGL 2 without a library for the drawn map
+- [three.js](https://threejs.org) for the 3D model, loaded only after you
+  switch to it; the shaders, miniatures and data format are the project's own
 - [lucide-react](https://lucide.dev) icons
 - Unit tests with the built-in `node:test` runner, browser tests with
   [Playwright](https://playwright.dev) and axe, linting with
   [oxlint](https://oxc.rs), formatting with oxfmt
 - Served as static files by [Vercel](https://vercel.com) (`vercel.json`)
 
-No database, no backend, no third-party scripts at runtime. The fonts (Inter,
-Playfair Display, JetBrains Mono; SIL Open Font License) are stored in
-`public/fonts/`.
+No database, no backend, no third-party scripts at runtime. The fonts (Eczar and
+Atkinson Hyperlegible Next; SIL Open Font License) are stored in `public/fonts/`.
 
 ## Getting started
 
@@ -158,33 +155,34 @@ visitor who chose Czech before from `/` to `/cs/`.
 
 ```
 app/
-  page.tsx              The whole atlas: map, header, filters, details, dialogs
-  globals.css           Base styles and atlas chrome
-  atlas.css, gallery.css, mobile.css
-                        Structural, theme and phone-layout overrides
-  model.css             The model's stage and its controls
-  print.css             A garden on paper
+  page.tsx              The whole atlas: header, map, list, garden, address
+  styles/               base (inks, type, layout), stage (both maps), panel (list,
+                        garden, about) and print (a garden on paper)
 src/
   main.tsx              Styles, then the app once the page is on screen
   hydrate.tsx           Hydrates the prerendered page with its route
   sw.js                 The worker behind the offline copy; the build adds its file list
   entry-server.tsx      Renders each page and its head for the build
-  fonts.css             The fonts (latin-ext cut to Czech and Slovak letters)
+  fonts.css             The fonts (cut to the letters the atlas uses)
 components/
-  i18n/                 LocaleProvider (locale state, useT hook) and LanguageSwitcher
-  map/                  MapViewport (pan/zoom, keyboard), MapArt (the illustration
-                        and its phone versions) and MapMotionLayer (boats, birds)
-  model/                ModelStage (picture, markers, controls), the controller and scene/
-                        (light, shaders, buildings, landmarks, the 13 miniatures)
-  today.tsx             "Open today" in the list and in the panel
+  picture/              The drawn map: PictureStage (picture, buttons, controls), engine
+                        (camera, input, frames), scene and shaders (WebGL 2)
+  model/                The 3D model: ModelStage, the controller and scene/ (light,
+                        shaders, buildings, landmarks, the 13 miniatures)
+  garden-list.tsx, garden-detail.tsx, about.tsx
+                        The three faces of the panel
+  markers.tsx, light.tsx, motion.tsx
+                        The gardens' buttons, the hour and season, the pause; for both maps
+  today.tsx             "Open today" in the list and in a garden
   offline-copy.tsx      Saving the atlas for use without a signal
-  ui/                   shadcn/Base UI primitives
+  i18n/                 LocaleProvider (locale state, useT hook) and LanguageSwitcher
 lib/
   i18n.ts               Interface dictionary (en, cs), locale helpers, date formatting
   gardens.ts            The gardens, their filters and the walk between them
   garden-catalogue.ts   Kinds and tags with their names
   garden-search.ts      Search in all published facts, with the sentence found
   garden-visits.ts      Visiting facts with sources and check dates, per garden
+  look.ts               A garden's short name, ink and drawings
   today.ts              The published regular hours, compared with the clock in Prague
   my-gardens.ts         The visitor's own marks (localStorage)
   offline.ts            Makes and removes the offline copy
@@ -192,19 +190,19 @@ lib/
   page-meta.ts          Titles, descriptions, share pictures and structured data
   atlas-navigation.ts   Address state: the page path plus ?q, ?typ, ?filtry
   webmcp.ts             Optional read-only catalogue search for browsers with WebMCP
-  model/                Camera, sun, sky, tour and the places in the model
-  map/                  Viewport maths, projection, river geometry, map picture files
+  picture/              The drawn map's camera, landmarks and sprite sheets
+  model/                The model's camera, sun, sky, tour and the names of places
 public/
-  model/                The model's data and its still pictures (see docs/3d-model.md)
-  map/, gardens/, audio/  Illustrations, sprites and the soundscape (see LICENSE-ASSETS.md)
-tests/                  Unit tests: catalogue, fonts, i18n, navigation, viewport
-tests/e2e/              Browser tests (Playwright): smoke, layout, every text fits, the model, map picture, visit tools, accessibility
+  picture/, gardens/    The drawn map and the thirteen drawings
+  model/                The model's data and its still pictures
+  audio/, fonts/        The soundscape and the fonts
+tests/                  Unit tests
+tests/e2e/              Browser tests (Playwright): smoke, layout, every text fits, the model, visit tools, links, accessibility
 tests/production/       Live-site check run after each production deployment
-docs/                   Rebuild notes and media provenance (prompts and tools)
-design/                 Design tokens and theme reference
-scripts/                The static build, its server and asset scripts (sprites,
-                        phone versions of the map, thumbnails); prague-model/ makes
-                        the model's data
+docs/                   How both maps are made, browsers, media provenance
+design/                 The look of the atlas; originals and prompts of the drawings
+scripts/                The static build, its server and asset scripts; picture-map/ makes
+                        the drawn map's data, prague-model/ the model's
 PRODUCT.md              Product principles the project is held to
 ```
 
@@ -234,13 +232,13 @@ The catalogue is plain TypeScript, so a correction is a small pull request.
    corrected fact carries its own `checkedAt` (and `until`, when its source
    names the last day it holds). Regular hours are also in
    [`lib/today.ts`](lib/today.ts): change both together.
-5. A new garden also needs a miniature in
-   `components/model/scene/miniatures.ts`, a place in the model (see
-   [`scripts/prague-model/`](scripts/prague-model/README.md)), an illustration in `public/gardens/` (then run
-   `node scripts/build-thumbnails.mjs` for its list thumbnail), an entry in
-   `artPositions` (its editorial place on the drawing; the tests check that
-   west-bank gardens stay west of the river) and real `lat`/`lon` for the
-   map link. Then run `node scripts/build-model-stills.mjs` for its pictures.
+5. A new garden also needs real `lat`/`lon`, a drawing (its prompt and original in
+   [`design/picture-map/`](design/picture-map/README.md), the copies in
+   `public/gardens/`), a short name and an ink in `lib/look.ts`, a miniature in
+   `components/model/scene/miniatures.ts` and a place in the model (see
+   [`scripts/prague-model/`](scripts/prague-model/README.md)). Both may show only what
+   the atlas documents. Then make both maps' pictures again
+   ([`docs/drawn-map.md`](docs/drawn-map.md), `node scripts/build-model-stills.mjs`).
 
 Contributions of verified data are very welcome, including corrections of
 hours that have changed. Please include the source URL and the date you
@@ -277,17 +275,17 @@ content field.
 
 What is live today:
 
-- The model of Prague, the painted map and the content for all 13 gardens, with sources checked
+- The drawn map, the 3D model and the content for all 13 gardens, with sources checked
   on 11 November 2026 and corrections of 21 December 2026.
 - English and Czech interface and content.
 - Search, filters, shareable links, keyboard navigation, the soundscape.
 - What is open today, own marks, nearest gardens, an offline copy on request.
-- A phone layout that works but is secondary to the desktop experience.
+- One layout for computers, tablets and phones.
 
 Deliberate gaps and what comes next:
 
-- **The atlas is a selection, not a complete list.** The "Why 13 gardens?"
-  button says so; there is no suggestion form and no fake "sent" state,
+- **The atlas is a selection, not a complete list.** "About the atlas"
+  says so; there is no suggestion form and no fake "sent" state,
   because there is no storage and no review process. Suggestions arrive
   through GitHub issues and pull requests instead.
 - Visiting facts need periodic re-verification; the check date is shown in
@@ -322,15 +320,16 @@ Before opening a pull request, run `npm test`, `npm run lint`,
 ## License
 
 - **Code**: [MIT](LICENSE), copyright (c) 2026 Martin Pazderník.
-- **Illustrations, map artwork, postcard and soundscape** in `public/`:
+- **Drawings, maps and soundscape** in `public/` and `design/picture-map/`:
   [CC BY-NC-SA 4.0](LICENSE-ASSETS.md), copyright (c) 2026 Martin Pazderník.
-  Their provenance, including the tools and prompts used, is documented in
+  The tools and prompts are documented in
+  [`design/picture-map/README.md`](design/picture-map/README.md) and
   [`docs/visual-generation-prompts.md`](docs/visual-generation-prompts.md).
-- River geometry on the painted map and the data of the model
-  (`public/model/*`, `lib/model/places.generated.ts`) are derived from
-  OpenStreetMap, © OpenStreetMap contributors,
-  [ODbL](https://www.openstreetmap.org/copyright), and from EU-DEM
-  (Copernicus); see [`docs/3d-model.md`](docs/3d-model.md).
+- The ground plan of the drawn map (`public/picture/ground.webp`, `town.zpm`) and the
+  data of the model (`public/model/*`, `lib/model/places.generated.ts`) are derived
+  from OpenStreetMap, © OpenStreetMap contributors,
+  [ODbL](https://www.openstreetmap.org/copyright); the terrain comes from EU-DEM
+  (Copernicus). See [`docs/3d-model.md`](docs/3d-model.md).
 
 ## Contact
 

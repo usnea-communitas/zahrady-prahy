@@ -27,14 +27,14 @@ note for every item that fails.
 2. **Language switch.** The EN | CS switcher is read as two toggle buttons,
    the current language announced as pressed or on; switching announces the
    change once and the page then reads in the new language.
-3. **Map markers.** Swiping through the map reads every one of the 13 gardens
+3. **Gardens on the map.** Swiping through the map reads every one of the 13 gardens
    by name, in a sensible order; each marker is a button.
 4. **Opening a garden.** Double-tapping a marker opens its detail; the focus
    moves into the detail and its heading (the garden's name) is read.
 5. **Visiting facts.** Opening hours, access and entrance are read with their
    labels; a missing fact is read as "not found" text, not skipped; each source
    link is read as a link with its name.
-6. **Closing.** The close button is read as "Close"; after closing, the focus
+6. **Closing.** The button back is read as "All gardens"; after it, the focus
    returns to the marker that opened the detail.
 7. **Search and filters.** The search field is announced with its label;
    typing announces the number of results; filters are read as buttons that

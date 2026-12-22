@@ -79,22 +79,20 @@ const en = {
   },
   meta: {
     title: 'Gardens of Prague — a living map of community gardens',
-    tagline: 'Prague grows together.',
     siteName: 'Gardens of Prague',
     description:
       'Zahrady Prahy: discover community gardens, neighbourhood places and green oases on an illustrated map of Prague. Available in English and Czech.',
     shareTitle: 'Zahrady Prahy — Gardens of Prague',
     shareDescription:
       'Prague grows together. A living map of community gardens.',
-    shareImageAlt: 'Illustrated Prague with a community garden lit up',
+    shareImageAlt: 'A drawn map of Prague with its community gardens',
     gardenImageAlt: 'Illustration of {name}',
   },
   skipLink: 'Skip the map and show the list of gardens',
   map: {
-    canvasLabel: 'Illustrated map of Prague',
+    canvasLabel: 'Picture map of Prague',
     artAlt:
-      'A wide storybook-style illustrated view of Prague with enlarged landmarks and the Vltava river',
-    loading: 'Loading the map…',
+      'A drawn map of Prague: the Vltava, woods, houses and landmarks, and thirteen gardens drawn larger than life',
     markersLegend: 'Gardens on the map',
     markerLabel: (name: string, district: string, category: string) =>
       `${name}, ${district}, ${category}, open details`,
@@ -102,34 +100,24 @@ const en = {
     markBeen: 'visited',
     planeRole: 'interactive map',
     planeLabel:
-      'Map: arrow keys pan, plus and minus zoom, the 0 key shows the whole map',
-    zoomLegend: 'Map zoom',
+      'Map: arrow keys move, plus and minus zoom, the 0 key shows the whole city',
+    zoomLegend: 'Moving the map',
     zoomOut: 'Zoom out',
     zoomIn: 'Zoom in',
-    fullscreenEnter: 'Show the whole map in full screen',
-    fullscreenExit: 'Return the map to its frame',
-    resetView: 'Reset zoom and position to the default overview',
-    resetViewTitle: 'Default overview (key 0)',
-    fullscreenOn: 'The map is shown in full screen.',
-    fullscreenFailed: 'Full screen could not be opened. Please try again.',
+    overview: 'Show the whole city',
+    enlarge: 'Enlarge the map',
+    shrink: 'Make the map smaller',
+    views: 'How to show Prague',
+    drawing: 'Drawn map',
+    model: '3D model',
   },
   header: {
     home: 'Zahrady Prahy, home',
-    brand: 'Zahrady',
-    brandSub: 'Prahy',
+    subtitle: '13 community gardens and when to walk in',
     searchPlaceholder: 'Žižkov, dogs, compost…',
     searchLabel: 'Search gardens, districts and everything known about them',
     clearSearch: 'Clear search',
-    placesCount: (count: number) =>
-      `${count} ${count === 1 ? 'place' : 'places'}`,
-    list: 'List',
-    listOpen: 'Show the list of gardens',
-    listClose: 'Close the list of gardens',
-    filters: 'Filters',
-    filtersLabel: (active: number) =>
-      `Filters${active ? `, ${active} active` : ''}`,
-    scope: 'Why 13 gardens?',
-    scopeLabel: 'Why the atlas shows 13 gardens',
+    about: 'About the atlas',
   },
   sound: {
     play: 'Play the soundscape Gardens above the Vltava',
@@ -141,22 +129,18 @@ const en = {
     playing: 'The soundscape is playing.',
   },
   filterTray: {
-    title: 'I am looking for',
-    kinds: 'Kind of place',
-    clearAll: 'Clear all',
+    title: 'What do you want from a garden?',
+    kinds: 'Kind of garden',
+    allKinds: 'Any kind of garden',
   },
   empty: {
-    title: 'Nothing found.',
     hint: 'Try another word: a district, dogs, compost, events…',
     reset: 'Clear search and filters',
   },
   preview: {
-    close: 'Close the garden details',
+    close: 'All gardens',
     illustrationAlt: (name: string) =>
       `Artistic illustration of the garden ${name}, not an accurate plan`,
-    illustrationCaption: 'Artistic illustration',
-    publicSource: 'public source',
-    showOnMap: 'Show on the illustrated map',
     tagsLabel: 'Garden features',
     visit: 'Visiting',
     sourcesChecked: (date: string) => `Sources checked ${date}`,
@@ -171,8 +155,8 @@ const en = {
     notPublishedText: (what: string) =>
       `${what}: we did not find it in the listed sources. That does not mean closed or out of reach.`,
     disclaimer:
-      'According to the listed sources. Check for changes before you go; the position on the drawing is approximate',
-    disclaimerAlsoApprox: ' (so is the location)',
+      'According to the listed sources. Check for changes before you go; the drawing is an illustration, not a plan',
+    disclaimerAlsoApprox: '. The location is approximate',
     openInMap: 'Google Maps',
     openInMapLabel: 'Google Maps: open the real location',
     openInMapy: 'Mapy.com',
@@ -193,29 +177,17 @@ const en = {
     sourceLink: 'Source and visiting information',
   },
   footer: {
-    /* The whole atlas, or how many of it a search or filter leaves: never
-     * "discovered", which a phone showing five markers would contradict. */
-    count: (shown: number, total: number) =>
-      shown === total
-        ? `${total} ${total === 1 ? 'place' : 'places'} in the atlas`
-        : `${shown} of ${total} places`,
     motionSystem: 'Motion reduced by your system',
-    motionSystemTitle: 'Motion is off according to your system settings',
     motionResume: 'Animate the map',
     motionPause: 'Pause motion',
+    scale: 'Gardens drawn larger than life',
     osm: '© OpenStreetMap contributors',
-    /** The shorter credit the OSMF also accepts, for narrow phones. */
-    osmShort: '© OpenStreetMap',
   },
   directory: {
-    label: 'List of gardens',
-    eyebrow: 'Green places of Prague',
-    title: 'Where to today?',
-    close: 'Close the list',
-    summary: (shown: number, total: number) => `${shown} of ${total} places`,
-    noMatch: 'No place matches your selection. Try removing a filter.',
-    footnote: 'Pick a place and plan your visit.',
-    places: 'On the model',
+    title: (total: number) => `All ${total} gardens`,
+    found: (shown: number) =>
+      `${shown} ${shown === 1 ? 'garden' : 'gardens'} found`,
+    places: 'Show on the map',
     route: (count: number) => `Walk through the ${count} you want to visit`,
     routeNote:
       'Opens a route in Mapy.com. Where a garden’s location is approximate, so is the route.',
@@ -227,7 +199,7 @@ const en = {
             want ? `want to visit: ${want}` : '',
           ]
             .filter(Boolean)
-            .join(' · '),
+            .join(', '),
   },
   /* What the sources' own schedules say about today (lib/today.ts). */
   today: {
@@ -238,14 +210,6 @@ const en = {
     nextTitle: (day: string) => `Next open: ${day}`,
     now: 'now',
     at: (time: string) => `at ${time}`,
-    /** The line under the title. */
-    openNow: (count: number) =>
-      `Open now: ${count} ${count === 1 ? 'garden' : 'gardens'}`,
-    openAt: (time: string, count: number) =>
-      `Open at ${time}: ${count} ${count === 1 ? 'garden' : 'gardens'}`,
-    opens: (time: string) => `Opens today at ${time}`,
-    freelyCount: (count: number) =>
-      `Freely open all year: ${count} ${count === 1 ? 'garden' : 'gardens'}`,
     isOpen: 'open now',
     isOpenAt: (time: string) => `open at ${time}`,
     isFree: 'freely open',
@@ -258,45 +222,16 @@ const en = {
     freely: 'Freely open all year:',
     note: 'By the schedules the sources publish. No schedule does not mean closed.',
   },
-  caption: {
-    title: 'Zahrady Prahy',
-    subtitle: 'Gardens of Prague · Prague grows together.',
-    about: 'About the map Zahrady Prahy',
-  },
-  intro: {
-    label: 'Zahrady Prahy postcard',
-    controlsHelp:
-      'Arrow keys nudge or resize the postcard. Hold Shift for larger steps.',
-    move: 'Move the postcard around the map',
-    moveShort: 'Move',
-    openStory: 'Open the story of the map',
-    expand: 'Expand the Zahrady Prahy postcard',
-    minimize: 'Minimise the Zahrady Prahy postcard',
-    resize: 'Resize the postcard',
-    resizeShort: 'Resize',
-    legendLabel: 'Legend of garden types',
-    legendTitle: 'Character of the place',
-    note: 'Illustrated atlas · positions on the drawing are approximate.',
-  },
-  scopeDialog: {
-    eyebrow: 'A selection, not a full list',
-    title: 'Why 13 gardens?',
-    description:
-      'The atlas is an illustrated selection of thirteen Prague community gardens, not a complete list. Each has its own illustration and visiting facts checked against public sources, so we keep the number small and the facts precise. Prague has more community gardens than these.',
-    back: 'Back to exploring',
-  },
-  aboutDialog: {
-    eyebrow: 'How the map works',
-    titleStart: 'Every garden is',
-    titleAccent: 'a small living world.',
-    description:
-      'The points on the map refer to real places in Prague. We pick them from public sources, listed with every garden. The drawing is an artistic atlas, not a navigation map. For the real location use the link in the details.',
-    step1Title: 'Explore',
-    step1Text: 'Search by name, district or features.',
-    step2Title: 'Open a place',
-    step2Text: 'See the illustration, the source and the real location.',
-    step3Title: 'A selection of 13',
-    step3Text: 'Not a full list: every fact has a source and a check date.',
+  about: {
+    title: 'About the atlas',
+    lead: 'Thirteen Prague community gardens, each with a drawing of its own and with facts for a visit: when to come, how to get in and how to join.',
+    why: 'Why 13 gardens?',
+    whyText:
+      'It is a selection, not a full list. Every fact is checked against public sources and carries a date, so we keep the number small and the facts precise. Prague has more community gardens than these.',
+    maps: 'Two maps of one city',
+    drawingText:
+      'On the drawn map the river, woods and gardens lie where they really are. Houses, trees and landmarks are drawn much larger, and where gardens crowd together they step aside a little. For the way there use the link to a real map with each garden.',
+    close: 'Back to the map',
   },
   /* The 3D model (components/model/ModelStage.tsx). */
   model: {
@@ -310,13 +245,6 @@ const en = {
     runAnyway: 'Try the live model',
     turnLeft: 'Turn the model left',
     turnRight: 'Turn the model right',
-    overview: 'Show the whole city',
-    overviewTitle: 'The whole city (key 0)',
-    drawing: 'Painted map',
-    toDrawing: 'Painted map: switch to it',
-    toModel: 'Switch to the 3D model',
-    showOnModel: 'Show on the model',
-    picture: 'Save this view as a postcard',
     light: 'Light and season',
     now: 'Now',
     nowTitle: 'The light over Prague at this moment',
@@ -328,7 +256,7 @@ const en = {
       winter: 'Winter',
     },
     lightNote:
-      'The sun stands where it really stands over Prague. A season means its colours, not today’s weather.',
+      'Choose an hour of today to see its light and what is open then. A season means its colours, not today’s weather.',
     tour: 'Flight over the gardens',
     tourStart: 'Fly over the gardens',
     tourStop: (stop: number, total: number) => `${stop} of ${total}`,
@@ -336,10 +264,6 @@ const en = {
     tourNext: 'Next garden',
     tourOpen: 'Open the garden',
     tourEnd: 'End the flight',
-    legendNote:
-      'City, hills and river from real data. The gardens are enlarged illustrations, not plans.',
-    disclaimer:
-      'According to the listed sources. Check for changes before you go; the garden on the model is an enlarged illustration, not a plan',
     about:
       'The model is built from open data: terrain (heights drawn 2.6 times higher), the river, woods, roads and 80,000 simplified buildings. Only the thirteen gardens are illustrations, enlarged so that you can see them.',
     credits:
@@ -369,21 +293,19 @@ const cs: Dictionary = {
   },
   meta: {
     title: 'Zahrady Prahy — živá mapa komunitních zahrad',
-    tagline: 'Praha roste společně.',
     siteName: 'Zahrady Prahy',
     description:
       'Zahrady Prahy: objevte komunitní zahrady, sousedská místa a zelené oázy na ilustrované mapě Prahy. Česky i anglicky.',
     shareTitle: 'Zahrady Prahy — Gardens of Prague',
     shareDescription: 'Praha roste společně. Živá mapa komunitních zahrad.',
-    shareImageAlt: 'Ilustrovaná Praha s rozsvícenou komunitní zahradou',
+    shareImageAlt: 'Kreslená mapa Prahy s komunitními zahradami',
     gardenImageAlt: 'Ilustrace: {name}',
   },
   skipLink: 'Přeskočit mapu a zobrazit seznam zahrad',
   map: {
-    canvasLabel: 'Ilustrovaná mapa Prahy',
+    canvasLabel: 'Kreslená mapa Prahy',
     artAlt:
-      'Široký pohádkově ilustrovaný pohled na Prahu se zvětšenými památkami a Vltavou',
-    loading: 'Načítám mapu…',
+      'Kreslená mapa Prahy: Vltava, lesy, domy, památky a třináct zahrad větších než ve skutečnosti',
     markersLegend: 'Zahrady na mapě',
     markerLabel: (name: string, district: string, category: string) =>
       `${name}, ${district}, ${category}, otevřít detail`,
@@ -391,37 +313,24 @@ const cs: Dictionary = {
     markBeen: 'navštíveno',
     planeRole: 'interaktivní mapa',
     planeLabel:
-      'Mapa: šipkami posun, plus a minus přiblížení, klávesou 0 celá mapa',
-    zoomLegend: 'Přiblížení mapy',
-    zoomOut: 'Oddálit mapu',
-    zoomIn: 'Přiblížit mapu',
-    fullscreenEnter: 'Zobrazit celou mapu přes celou obrazovku',
-    fullscreenExit: 'Vrátit mapu do rámu',
-    resetView: 'Vrátit přiblížení a posun na výchozí přehled',
-    resetViewTitle: 'Výchozí přehled (klávesa 0)',
-    fullscreenOn: 'Mapa je zobrazena přes celou obrazovku.',
-    fullscreenFailed:
-      'Celou obrazovku se nepodařilo otevřít. Zkuste to prosím znovu.',
+      'Mapa: šipkami posun, plus a minus přiblížení, klávesou 0 celé město',
+    zoomLegend: 'Pohyb po mapě',
+    zoomOut: 'Oddálit',
+    zoomIn: 'Přiblížit',
+    overview: 'Zobrazit celé město',
+    enlarge: 'Zvětšit mapu',
+    shrink: 'Zmenšit mapu',
+    views: 'Jak ukázat Prahu',
+    drawing: 'Kreslená mapa',
+    model: '3D model',
   },
   header: {
     home: 'Zahrady Prahy, domů',
-    brand: 'Zahrady',
-    brandSub: 'Prahy',
+    subtitle: '13 komunitních zahrad a kdy do nich můžete přijít',
     searchPlaceholder: 'Žižkov, pes, kompost…',
     searchLabel: 'Hledat v zahradách, čtvrtích a ve všem, co o nich víme',
     clearSearch: 'Vymazat hledání',
-    placesCount: (count: number) =>
-      `${count} ${plural(count, { one: 'místo', few: 'místa', many: 'míst' })}`,
-    list: 'Seznam',
-    listOpen: 'Zobrazit seznam zahrad',
-    listClose: 'Zavřít seznam zahrad',
-    filters: 'Filtry',
-    filtersLabel: (active: number) =>
-      active
-        ? `Filtry, ${active} ${plural(active, { one: 'aktivní', few: 'aktivní', many: 'aktivních' })}`
-        : 'Filtry',
-    scope: 'Proč 13 zahrad?',
-    scopeLabel: 'Proč atlas ukazuje 13 zahrad',
+    about: 'O atlasu',
   },
   sound: {
     play: 'Přehrát zvukovou krajinu Zahrady nad Vltavou',
@@ -433,22 +342,18 @@ const cs: Dictionary = {
     playing: 'Zvuková krajina hraje.',
   },
   filterTray: {
-    title: 'Hledám',
-    kinds: 'Druh místa',
-    clearAll: 'Zrušit vše',
+    title: 'Co od zahrady chcete?',
+    kinds: 'Druh zahrady',
+    allKinds: 'Všechny druhy zahrad',
   },
   empty: {
-    title: 'Nic jsme nenašli.',
     hint: 'Zkuste jiné slovo: čtvrť, pes, kompost, akce…',
     reset: 'Zrušit hledání a filtry',
   },
   preview: {
-    close: 'Zavřít detail zahrady',
+    close: 'Všechny zahrady',
     illustrationAlt: (name: string) =>
       `Umělecká ilustrace zahrady ${name}, nikoli přesný plán`,
-    illustrationCaption: 'Umělecká ilustrace',
-    publicSource: 'veřejný zdroj',
-    showOnMap: 'Ukázat na kreslené mapě',
     tagsLabel: 'Vlastnosti zahrady',
     visit: 'Návštěva',
     sourcesChecked: (date: string) => `Zdroje zkontrolovány ${date}`,
@@ -463,8 +368,8 @@ const cs: Dictionary = {
     notPublishedText: (what: string) =>
       `${what}: v uvedených zdrojích jsme to nenašli. Neznamená to zavřeno ani nedostupné.`,
     disclaimer:
-      'Podle uvedených zdrojů. Před cestou ověřte případné změny; poloha na kresbě je orientační',
-    disclaimerAlsoApprox: ' (také přibližná)',
+      'Podle uvedených zdrojů. Před cestou ověřte případné změny; kresba je ilustrace, ne plánek',
+    disclaimerAlsoApprox: '. Poloha je orientační',
     openInMap: 'Google Mapy',
     openInMapLabel: 'Google Mapy: otevřít skutečnou polohu',
     openInMapy: 'Mapy.com',
@@ -484,26 +389,17 @@ const cs: Dictionary = {
     sourceLink: 'Zdroj a informace o návštěvě',
   },
   footer: {
-    count: (shown: number, total: number) =>
-      shown === total
-        ? `${total} ${plural(total, { one: 'místo', few: 'místa', many: 'míst' })} v atlasu`
-        : `${shown} z ${total} míst`,
     motionSystem: 'Pohyb omezen systémem',
-    motionSystemTitle: 'Pohyb je vypnutý podle nastavení systému',
     motionResume: 'Rozpohybovat mapu',
     motionPause: 'Pozastavit pohyb',
+    scale: 'Zahrady jsou zvětšené kresby',
     osm: '© Přispěvatelé OpenStreetMap',
-    osmShort: '© OpenStreetMap',
   },
   directory: {
-    label: 'Seznam zahrad',
-    eyebrow: 'Zelená místa Prahy',
-    title: 'Kam dnes?',
-    close: 'Zavřít seznam',
-    summary: (shown: number, total: number) => `${shown} z ${total} míst`,
-    noMatch: 'Žádné místo neodpovídá výběru. Zkuste ubrat některý filtr.',
-    footnote: 'Vyberte místo a naplánujte si návštěvu.',
-    places: 'Na modelu',
+    title: (total: number) => `Všech ${total} zahrad`,
+    found: (shown: number) =>
+      `${plural(shown, { one: 'Nalezena', few: 'Nalezeny', many: 'Nalezeno' })} ${shown} ${plural(shown, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
+    places: 'Ukázat na mapě',
     route: (count: number) =>
       `Projít pěšky ${count} ${plural(count, { one: 'zahradu', few: 'zahrady', many: 'zahrad' })}, které chci navštívit`,
     routeNote:
@@ -516,7 +412,7 @@ const cs: Dictionary = {
             want ? `chci navštívit: ${want}` : '',
           ]
             .filter(Boolean)
-            .join(' · '),
+            .join(', '),
   },
   today: {
     weekdays: ['po', 'út', 'st', 'čt', 'pá', 'so', 'ne'],
@@ -526,13 +422,6 @@ const cs: Dictionary = {
     nextTitle: (day: string) => `Nejbližší otevřeno: ${day}`,
     now: 'právě teď',
     at: (time: string) => `v ${time}`,
-    openNow: (count: number) =>
-      `Teď otevřeno: ${count} ${plural(count, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
-    openAt: (time: string, count: number) =>
-      `V ${time} otevřeno: ${count} ${plural(count, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
-    opens: (time: string) => `Dnes otevírá v ${time}`,
-    freelyCount: (count: number) =>
-      `Volně přístupné po celý rok: ${count} ${plural(count, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
     isOpen: 'teď otevřeno',
     isOpenAt: (time: string) => `otevřeno v ${time}`,
     isFree: 'volně přístupné',
@@ -545,45 +434,16 @@ const cs: Dictionary = {
     freely: 'Volně přístupné po celý rok:',
     note: 'Podle rozvrhů, které uvádějí zdroje. Kde rozvrh chybí, neznamená to zavřeno.',
   },
-  caption: {
-    title: 'Zahrady Prahy',
-    subtitle: 'Praha roste společně.',
-    about: 'O mapě Zahrady Prahy',
-  },
-  intro: {
-    label: 'Pohlednice Zahrady Prahy',
-    controlsHelp:
-      'Šipkami ovládáte jemný posun nebo změnu velikosti. S klávesou Shift se panel mění po větších krocích.',
-    move: 'Přesunout pohlednici po mapě',
-    moveShort: 'Přesunout',
-    openStory: 'Otevřít příběh mapy',
-    expand: 'Rozbalit pohlednici Zahrady Prahy',
-    minimize: 'Minimalizovat pohlednici Zahrady Prahy',
-    resize: 'Změnit velikost pohlednice',
-    resizeShort: 'Změnit velikost',
-    legendLabel: 'Legenda typů zahrad',
-    legendTitle: 'Charakter místa',
-    note: 'Ilustrovaný atlas · polohy na kresbě jsou orientační.',
-  },
-  scopeDialog: {
-    eyebrow: 'Výběr, ne úplný seznam',
-    title: 'Proč 13 zahrad?',
-    description:
-      'Atlas je ilustrovaný výběr třinácti pražských komunitních zahrad, ne úplný seznam. Každá má vlastní ilustraci a údaje o návštěvě ověřené ve veřejných zdrojích, proto jich je méně a raději přesně. Komunitních zahrad je v Praze víc.',
-    back: 'Zpět k objevování',
-  },
-  aboutDialog: {
-    eyebrow: 'Jak mapa funguje',
-    titleStart: 'Každá zahrada je',
-    titleAccent: 'malý živý svět.',
-    description:
-      'Body na mapě odkazují na skutečná pražská místa. Vybíráme je z veřejných zdrojů, které najdete u každé zahrady. Kresba je umělecký atlas, ne navigační mapa. Pro skutečnou polohu použijte odkaz v detailu.',
-    step1Title: 'Objevujte',
-    step1Text: 'Hledejte podle názvu, čtvrti nebo vlastností.',
-    step2Title: 'Rozklikněte místo',
-    step2Text: 'Prohlédněte si ilustraci, zdroj a skutečnou polohu.',
-    step3Title: 'Výběr 13 zahrad',
-    step3Text: 'Ne úplný seznam: každý údaj má zdroj a datum ověření.',
+  about: {
+    title: 'O atlasu',
+    lead: 'Třináct pražských komunitních zahrad, každá s vlastní kresbou a s údaji pro návštěvu: kdy přijít, kudy dovnitř a jak se zapojit.',
+    why: 'Proč 13 zahrad?',
+    whyText:
+      'Je to výběr, ne úplný seznam. Každý údaj ověřujeme ve veřejných zdrojích a uvádíme u něj datum, proto jich je méně a raději přesně. Komunitních zahrad je v Praze víc.',
+    maps: 'Dvě mapy jednoho města',
+    drawingText:
+      'Na kreslené mapě leží řeka, lesy i zahrady tam, kde opravdu jsou. Domy, stromy a památky jsou nakreslené mnohem větší a kde je zahrad těsně vedle sebe víc, trochu si uhnou. Na cestu použijte odkaz na skutečnou mapu u každé zahrady.',
+    close: 'Zpět na mapu',
   },
   model: {
     canvasLabel: '3D model Prahy',
@@ -596,13 +456,6 @@ const cs: Dictionary = {
     runAnyway: 'Zkusit živý model',
     turnLeft: 'Otočit model doleva',
     turnRight: 'Otočit model doprava',
-    overview: 'Zobrazit celé město',
-    overviewTitle: 'Celé město (klávesa 0)',
-    drawing: 'Malovaná mapa',
-    toDrawing: 'Malovaná mapa: přepnout',
-    toModel: 'Přepnout na 3D model',
-    showOnModel: 'Ukázat na modelu',
-    picture: 'Uložit tento pohled jako pohlednici',
     light: 'Světlo a roční období',
     now: 'Teď',
     nowTitle: 'Světlo nad Prahou právě v tuto chvíli',
@@ -614,7 +467,7 @@ const cs: Dictionary = {
       winter: 'Zima',
     },
     lightNote:
-      'Slunce stojí tam, kde nad Prahou opravdu je. Období znamená barvy, ne dnešní počasí.',
+      'Vyberte hodinu dneška a uvidíte její světlo i to, co je v ní otevřené. Období znamená barvy, ne dnešní počasí.',
     tour: 'Let nad zahradami',
     tourStart: 'Proletět zahrady',
     tourStop: (stop: number, total: number) => `${stop} z ${total}`,
@@ -622,10 +475,6 @@ const cs: Dictionary = {
     tourNext: 'Další zahrada',
     tourOpen: 'Otevřít zahradu',
     tourEnd: 'Ukončit let',
-    legendNote:
-      'Město, kopce a řeka ze skutečných dat. Zahrady jsou zvětšené ilustrace, ne plánky.',
-    disclaimer:
-      'Podle uvedených zdrojů. Před cestou ověřte změny; zahrada na modelu je zvětšená ilustrace, ne plánek',
     about:
       'Model je postavený z otevřených dat: terén (výšky kreslíme 2,6krát vyšší), řeka, lesy, silnice a 80 tisíc zjednodušených budov. Jen třináct zahrad jsou ilustrace, zvětšené, aby byly vidět.',
     credits:

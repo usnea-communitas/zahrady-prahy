@@ -1,31 +1,30 @@
-/* Inter, Playfair Display and JetBrains Mono, the latin and latin-ext files from
-   Google Fonts. SIL Open Font License 1.1: public/fonts/OFL-*.txt
+/* Eczar (Rosetta) for names and headings, Atkinson Hyperlegible Next (Braille
+   Institute) for everything one reads: the variable latin and latin-ext files
+   of Fontsource. SIL Open Font License 1.1: public/fonts/OFL-*.txt
 
-   The latin-ext files hold only the Czech and Slovak letters beyond Latin-1
-   (Inter 85 → 6 kB), cut from the Google Fonts files (in git before 11 Nov
-   2026: inter-749a3084, playfair-display-f556cda9, jetbrains-mono-76306ee8):
+   The latin-ext files hold only the Czech and Slovak letters beyond Latin-1:
      pyftsubset <file>.woff2 --flavor=woff2 --layout-features='*' \
        --name-IDs='*' --name-languages='*' --unicodes=<the range below>
-   Name the result by the first 8 hex digits of its SHA-256. A test
+   Name a file by the first 8 hex digits of its SHA-256. A test
    (tests/fonts.test.mjs) checks that every letter of the texts is covered. */
 /* latin-ext */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Eczar';
   font-style: normal;
-  font-weight: 300;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('/fonts/inter-2fa406c4.woff2') format('woff2');
+  src: url('/fonts/eczar-1f1fac94.woff2') format('woff2');
   unicode-range:
     U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
     U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
 }
 /* latin */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Eczar';
   font-style: normal;
-  font-weight: 300;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('/fonts/inter-1ab1ad55.woff2') format('woff2');
+  src: url('/fonts/eczar-ad918e23.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
@@ -33,190 +32,24 @@
 }
 /* latin-ext */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Atkinson Hyperlegible Next';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/inter-2fa406c4.woff2') format('woff2');
+  src: url('/fonts/atkinson-hyperlegible-next-22fe51f4.woff2') format('woff2');
   unicode-range:
     U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
     U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
 }
 /* latin */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Atkinson Hyperlegible Next';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('/fonts/inter-1ab1ad55.woff2') format('woff2');
+  src: url('/fonts/atkinson-hyperlegible-next-18b2a1a3.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
     U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/inter-2fa406c4.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/inter-1ab1ad55.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/inter-2fa406c4.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/inter-1ab1ad55.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-9d4ed3f4.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-1cd702cd.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-9d4ed3f4.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-1cd702cd.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-9d4ed3f4.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/jetbrains-mono-1cd702cd.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/playfair-display-72fc1854.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/playfair-display-9deeae77.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/playfair-display-72fc1854.woff2') format('woff2');
-  unicode-range:
-    U+010C-010F, U+011A-011B, U+0139-013A, U+013D-013E, U+0147-0148,
-    U+0154-0155, U+0158-0159, U+0160-0161, U+0164-0165, U+016E-016F, U+017D-017E;
-}
-/* latin */
-@font-face {
-  font-family: 'Playfair Display';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/playfair-display-9deeae77.woff2') format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-:root {
-  --font-gallery-serif: 'Playfair Display', Georgia, serif;
-  --font-interface-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-interface-mono: 'JetBrains Mono', ui-monospace, monospace;
 }

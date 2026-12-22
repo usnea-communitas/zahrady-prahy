@@ -1,0 +1,60 @@
+/* A garden on paper: its picture and everything the sources say, without the
+ * map and the controls. Sources print with their addresses. An atlas page
+ * without an open garden prints the list of gardens. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  .atlas,
+  .atlas-panel {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    container-type: normal !important;
+  }
+  .atlas-header,
+  .atlas-stage,
+  .skip-link,
+  .search-block,
+  .directory-route,
+  .today-board,
+  .preview-close,
+  .garden-marks,
+  .opening-note,
+  .preview-actions,
+  .print-link,
+  dialog {
+    display: none !important;
+  }
+  .preview-cover {
+    padding: 4mm;
+    print-color-adjust: exact;
+  }
+  .preview-cover img {
+    height: 66mm;
+    width: auto;
+  }
+  .preview-body,
+  .garden-directory {
+    padding: 6mm 0 0 !important;
+  }
+  .visit-fact,
+  .nearby,
+  .garden-labels li {
+    break-inside: avoid;
+  }
+  .garden-labels {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+  .garden-labels a {
+    print-color-adjust: exact;
+  }
+  .visit-sources a::after {
+    content: ' ' attr(href);
+    overflow-wrap: anywhere;
+  }
+  body {
+    font-size: 11pt;
+  }
+}

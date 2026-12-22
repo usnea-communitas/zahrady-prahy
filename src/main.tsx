@@ -1,13 +1,11 @@
 // The page arrives already drawn (scripts/build-static.mjs), so it is shown
 // first and the app follows: on a slow phone the map then gets the connection
 // to itself, and nobody waits for the script before seeing anything.
-import '../app/globals.css';
-import '../app/atlas.css';
-import '../app/gallery.css';
-import '../app/mobile.css';
-import '../app/model.css';
-import '../app/print.css';
 import './fonts.css';
+import '../app/styles/base.css';
+import '../app/styles/stage.css';
+import '../app/styles/panel.css';
+import '../app/styles/print.css';
 import { keepEarlyClick } from './early-click';
 
 keepEarlyClick();
@@ -17,8 +15,6 @@ const start = () => {
   if (started) return;
   started = true;
   void import('./hydrate');
-  // Garden names are set in the serif; phones do not preload it.
-  void document.fonts?.load('1em "Playfair Display"').catch(() => {});
 };
 
 // A hidden tab shows nothing, and the development server sends an empty

@@ -58,14 +58,12 @@ test('a garden link opens the garden in place, and a held key leaves it to the b
   test.fixme(browserName === 'webkit', WEBKIT_WITHOUT_GPU);
   const errors = collectErrors(page);
   await openAtlas(page);
-  await page.locator('button[aria-controls="garden-list"]').click();
-  const link = page.locator('#garden-list > ul a').first();
+  const link = page.locator('.garden-labels a').first();
   const href = await link.getAttribute('href');
   await link.click();
   await expect(page.locator('.garden-preview')).toBeVisible();
   await expect(page.locator('.preview-close')).toBeFocused();
   expect(new URL(page.url()).pathname).toBe(href);
-  await expect(link).toHaveAttribute('aria-current', 'page');
   await page.keyboard.press('Escape');
   await expect(page.locator('.garden-preview')).toHaveCount(0);
   await expect(link).toBeFocused();

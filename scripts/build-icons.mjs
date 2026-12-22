@@ -1,39 +1,49 @@
 /**
- * The home-screen icon (public/apple-touch-icon.png, 180 x 180) is a square
- * detail of the postcard illustration: the lit greenhouse in the garden.
- * The browser-tab icon is public/favicon.svg and needs no build step. The
- * icons of the installed atlas (public/icon-192.png and icon-512.png, named in
- * manifest.webmanifest) are the same leaf on a full square, so that a phone may
- * cut them to its own shape.
+ * The icons of the atlas from public/favicon.svg: favicon.ico for browsers that
+ * read no SVG, the home-screen icons (apple-touch-icon.png, and icon-192.png
+ * and icon-512.png named in manifest.webmanifest) on a full square, so that a
+ * phone may cut them to its own shape.
  *
  *   node scripts/build-icons.mjs
  */
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
 
 import sharp from 'sharp';
 
-const postcard = path.resolve('public/zahrady-prahy-postcard.webp');
-const target = path.resolve('public/apple-touch-icon.png');
-
-const { size } = await sharp(postcard)
-  .extract({ left: 400, top: 196, width: 224, height: 224 })
-  .resize(180, 180)
-  .png({ compressionLevel: 9, palette: true, quality: 90 })
-  .toFile(target);
-
-console.log(`${path.relative(process.cwd(), target)}  ${size} B`);
-
-const seal = await readFile('public/favicon.svg', 'utf8');
-const leaf = seal
-  .replace(/<style>[\s\S]*<\/style>/, '')
-  .replace(/<circle[^>]*>/, '<rect width="32" height="32" fill="#e7e5e4" />')
-  .replace('<g', '<g stroke="#23291b"');
-for (const width of [192, 512]) {
-  const file = `public/icon-${width}.png`;
-  const icon = await sharp(Buffer.from(leaf), { density: 72 * (width / 32) })
+const sign = await readFile('public/favicon.svg', 'utf8');
+const square = sign
+  .replace(' rx="14"', '')
+  // a mask may cut a tenth from each side
+  .replace('translate(3 4) scale(0.9)', 'translate(9.3 9.6) scale(0.71)');
+if (square === sign) throw new Error('favicon.svg has lost its shape');
+const draw = (svg, width) =>
+  sharp(Buffer.from(svg), { density: 72 * (width / 64) })
     .resize(width, width)
-    .png({ compressionLevel: 9, palette: true })
-    .toFile(file);
-  console.log(`${file}  ${icon.size} B`);
-}
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+
+for (const [name, width] of [
+  ['apple-touch-icon', 180],
+  ['icon-192', 192],
+  ['icon-512', 512],
+])
+  await writeFile(`public/${name}.png`, await draw(square, width));
+
+// An ICO file: a list of sizes, then the PNG pictures one after another.
+const sizes = [16, 32, 48];
+const pictures = await Promise.all(sizes.map((width) => draw(sign, width)));
+const header = Buffer.alloc(6 + 16 * sizes.length);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(sizes.length, 4);
+let offset = header.length;
+sizes.forEach((width, i) => {
+  const at = 6 + 16 * i;
+  header.writeUInt8(width, at);
+  header.writeUInt8(width, at + 1);
+  header.writeUInt16LE(1, at + 4);
+  header.writeUInt16LE(32, at + 6);
+  header.writeUInt32LE(pictures[i].length, at + 8);
+  header.writeUInt32LE(offset, at + 12);
+  offset += pictures[i].length;
+});
+await writeFile('public/favicon.ico', Buffer.concat([header, ...pictures]));

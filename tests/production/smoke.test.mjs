@@ -61,6 +61,7 @@ await test('security headers, icons, sitemap and the share preview', async () =>
     '/robots.txt',
     '/sitemap.xml',
     '/sw.js',
+    '/picture/prague-wide.avif',
     '/model/overview-wide.webp',
     '/model/prague-base.zpm',
   ]) {
@@ -95,6 +96,15 @@ await test('all 13 gardens are on the map and one opens, with no errors', async 
   assert.equal(await page.locator('.garden-marker').count(), 13);
   await page.locator('.garden-marker').first().click();
   await page.locator('.garden-preview').waitFor();
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+await test('the 3D model is one switch away', async () => {
+  const { page, problems } = await open('/', { width: 1440, height: 900 });
+  await page.getByRole('button', { name: '3D model' }).click();
+  await page.locator('.model-stage').waitFor();
+  assert.equal(await page.locator('.garden-marker').count(), 13);
   assert.deepEqual(problems, []);
   await page.close();
 });

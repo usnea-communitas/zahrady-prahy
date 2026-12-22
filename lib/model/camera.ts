@@ -30,8 +30,10 @@ export type CameraState = {
 export const FOCAL = 2.35;
 
 export type Layout = 'wide' | 'tall';
+/** A stage nearly as high as wide sees the city more from above, so that the
+ * gardens keep apart; app/styles/stage.css asks the same of its container. */
 export const layoutOf = (width: number, height: number): Layout =>
-  width >= height ? 'wide' : 'tall';
+  width >= height * 1.2 ? 'wide' : 'tall';
 
 /** U in CSS and in numbers: `min(a × height, b × width)`. */
 const UNIT = {

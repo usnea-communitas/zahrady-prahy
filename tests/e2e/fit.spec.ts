@@ -5,10 +5,10 @@ import { openAtlas, openModel } from './atlas';
 
 /*
  * Every text fits (S-18): in both languages, on phones 320 to 430 px wide, a
- * phone held sideways and two laptop windows, the header, the postcard, the
- * filters, all thirteen garden panels and both dialogs. A text that runs past
+ * phone held sideways and two laptop windows, the header, the list, a search,
+ * all thirteen gardens and the dialog. A text that runs past
  * its box or the button it is on, is cut off by it, or leaves the screen is a
- * failure. The illustrated map itself pans and is left out.
+ * failure. The maps themselves pan and are left out.
  */
 
 // Firefox has no mobile emulation; its phone pages keep their size and touch.
@@ -83,7 +83,7 @@ async function overflowing(page: Page) {
       if (
         !element ||
         element.closest(
-          'script, style, noscript, svg, .map-stage, .model-stage',
+          'script, style, noscript, svg, .picture-stage, .model-stage',
         ) ||
         !visible(element)
       )
@@ -169,14 +169,14 @@ async function overflowing(page: Page) {
   });
 }
 
-for (const [path, names] of [
-  ['/', { about: 'About the map Zahrady Prahy', scope: 'Why 13 gardens?' }],
-  ['/cs/', { about: 'O mapě Zahrady Prahy', scope: 'Proč 13 zahrad?' }],
+for (const [path, about] of [
+  ['/', 'About the atlas'],
+  ['/cs/', 'O atlasu'],
 ] as const) {
   test.describe(`every text fits (${path})`, () => {
     for (const viewport of VIEWPORTS) {
       test(`at ${viewport.name}`, async ({ browser }) => {
-        // thirteen panels and two dialogs: WebKit without a graphics card needs more than 30 s
+        // thirteen gardens and the dialog: WebKit without a graphics card needs more than 30 s
         test.setTimeout(120_000);
         const page = await browser.newPage({
           viewport: { width: viewport.width, height: viewport.height },
@@ -195,13 +195,9 @@ for (const [path, names] of [
         await openAtlas(page, path);
         await look('the atlas');
 
-        const filters = page.locator('[aria-controls="garden-filters"]');
-        if (await filters.isVisible()) {
-          await filters.click();
-          await expect(page.locator('#garden-filters')).toBeVisible();
-          await look('the filters');
-          await filters.click();
-        }
+        await page.getByRole('textbox').fill('e');
+        await look('a search');
+        await page.getByRole('textbox').fill('');
 
         // the markers follow the catalogue; a click from the page reaches one
         // the map has panned out of view
@@ -223,14 +219,10 @@ for (const [path, names] of [
         }
         await page.keyboard.press('Escape');
 
-        for (const name of [names.about, names.scope]) {
-          await page.getByRole('button', { name, exact: true }).first().click();
-          await expect(page.getByRole('dialog')).toBeVisible();
-          await page.waitForTimeout(150);
-          await look(name);
-          await page.keyboard.press('Escape');
-          await expect(page.getByRole('dialog')).toHaveCount(0);
-        }
+        await page.getByRole('button', { name: about, exact: true }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+        await look('the dialog');
+        await page.keyboard.press('Escape');
 
         expect(found).toEqual([]);
         await page.close();
@@ -265,11 +257,10 @@ for (const locale of ['en', 'cs'] as const)
             (text) => `${name} ${state}: ${text}`,
           ),
         );
-      const toggle = page.locator('.model-light-toggle');
-      const folds = await toggle.isVisible();
-      if (folds) await toggle.click();
+      const toggle = page.locator('.light-toggle');
+      await toggle.click();
       await look('light');
-      if (folds) await toggle.click();
+      await toggle.click();
       await page.locator('.model-fly').click();
       await look('flight');
       await page.locator('.model-tour-actions button').last().click();
