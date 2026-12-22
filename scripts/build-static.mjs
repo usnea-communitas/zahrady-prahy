@@ -94,7 +94,7 @@ await rm('.ssr', { recursive: true, force: true });
 const LEFT_OUT = [
   /^\/(audio|og)\//,
   /^\/gardens\/.+-illustrated(-800)?\.webp$/,
-  /^\/model\/prague-detail\.zpm$/,
+  /^\/model\/(prague-detail\.zpm|gardens\/.+)$/,
   /^\/map\/.+-(960|1280)\.webp$/,
   /^\/map\/.+-(wide|strip-\w+)\.webp$/,
   /\.(txt|xml|png)$/,

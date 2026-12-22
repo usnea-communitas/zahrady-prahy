@@ -3,11 +3,19 @@
  * with a soft shadow, light from the sky and from the ground, haze with
  * distance and one gentle tone curve.
  */
+/** Below this many pixels (length, width and height together) a house is left
+ * out, and from this many it stands whole. */
+export const HOUSE_GONE = 2.2;
+export const HOUSE_WHOLE = 3.6;
+
 export const common = /* glsl */ `
 precision highp float;
 uniform vec3 uSun, uSunColor, uSky, uGround, uHaze;
 uniform float uNight, uTime, uHazeFrom, uHazeTo;
 uniform vec4 uSeason; // spring, summer, autumn, winter
+uniform vec4 uLod; // the eye; the width of a pixel a kilometre away, or (below zero) everywhere
+uniform float uTreeShare;
+uniform float uTreeSize; // how many of the trees are drawn from this far
 vec3 seasonal(vec3 a, vec3 b, vec3 c, vec3 d) {
   return a * uSeason.x + b * uSeason.y + c * uSeason.z + d * uSeason.w;
 }
@@ -103,7 +111,7 @@ void main() {
   vec3 meadow = seasonal(vec3(0.29, 0.41, 0.13), vec3(0.235, 0.335, 0.115),
     vec3(0.42, 0.37, 0.15), vec3(0.60, 0.64, 0.70));
   vec3 forest = seasonal(vec3(0.17, 0.27, 0.09), vec3(0.12, 0.205, 0.075),
-    vec3(0.31, 0.19, 0.075), vec3(0.36, 0.34, 0.32));
+    vec3(0.31, 0.19, 0.075), vec3(0.235, 0.225, 0.22));
   // fields: long strips, each a little different, as they are ploughed
   vec2 turned = mat2(0.86, 0.5, -0.5, 0.86) * vWorld.xz;
   vec2 cell = floor(turned * vec2(1.1, 3.1));
@@ -112,17 +120,18 @@ void main() {
     mix(vec3(0.38, 0.47, 0.18), vec3(0.50, 0.40, 0.26), step(0.45, tone)),
     mix(vec3(0.56, 0.41, 0.17), vec3(0.30, 0.37, 0.14), step(0.45, tone)),
     mix(vec3(0.46, 0.33, 0.20), vec3(0.58, 0.46, 0.24), step(0.5, tone)),
-    mix(vec3(0.63, 0.67, 0.73), vec3(0.52, 0.53, 0.54), step(0.6, tone)));
+    mix(vec3(0.63, 0.67, 0.73), vec3(0.58, 0.60, 0.64), step(0.6, tone)));
   field *= 0.94 + 0.12 * tone;
 
   // from afar the streets take on the colour of the roofs above them
   float afar = smoothstep(5.0, 22.0, distance);
   vec3 town = mix(paper * 0.84, seasonal(vec3(0.44, 0.27, 0.18), vec3(0.45, 0.265, 0.175),
-    vec3(0.43, 0.25, 0.165), vec3(0.46, 0.37, 0.34)), 0.15 + 0.6 * afar);
+    vec3(0.43, 0.25, 0.165), vec3(0.53, 0.43, 0.39)), 0.15 + 0.6 * afar);
   vec3 color = mix(paper, town, smoothstep(0.05, 0.75, built));
   color = mix(color, meadow, park * 0.92);
   color = mix(color, field, farm);
-  color = mix(color, forest, wood);
+  // snow lies between the bare trees, which from afar melt into one tone
+  color = mix(color, mix(forest, vec3(0.44, 0.48, 0.54), uSeason.w * (0.35 + 0.4 * afar)), wood);
   color *= 0.97 + 0.06 * hash(floor(vWorld.xz * 160.0));
   float roadShown = smoothstep(0.12, 0.5, road);
   color = mix(color, seasonal(vec3(0.80, 0.74, 0.62), vec3(0.82, 0.75, 0.61),
@@ -136,12 +145,15 @@ void main() {
   color *= 1.0 - 0.17 * contour * (1.0 - water) * (1.0 - 0.7 * built);
 
   float open = 1.0 - 0.38 * smoothstep(0.1, 0.9, built);
+  // the low sun of winter draws long shadows: from afar they would be a blur
+  float hush = uSeason.w * afar * (1.0 - uNight);
+  n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.35 * hush));
   vec3 shaded = light(color, n, vWorld, open);
-  // lamps along the streets: warm pools of light, one beside the other
-  float core = smoothstep(0.3, 0.95, road);
-  float lamps = mix(0.72 + 0.28 * sin(vWorld.x * 150.0) * sin(vWorld.z * 150.0), 1.0, smoothstep(2.0, 5.0, distance));
-  shaded += vec3(1.0, 0.40, 0.085) * uNight * core * core * lamps * mix(0.42, 0.95, afar);
-  shaded += vec3(1.0, 0.42, 0.12) * uNight * smoothstep(0.1, 1.0, built) * mix(0.05, 0.16, afar);
+  shaded = mix(shaded, color * (uSunColor * max(n.y * uSun.y, 0.0) * 0.8 + uSky), 0.45 * hush) * (1.0 + 0.22 * hush);
+  // lamps along the streets: a warm ribbon close by, a glow from afar
+  float core = smoothstep(0.35, 1.0, road);
+  shaded += mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.44, 0.12), afar) * uNight * core * core * mix(0.17, 0.95, afar);
+  shaded += vec3(1.0, 0.46, 0.17) * uNight * smoothstep(0.1, 1.0, built) * mix(0.03, 0.16, afar);
 
   // the river: deep in the middle, lighter at the banks, and it moves
   float depth = smoothstep(0.5, 0.95, texture(uWater, uv).r);
@@ -208,8 +220,13 @@ flat out float vKind;
 void main() {
   vec3 p = position;
   float roof = dims.w;
+  // a house smaller than a pixel sinks into the ground before it is left out
+  float pixel = uLod.w > 0.0 ? uLod.w * distance(uLod.xyz, place) : -uLod.w;
+  float seen = (dims.x + dims.y + dims.z) / pixel;
+  float grown = smoothstep(${HOUSE_GONE.toFixed(1)}, ${HOUSE_WHOLE.toFixed(1)}, seen);
   vec3 local = vec3(p.x * dims.x, 0.0, p.z * dims.y);
   local.y = p.y < 1.5 ? p.y * (dims.z + 0.03) - 0.03 : dims.z + roof;
+  local.y = mix(-0.03, local.y, grown);
   vec3 n = normal;
   if (kind.x == 2.0) n = normalize(vec3(0.0, dims.y * 0.5, sign(normal.z) * roof));
   vec2 t = more.xy;
@@ -250,7 +267,7 @@ void main() {
     tile = mix(tile, vec3(0.30, 0.29, 0.29), step(0.93, fract(seed * 11.0)));
     vec3 slab = mix(vec3(0.60, 0.57, 0.51), vec3(0.73, 0.69, 0.61), seed);
     color = mix(tile, slab, flatRoof);
-    color = mix(color, vec3(0.84, 0.86, 0.88), uSeason.w * (0.10 + 0.42 * fract(seed * 17.0)));
+    color = mix(color, vec3(0.84, 0.86, 0.88), uSeason.w * (0.06 + 0.40 * fract(seed * 17.0)));
   } else {
     color = wall;
     open = mix(0.52, 1.0, clamp(vLocal.z, 0.0, 1.0));
@@ -259,11 +276,13 @@ void main() {
     vec2 cell = floor(grid), f = fract(grid);
     float fine = 1.0 - smoothstep(0.25, 0.75, max(fwidth(grid.x), fwidth(grid.y)));
     float pane = step(0.28, f.x) * step(f.x, 0.72) * step(0.25, f.y) * step(f.y, 0.78);
-    float litUp = step(0.60, hash(cell + seed * 91.0));
+    float litUp = step(0.70, hash(cell + seed * 91.0));
     color *= 1.0 - 0.42 * mix(0.2, pane, fine);
     float awake = step(0.35, fract(seed * 29.0)); // some houses sleep already
-    glow = mix(vec3(1.0, 0.47, 0.14), vec3(1.0, 0.68, 0.36), fract(seed * 37.0))
-      * mix(0.95 * awake, pane * litUp * 1.9, fine) * uNight;
+    // the street lamps reach the lower storeys only
+    float street = exp(-vLocal.y * 95.0) * 0.16;
+    glow = mix(vec3(1.0, 0.50, 0.17), vec3(1.0, 0.72, 0.42), fract(seed * 37.0))
+      * (mix(1.15 * awake * pow(fract(seed * 53.0), 2.5) + 0.10, pane * litUp * 1.9 * awake, fine) + street) * uNight;
   }
   vec3 shaded = light(color, n, vWorld, open) + glow;
   outColor = vec4(finish(shaded, distance), 1.0);
@@ -274,7 +293,7 @@ void main() {
 export const treeVertex = /* glsl */ `
 ${common}
 attribute vec3 place;
-attribute vec2 more; // size in km, random number
+attribute vec3 more; // size in km, random number, rank among its neighbours
 out vec3 vWorld;
 out vec3 vNormal;
 out vec2 vMore;
@@ -286,8 +305,10 @@ void main() {
   float bump = 1.0 + 0.24 * sin(turn + p.x * 5.0 + p.z * 4.0) * (0.6 + p.y);
   p *= bump;
   vec3 stretch = mix(vec3(1.0, 1.12, 1.0), vec3(0.72 * (1.25 - p.y), 1.75, 0.72 * (1.25 - p.y)), evergreen);
-  p *= stretch * mix(1.0, 0.72, bare) * more.x;
-  p.y += more.x * 0.62;
+  // from afar fewer trees stand for all of them, each a little larger
+  float size = more.x * uTreeSize * inversesqrt(uTreeShare) * (1.0 - smoothstep(uTreeShare * 1.06 - 0.06, uTreeShare * 1.06, more.z));
+  p *= stretch * mix(1.0, 0.72, bare) * size;
+  p.y += size * 0.62;
   vWorld = place + p;
   vNormal = normalize(position + vec3(0.0, 0.25, 0.0));
   vMore = vec2(more.y, evergreen);
@@ -388,7 +409,7 @@ void main() {
   color *= 1.0 + 0.35 * vCity;
   color = mix(color, vec3(0.80, 0.85, 0.92), snow * 0.78);
   // the city floods its landmarks with light after dark
-  glow += color * vec3(1.0, 0.66, 0.34) * vCity * uNight * (0.62 - 0.4 * n.y);
+  glow += color * vec3(1.0, 0.66, 0.34) * vCity * uNight * (0.95 - 0.55 * n.y);
   vec3 shaded = light(color, n, vWorld, 0.92) + glow;
   shaded += color * vec3(1.0, 0.60, 0.28) * vLantern * uNight * (0.55 + 0.45 * n.y) * 1.05;
   outColor = vec4(finish(shaded, length(cameraPosition - vWorld)), 1.0);

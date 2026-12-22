@@ -7,86 +7,32 @@
  * are editorial placements on the illustration and are never used for
  * navigation.
  */
-import { gardenVisits, type GardenVisit } from './garden-visits.ts';
+import type {
+  Garden as CatalogueGarden,
+  GardenCategory,
+} from './garden-catalogue.ts';
+import {
+  factAnswer,
+  gardenMatches,
+  searchAnswer,
+  type Answer,
+} from './garden-search.ts';
+import {
+  gardenVisits,
+  type GardenVisit,
+  type VisitFactKey,
+} from './garden-visits.ts';
 import type { Locale, Localized } from './i18n.ts';
 
-export type GardenCategory =
-  | 'community'
-  | 'urban-farm'
-  | 'education'
-  | 'courtyard'
-  | 'nature';
+export {
+  categoryLabels,
+  tagLabels,
+  type GardenCategory,
+  type GardenTag,
+} from './garden-catalogue.ts';
+export { normalizeSearch, type Answer } from './garden-search.ts';
 
-export const categoryLabels: Record<GardenCategory, Localized> = {
-  community: { cs: 'Komunitní zahrada', en: 'Community garden' },
-  'urban-farm': { cs: 'Městská farma', en: 'Urban farm' },
-  education: { cs: 'Vzdělávací zahrada', en: 'Educational garden' },
-  courtyard: { cs: 'Vnitroblok', en: 'Courtyard garden' },
-  nature: { cs: 'Přírodní zahrada', en: 'Natural garden' },
-};
-
-export type GardenTag =
-  | 'beds'
-  | 'volunteering'
-  | 'animals'
-  | 'compost'
-  | 'accessible'
-  | 'eco-centre'
-  | 'orchard'
-  | 'children'
-  | 'events'
-  | 'families'
-  | 'book-box'
-  | 'public'
-  | 'housing-estate'
-  | 'neighbourhood'
-  | 'school'
-  | 'workshops'
-  | 'new-place'
-  | 'ecology';
-
-export const tagLabels: Record<GardenTag, Localized> = {
-  beds: { cs: 'záhonky', en: 'garden beds' },
-  volunteering: { cs: 'dobrovolnictví', en: 'volunteering' },
-  animals: { cs: 'zvířata', en: 'animals' },
-  compost: { cs: 'kompost', en: 'compost' },
-  accessible: { cs: 'bezbariérové', en: 'wheelchair accessible' },
-  'eco-centre': { cs: 'ekocentrum', en: 'eco-centre' },
-  orchard: { cs: 'sad', en: 'orchard' },
-  children: { cs: 'pro děti', en: 'for children' },
-  events: { cs: 'akce', en: 'events' },
-  families: { cs: 'rodiny', en: 'families' },
-  'book-box': { cs: 'knihobudka', en: 'book exchange box' },
-  public: { cs: 'veřejná', en: 'public' },
-  'housing-estate': { cs: 'sídliště', en: 'housing estate' },
-  neighbourhood: { cs: 'sousedství', en: 'neighbourhood' },
-  school: { cs: 'školní', en: 'school grounds' },
-  workshops: { cs: 'workshopy', en: 'workshops' },
-  'new-place': { cs: 'nové místo', en: 'new place' },
-  ecology: { cs: 'ekologie', en: 'ecology' },
-};
-
-export type Garden = {
-  artPosition: { x: number; y: number };
-  id: string;
-  /** Proper name as the garden calls itself (Czech). */
-  name: string;
-  /** Optional English gloss of the name, shown next to it in the English UI. */
-  gloss?: string;
-  /** Neighbourhood, a proper noun. */
-  district: string;
-  /** Administrative district, e.g. Praha 7 / Prague 7. */
-  area: Localized;
-  description: Localized;
-  tags: GardenTag[];
-  lat: number;
-  lon: number;
-  locationStatus?: Localized;
-  sourceUrl: string;
-  illustration: string;
-  category: GardenCategory;
-  visit: GardenVisit;
-};
+export type Garden = CatalogueGarden & { visit: GardenVisit };
 
 const prague = (number: string | number): Localized => ({
   cs: `Praha ${number}`,
@@ -259,7 +205,7 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
       cs: 'Pěstitelský klub u Vltavy se společnými i vlastními záhony, nářadím a komunitní maringotkou.',
       en: 'A growers’ club by the Vltava with shared and individual beds, tools and a community caravan.',
     },
-    tags: ['beds', 'events', 'neighbourhood'],
+    tags: ['beds', 'volunteering', 'neighbourhood'],
     lat: 50.106771,
     lon: 14.438531,
     sourceUrl: 'https://prazelenina.cz/',
@@ -279,6 +225,7 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     tags: ['public', 'events', 'neighbourhood'],
     lat: 50.0620561,
     lon: 14.3932811,
+    locationStatus: { cs: 'orientační poloha', en: 'approximate location' },
     sourceUrl: 'https://www.praha5.cz/praha-5-otevrela-novy-park-na-plani/',
     illustration: '/gardens/na-plani-illustrated.webp',
     category: 'nature',
@@ -342,88 +289,132 @@ export const gardens: Garden[] = gardenRecords.map((garden) => ({
   artPosition: artPositions[garden.id],
   visit: gardenVisits[garden.id as keyof typeof gardenVisits],
 }));
-export type FilterId = 'children' | 'accessible' | 'compost' | 'events';
-export const filterOptions: Array<{
+export type FilterId =
+  | 'beds'
+  | 'help'
+  | 'children'
+  | 'accessible'
+  | 'compost'
+  | 'events';
+type FilterOption = {
   id: FilterId;
   label: Localized;
-  matches: (garden: Garden) => boolean;
-}> = [
+  /** The gardens it finds, each with the place in the facts that says so. */
+  gardens: Readonly<Record<string, VisitFactKey | 'description'>>;
+  /** What to look for there, to show the very sentence. */
+  words: Localized<RegExp>;
+};
+/** Every answer stands on a sentence of the catalogue, shown with the result;
+ * `tests/gardens.test.mjs` checks that the sentence is there. */
+export const filterOptions: readonly FilterOption[] = [
+  {
+    id: 'beds',
+    label: { cs: 'Chci záhonek', en: 'Get a bed' },
+    gardens: {
+      metrofarm: 'participation',
+      prales: 'participation',
+      kotlaska: 'participation',
+      troja: 'participation',
+      mecislavka: 'participation',
+      prokopka: 'participation',
+      prazelenina: 'participation',
+      'zizkovska-zahradka': 'participation',
+      'na-polske': 'participation',
+    },
+    words: {
+      cs: /vlastni zahradka|zahon\S* je poradnik|chce pestovat|k pronajmu|vyvysenych zahonu|pestebni plocha|o zahonek|se zahonkem|vyvyseny zahon/,
+      en: /individual plot|waiting list|to grow here|for rent|raised beds around|growing area|ask for a bed|with a bed|raised bed/,
+    },
+  },
+  {
+    id: 'help',
+    label: { cs: 'Přidat se bez záhonku', en: 'Join in without a bed' },
+    gardens: {
+      metrofarm: 'participation',
+      prazelenina: 'participation',
+      prokopka: 'participation',
+      'zizkovska-zahradka': 'participation',
+    },
+    words: {
+      cs: /pracovni brigad|dobrovolnici|tri kategorie|bez zahonku/,
+      en: /work party|volunteers look|three membership|without one/,
+    },
+  },
   {
     id: 'children',
     label: { cs: 'Pro děti', en: 'For children' },
-    matches: (garden) =>
-      garden.tags.includes('children') || garden.tags.includes('families'),
+    gardens: {
+      kotlaska: 'description',
+      troja: 'description',
+      mecislavka: 'special',
+      'na-polske': 'description',
+    },
+    words: {
+      cs: /pro deti|rodiny|piskoviste/,
+      en: /for children|families|sandpit/,
+    },
   },
   {
     id: 'accessible',
     label: { cs: 'Bezbariérové', en: 'Wheelchair accessible' },
-    matches: (garden) => garden.tags.includes('accessible'),
-  },
-  {
-    id: 'compost',
-    label: { cs: 'Kompost', en: 'Compost' },
-    matches: (garden) => garden.tags.includes('compost'),
+    gardens: { prales: 'accessibility', mecislavka: 'accessibility' },
+    words: {
+      cs: /bezbarierovou|pro vozickare/,
+      en: /step-free|wheelchair users/,
+    },
   },
   {
     id: 'events',
     label: { cs: 'Akce', en: 'Events' },
-    matches: (garden) =>
-      garden.tags.includes('events') || garden.tags.includes('workshops'),
+    gardens: {
+      kotlaska: 'description',
+      troja: 'participation',
+      vidimova: 'access',
+      prokopka: 'description',
+      liboza: 'access',
+      'na-plani': 'description',
+      'zizkovska-zahradka': 'description',
+    },
+    words: {
+      cs: /akcemi|akcich|akce|setkani/,
+      en: /events|gatherings/,
+    },
+  },
+  {
+    id: 'compost',
+    label: { cs: 'Kompost', en: 'Compost' },
+    gardens: {
+      metrofarm: 'description',
+      prales: 'description',
+      troja: 'description',
+      mecislavka: 'description',
+      liboza: 'description',
+      'zizkovska-zahradka': 'description',
+    },
+    words: { cs: /kompost/, en: /compost/ },
   },
 ];
+const filterById = (id: FilterId) =>
+  filterOptions.find((option) => option.id === id);
 
-export function normalizeSearch(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLocaleLowerCase('cs')
-    .trim();
-}
-
-/** Words of both languages are searchable regardless of the interface language,
- * including what the description says (beehives, a yurt) and what the sources
- * say about the place and the way there (hens, a street, a stop). Admitted gaps
- * and the facts on access stay out: "we did not find step-free access" must
- * not answer a search for it. */
-const searchableFacts = ['special', 'entrance', 'transport'] as const;
-function searchHaystack(garden: Garden) {
-  const visit: GardenVisit = garden.visit;
-  const locales: Locale[] = ['cs', 'en'];
-  return normalizeSearch(
-    [
-      garden.name,
-      garden.gloss ?? '',
-      garden.district,
-      ...locales.map((locale) => garden.area[locale]),
-      ...locales.map((locale) => garden.description[locale]),
-      ...locales.map((locale) => categoryLabels[garden.category][locale]),
-      ...garden.tags.flatMap((tag) =>
-        locales.map((locale) => tagLabels[tag][locale]),
-      ),
-      ...searchableFacts.flatMap((key) => {
-        const fact = visit[key];
-        return fact?.state === 'published'
-          ? locales.map((locale) => fact.text[locale])
-          : [];
-      }),
-    ].join(' '),
-  );
-}
-const haystacks = new Map<string, string>();
 export function matchesSearch(garden: Garden, query: string) {
-  let haystack = haystacks.get(garden.id);
-  if (haystack === undefined) {
-    haystack = searchHaystack(garden);
-    haystacks.set(garden.id, haystack);
+  return gardenMatches(garden, query, gardens);
+}
+/** The sentence that says why a garden is among the results: the one a filter
+ * stands on, or the one that holds the words searched for. */
+export function resultAnswer(
+  garden: Garden,
+  query: string,
+  filters: readonly FilterId[],
+  locale: Locale,
+): Answer | null {
+  if (query.trim()) {
+    const answer = searchAnswer(garden, query, locale, gardens);
+    if (answer) return answer;
   }
-  return normalizeSearch(query)
-    .split(/\s+/)
-    .every((word) =>
-      // A number is a whole number: "praha 3" must not find Praha 13.
-      /^\d+$/.test(word)
-        ? new RegExp(`(?<!\\d)${word}(?!\\d)`).test(haystack)
-        : haystack.includes(word),
-    );
+  const option = filters.length ? filterById(filters.at(-1)!) : undefined;
+  const key = option?.gardens[garden.id];
+  return option && key ? factAnswer(garden, key, option.words, locale) : null;
 }
 /** Small square list thumbnail, made by `scripts/build-thumbnails.mjs`. */
 export function thumbnailUrl(garden: Pick<Garden, 'id'>) {
@@ -453,6 +444,38 @@ export function navigationUrl(garden: Garden) {
  * (documented addresses: developer.mapy.com; longitude comes first). */
 export function mapyUrl(garden: Garden) {
   return `https://mapy.com/fnc/v1/showmap?mapset=outdoor&center=${garden.lon},${garden.lat}&zoom=17&marker=true`;
+}
+
+/**
+ * A walk through several gardens in Mapy.com, in the shortest order as the
+ * crow flies (documented address, at most fifteen stops on the way).
+ */
+export function walkUrl(ids: readonly string[]) {
+  const stops = gardens.filter((garden) => ids.includes(garden.id));
+  const [first, ...rest] = shortestWalk(stops);
+  const at = (garden: Garden) => `${garden.lon},${garden.lat}`;
+  const last = rest.pop();
+  if (!first || !last) return null;
+  const between = rest.length ? `&waypoints=${rest.map(at).join(';')}` : '';
+  return `https://mapy.com/fnc/v1/route?mapset=outdoor&start=${at(first)}&end=${at(last)}&routeType=foot_fast${between}`;
+}
+/** From every garden always on to the nearest one left; the best of them. */
+export function shortestWalk(stops: readonly Garden[]) {
+  let best: Garden[] = [];
+  let least = Infinity;
+  for (const start of stops) {
+    const walk = [start];
+    const left = stops.filter((garden) => garden !== start);
+    let length = 0;
+    while (left.length) {
+      const here = walk.at(-1)!;
+      left.sort((a, b) => distanceKm(here, a) - distanceKm(here, b));
+      length += distanceKm(here, left[0]);
+      walk.push(left.shift()!);
+    }
+    if (length < least) [best, least] = [walk, length];
+  }
+  return best;
 }
 
 /** Distance as the crow flies between two gardens, in kilometres. */
@@ -491,8 +514,6 @@ export function filterGardenCatalogue(
     (garden) =>
       matchesSearch(garden, query) &&
       (!category || garden.category === category) &&
-      activeFilters.every((id) =>
-        filterOptions.find((option) => option.id === id)?.matches(garden),
-      ),
+      activeFilters.every((id) => garden.id in (filterById(id)?.gardens ?? {})),
   );
 }

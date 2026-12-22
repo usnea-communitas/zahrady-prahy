@@ -106,6 +106,62 @@ test('without WebGL a garden opens, closes and gives the focus back', async ({
   await expect(marker).toBeFocused();
 });
 
+test('a page of one garden shows that garden at once, without WebGL too', async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await openModel(page, '/cs/zahrada/metrofarm/');
+    const still = page.locator('.model-still');
+    await expect(still).toHaveJSProperty('complete', true);
+    expect(
+      await still.evaluate((image: HTMLImageElement) => image.currentSrc),
+    ).toContain('/model/gardens/metrofarm-');
+    // and the picture of the whole city is not downloaded beside it
+    expect(
+      await page.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .some(({ name }) => name.includes('/model/overview-')),
+      ),
+    ).toBe(false);
+    // its pin stands in the part of the stage that the panel leaves free
+    const pin = (await page
+      .locator('[data-garden="metrofarm"]')
+      .boundingBox())!;
+    const panel = (await page.locator('.garden-preview').boundingBox())!;
+    if (width > 720) expect(pin.x + pin.width).toBeLessThan(panel.x);
+    else expect(pin.y + pin.height).toBeLessThan(panel.y);
+    expect(pin.y).toBeGreaterThan(width > 720 ? 70 : 100);
+  }
+  await page.locator('.preview-close').click();
+  expect(
+    await page
+      .locator('.model-still')
+      .evaluate((image: HTMLImageElement) => image.src),
+  ).toContain('/model/overview-');
+});
+
+test('on a phone the title makes room for the filters', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openModel(page);
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeHidden(); // the note about the still picture is there
+  await page.locator('.model-note-close').click();
+  await expect(title).toBeVisible();
+  await page.getByRole('button', { name: 'Filters' }).click();
+  await expect(title).toBeHidden();
+  // the colours of the pins are explained here
+  await page
+    .getByRole('button', { name: 'Courtyard garden', exact: true })
+    .click();
+  await expect(page.locator('.garden-marker')).toHaveCount(1);
+});
+
 test('the painted map is one button away and is remembered', async ({
   page,
 }) => {
@@ -209,6 +265,32 @@ test.describe('the live scene', () => {
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('finds a place of the city and tells what is open at an hour', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2027-01-12T06:00:00Z'));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openModel(page, '/', { live: true });
+    await page.getByRole('slider', { name: 'Time of day' }).fill('690');
+    await expect(page.locator('.open-today')).toHaveText(
+      'Open at 11:30: 3 gardens',
+    );
+    await page.getByRole('textbox').fill('vyšehrad');
+    await page.getByRole('button', { name: 'Vyšehrad', exact: true }).click();
+    await expect
+      .poll(
+        () =>
+          page
+            .locator('.model-labels .is-landmark', { hasText: 'Vyšehrad' })
+            .evaluate((name) => name.hasAttribute('data-on')),
+        SLOW,
+      )
+      .toBe(true);
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: /postcard/ }).click();
+    expect((await download).suggestedFilename()).toBe('praha.jpg');
+  });
+
   test('the keyboard moves the camera and steps through the flight', async ({
     page,
   }) => {
@@ -271,6 +353,8 @@ test('the keyboard moves through the model page in the order it is seen', async 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  // a day with something open, whenever the test runs
+  await page.clock.setFixedTime(new Date('2027-01-12T11:00:00Z'));
   await openModel(page);
   const regions: string[] = [];
   for (let step = 0; step < 60 && regions.at(-1) !== 'footer'; step++) {
@@ -278,6 +362,7 @@ test('the keyboard moves through the model page in the order it is seen', async 
     const region = await page.evaluate(() => {
       const groups: [string, string][] = [
         ['.skip-link', 'skip link'],
+        ['.gallery-caption', 'open today'],
         ['.map-header', 'header'],
         ['.model-ground', 'model'],
         ['.model-legend', 'legend'],
@@ -296,6 +381,7 @@ test('the keyboard moves through the model page in the order it is seen', async 
   }
   expect(regions).toEqual([
     'skip link',
+    'open today',
     'header',
     'model',
     'legend',

@@ -6,6 +6,21 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 2.1.0 — 2026-12-22 — a garden for this afternoon
+
+The atlas was walked through once more as somebody who wants to go to a garden
+today. It now answers sooner: what is open, which garden allows a dog or has a
+free bed, and how to get there.
+
+- **What is open now, on the map itself.** A button under the title counts the gardens open at this moment, their pins wear a green ring and the list says "open now", "freely open" or when the next opening is. Move the slider of the day and the same is said for that hour. As before, only hours that a source publishes are used, and the gardens whose next opening falls on a holiday say that it is not promised.
+- **Search in everything the atlas knows.** "Dog", "compost", "tram", "Žižkov" or "pes" look through all published facts in both languages, from the beginning of words and with near relatives, and every result shows the sentence it was found in. Six filters (a bed, joining in without one, children, step-free access, events, compost) do the same: each stands on a sentence with a source. A search also finds districts, parks and landmarks and flies the model there.
+- **A garden's page starts at its garden.** The address of a garden opens on its own picture and the live model takes over in the same place, instead of flying in from the whole city. Hours and the address come first and both map links stay in reach. Facts that no source publishes share one line.
+- **A walk through your gardens.** Mark two or more as "Want to visit" and the list offers a walking route through them in Mapy.com, in the shortest order.
+- **A postcard.** The camera button makes a picture of the view, with its name and light, to keep or send. It is made in the browser and goes nowhere by itself.
+- **A lighter model.** Seen from afar, buildings and trees smaller than a dot are left out: the view of the whole city draws about a third of the triangles it did, a garden about two thirds, and the start no longer stops the page for almost a second on a slow phone.
+- **A calmer city.** Winter from afar is snow and not noise, streets glow at night, big halls no longer stand over the garden miniatures, and some seventy names of districts, parks, waters and landmarks appear as you come closer, without covering the pins or each other.
+- **On a phone** the filters explain the colours of the pins and stand on a solid ground, and the title makes room for them.
+- **Prazelenina read again on 22 December 2026:** dogs are welcome under supervision, and volunteers look after the garden and the café.
 - The asset licence says that the data of the 3D model come from OpenStreetMap and are under the ODbL.
 
 ## 2.0.0 — 2026-12-22 — Prague in three dimensions

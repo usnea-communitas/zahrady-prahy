@@ -176,22 +176,36 @@ export type Opening = {
   to: string;
   /** Going on right now. */
   now: boolean;
+  /** An earlier day of the schedule left out because of public holidays. */
+  skipped?: string;
 };
 
 /** The nearest opening that is not over yet, at most three weeks ahead. */
 export function nextOpening(gardenId: string, clock: Clock): Opening | null {
+  let skipped: string | undefined;
   for (let ahead = 0; ahead <= 21; ahead++) {
     const date = addDays(clock.date, ahead);
-    const hours = isUncertainDay(date) ? null : hoursOn(gardenId, date);
+    const hours = hoursOn(gardenId, date);
     if (!hours || (ahead === 0 && hours.to <= clock.time)) continue;
+    if (isUncertainDay(date)) {
+      skipped ??= date;
+      continue;
+    }
     return {
       gardenId,
       date,
       ...hours,
       now: ahead === 0 && hours.from <= clock.time,
+      ...(skipped ? { skipped } : {}),
     };
   }
   return null;
+}
+
+/** Open by a schedule at this moment, freely open all year, or unknown. */
+export function openState(gardenId: string, clock: Clock) {
+  if (nextOpening(gardenId, clock)?.now) return 'now' as const;
+  return gardenId in freelyOpen ? ('free' as const) : null;
 }
 
 /** The first day with something still open, and everything open on it. */
@@ -211,7 +225,9 @@ export function formatDay(date: string, locale: Locale) {
     Number(date.slice(5, 7)),
   );
 }
+/** `07:00` as people write it: `7:00`. */
+export const shortTime = (time: string) => time.replace(/^0/, '');
 /** `7:00–15:30` */
 export function formatHours({ from, to }: { from: string; to: string }) {
-  return `${from.replace(/^0/, '')}–${to.replace(/^0/, '')}`;
+  return `${shortTime(from)}–${shortTime(to)}`;
 }

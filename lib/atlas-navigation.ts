@@ -22,7 +22,14 @@ const categoryIds = [
   'courtyard',
   'nature',
 ];
-const filterIds = ['children', 'accessible', 'compost', 'events'];
+const filterIds = [
+  'beds',
+  'help',
+  'children',
+  'accessible',
+  'compost',
+  'events',
+];
 
 /** Older links named the garden in the query (`?zahrada=`, the English alias
  * `?garden=`) and the language in `?lang=`. A small script in the head of `/`

@@ -763,8 +763,8 @@ export const gardenVisits = {
     ),
     access: fact(
       {
-        cs: 'Registrovaní členové mohou do zahrady kdykoli; vstupní kód dostanou po registraci.',
-        en: 'Registered members can enter the garden at any time; they receive an entry code after registering.',
+        cs: 'Registrovaní členové mohou do zahrady kdykoli; vstupní kód dostanou po registraci. Psi tu mohou být pod dozorem, jen ne na záhonech a na stolech.',
+        en: 'Registered members can enter the garden at any time; they receive an entry code after registering. Dogs are allowed under supervision, only not on the beds or the tables.',
       },
       'published',
       [prazeleninaRules],
@@ -779,8 +779,8 @@ export const gardenVisits = {
     ]),
     participation: fact(
       {
-        cs: 'Pěstitelem se lze stát za příspěvek 1 500 Kč za rok (pravidla pro rok 2026). O záhonek na sezonu 2027 je třeba napsat e-mailem na začátku března 2027; čekací listinu zahrada nevede.',
-        en: 'You can become a grower for a contribution of CZK 1,500 a year (rules for 2026). To ask for a bed for the 2027 season, write by e-mail at the start of March 2027; the garden keeps no waiting list.',
+        cs: 'Pěstitelem se lze stát za příspěvek 1 500 Kč za rok (pravidla pro rok 2026). O záhonek na sezonu 2027 je třeba napsat e-mailem na začátku března 2027; čekací listinu zahrada nevede. O zahradu i kavárnu se starají členové spolku a dobrovolníci; kdo chce pomáhat, osloví službu nebo napíše výboru spolku.',
+        en: 'You can become a grower for a contribution of CZK 1,500 a year (rules for 2026). To ask for a bed for the 2027 season, write by e-mail at the start of March 2027; the garden keeps no waiting list. Members of the association and volunteers look after the garden and the café; to help, speak to whoever is on duty or write to the association’s committee.',
       },
       'published',
       [prazelenina2027, prazeleninaRules],
