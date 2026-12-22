@@ -15,15 +15,7 @@ jobs:
       - run: |
           set +e +o pipefail
           sleep 2
-          export BROWSER=firefox CI=1
-          run() { echo "== $*"; npx playwright test a11y --retries 0 --reporter line "$@" 2>&1 | grep -aE "^ +[0-9]+ (failed|passed)"; }
-          run
-          run
-          run --trace off
-          run --trace off
-          run --workers 1
-          run --workers 1 --trace off
-          DEBUG=pw:browser npx playwright test a11y --retries 0 --reporter line > all.log 2>&1 || true
-          grep -anE "crash|assert|panic|signal|fatal|MOZ_|###" -i all.log | grep -v "Page crashed" | cut -c1-600 | head -60
-          free -m; df -h /dev/shm
-          sudo dmesg | grep -iE "oom|segv|killed" | tail
+          node scripts/serve-static.mjs &
+          sleep 2
+          timeout 480 node diag/run.mjs
+          kill %1
