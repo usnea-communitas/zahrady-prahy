@@ -123,13 +123,14 @@ export function TodayBoard({
       </a>
     );
   };
+  const title =
+    !day || day === clock?.date
+      ? t.today.title
+      : t.today.nextTitle(formatDay(day, locale));
   return (
-    <section className="today-board" aria-labelledby="today-title">
-      <h2 id="today-title">
-        {!day || day === clock?.date
-          ? t.today.title
-          : t.today.nextTitle(formatDay(day, locale))}
-      </h2>
+    // aria-label, not aria-labelledby: see "Found and fixed" in docs/BROWSERS.md
+    <section className="today-board" aria-label={title}>
+      <h2>{title}</h2>
       {!clock ? (
         <div className="today-wait" />
       ) : (

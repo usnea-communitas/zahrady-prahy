@@ -14,6 +14,10 @@ reader still need the real device (H4).
   A picture that comes in more than one version therefore belongs in the static
   page; the still picture of the drawn map does. (Found on the painted map, which
   was removed in 3.0.0.)
+- **Firefox crashed while axe read the panel.** With `aria-labelledby` pointing
+  from a section of the panel to its heading, the page's process ended with
+  signal 11 in about four of ten axe runs; without those references in none of 48. It was not seen without axe. The sections of the panel therefore carry the
+  same words in `aria-label`.
 
 ## Known differences
 
@@ -26,12 +30,3 @@ reader still need the real device (H4).
 - **Firefox** has no mobile emulation in Playwright (its phone pages keep
   their size and touch, without `isMobile`), and Playwright cannot send it
   two-finger touches, so two-finger zoom is tested in Chromium only.
-
-## Open
-
-- **Firefox sometimes crashes in the axe tests** (since 3.0.0). In about half of
-  the runs of `tests/e2e/a11y.spec.ts` the page's process ends with signal 11
-  while axe reads it, and the test passes when it is repeated. Outside the test
-  runner the same page, the same axe and the same Firefox did not crash once in
-  more than 300 loads, with tracing, WebGL and single styles switched on and
-  off, so the cause is not known yet. Look at it again with the next Playwright.

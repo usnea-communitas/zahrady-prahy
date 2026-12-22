@@ -174,7 +174,7 @@ export function GardenDetail({
   }
 
   return (
-    <article className="garden-preview" aria-labelledby="garden-name">
+    <article className="garden-preview" aria-label={garden.name}>
       <button className="preview-close" type="button" onClick={onClose}>
         <ArrowLeft aria-hidden="true" /> {t.preview.close}
       </button>
@@ -189,9 +189,7 @@ export function GardenDetail({
         />
       </div>
       <div className="preview-body">
-        <h2 id="garden-name" lang="cs">
-          {garden.name}
-        </h2>
+        <h2 lang="cs">{garden.name}</h2>
         {locale !== 'cs' && garden.gloss && (
           <p className="preview-gloss">{garden.gloss}</p>
         )}
@@ -273,8 +271,8 @@ export function GardenDetail({
           </div>
         </section>
 
-        <section className="nearby" aria-labelledby="nearby-title">
-          <h3 id="nearby-title">{t.preview.nearby}</h3>
+        <section className="nearby" aria-label={t.preview.nearby}>
+          <h3>{t.preview.nearby}</h3>
           <ul>
             {nearestGardens(garden).map(
               ({ garden: other, km, approximate }) => (

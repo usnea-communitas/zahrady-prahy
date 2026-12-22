@@ -52,6 +52,9 @@ export function GardenList({
   const { locale, t } = useLocale();
   const { query, filters, category } = navigation;
   const isSearch = Boolean(query || category || filters.length);
+  const title = isSearch
+    ? t.directory.found(found.length)
+    : t.directory.title(gardens.length);
   const walk = walkUrl(wanted);
   const { been, want } = countMarks(marks);
   const reset = () => onNavigate({ query: '', filters: [], category: null });
@@ -116,13 +119,9 @@ export function GardenList({
         </p>
       )}
 
-      <section className="garden-directory" aria-labelledby="directory-title">
+      <section className="garden-directory" aria-label={title}>
         <div className="directory-heading">
-          <h2 id="directory-title" aria-live="polite">
-            {isSearch
-              ? t.directory.found(found.length)
-              : t.directory.title(gardens.length)}
-          </h2>
+          <h2 aria-live="polite">{title}</h2>
           {isSearch && (
             <button className="text-action" type="button" onClick={reset}>
               {t.empty.reset}
