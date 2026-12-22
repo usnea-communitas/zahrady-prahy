@@ -47,6 +47,8 @@ const NEAREST = 1.15;
 const TURN = Math.PI / 12;
 /** A frame slower than this many milliseconds is too slow to animate. */
 const SLOW_FRAME = 260;
+/** After a minute without a touch the river rests, to spare the battery. */
+const REST_AFTER = 60_000;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
@@ -419,8 +421,10 @@ export class StageController {
   }
 
   private dirty = true;
+  private woken = 0;
   private wake(dirty = false) {
     this.dirty ||= dirty;
+    this.woken = performance.now();
     if (this.frame || this.closed || !this.scene) return;
     if (!this.visible || document.hidden) return;
     this.last = performance.now();
@@ -452,7 +456,11 @@ export class StageController {
       this.view = { ...this.view, yaw: this.view.yaw + seconds * 0.055 };
       this.dirty = true;
     }
-    const alive = !this.calm && !this.reduced && !this.slow;
+    const alive =
+      !this.calm &&
+      !this.reduced &&
+      !this.slow &&
+      now - this.woken < REST_AFTER;
     const steady = !this.flight && !this.glide && !this.circling && !this.held;
     // the river alone needs no more than thirty frames a second
     if (this.dirty || this.lighting || (alive && now - this.lastDrawn > 30)) {

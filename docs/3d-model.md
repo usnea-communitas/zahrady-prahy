@@ -40,7 +40,9 @@ OpenStreetMap on the stage and lists all the sources in "About the map".
 The scene is written for this atlas on three.js: one draw call for each kind of
 thing (instanced buildings and trees), a shadow map that follows the camera, a
 ground shader that reads the four data pictures, and water that mirrors the
-sky. Drawing stops when nothing changes, the resolution adapts to the machine,
+sky. When only the river moves the
+scene is drawn at most thirty times a second, and after a minute without input it
+rests; the resolution adapts to the machine,
 and very slow machines get cuts instead of flights.
 
 ## The still pictures
