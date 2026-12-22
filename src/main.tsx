@@ -8,6 +8,9 @@ import '../app/mobile.css';
 import '../app/model.css';
 import '../app/print.css';
 import './fonts.css';
+import { keepEarlyClick } from './early-click';
+
+keepEarlyClick();
 
 let started = false;
 const start = () => {

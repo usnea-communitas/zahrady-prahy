@@ -49,6 +49,23 @@ test('a shared link opens the garden with its sourced visiting facts', async ({
   );
 });
 
+test('a garden pressed before the app is awake still opens', async ({
+  page,
+}) => {
+  let letGo = () => {};
+  const held = new Promise<void>((resolve) => (letGo = resolve));
+  await page.route(/\/assets\/hydrate-.*\.js$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  // Firefox counts the script held back towards the load event
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-garden="troja"]').click();
+  await expect(page.locator('.garden-preview')).toHaveCount(0);
+  letGo();
+  await expect(page.locator('.garden-preview h2')).toContainText('Troja');
+});
+
 test('a garden opens and closes with the keyboard alone', async ({
   page,
   browserName,

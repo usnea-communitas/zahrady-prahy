@@ -28,7 +28,8 @@ async function open(path, viewport, mobile = false) {
       problems.push(`http ${response.status()}: ${response.url()}`);
   });
   await page.goto(new URL(path, site).href, { waitUntil: 'load' });
-  await page.locator('.garden-marker').first().waitFor();
+  // a garden's page shows its own pin; the others may be out of the picture
+  await page.locator('.garden-marker:visible').first().waitFor();
   return { page, problems };
 }
 

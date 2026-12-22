@@ -767,6 +767,14 @@
     bottom: 84px;
   }
 }
+@media (min-width: 721px) and (max-width: 1050px) and (min-height: 501px) {
+  /* on a tablet the open list would cover it */
+  .is-model:has(.garden-directory:not([hidden])) .map-footer {
+    right: calc(var(--edge) + 64px);
+    left: auto;
+    bottom: 18px;
+  }
+}
 
 /* Phones */
 @media (max-width: 720px), (max-height: 500px) {
