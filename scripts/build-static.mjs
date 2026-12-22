@@ -74,7 +74,7 @@ const notFound = template
   .replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace(
     '<!--app-->',
-    '<main class="not-found"><img src="/gardens/zizkovska-zahradka-medium.webp" alt="" width="640" height="360"><h1>Page not found <span lang="cs">Stránka nenalezena</span></h1><p>Nothing grows at this address. <span lang="cs">Na této adrese nic neroste.</span></p><nav><a href="/">Gardens of Prague</a><a href="/cs/" lang="cs">Zahrady Prahy</a></nav></main>',
+    '<main class="not-found"><img src="/gardens/zizkovska-zahradka-painting-640.webp" alt="" width="640" height="360"><h1>Page not found <span lang="cs">Stránka nenalezena</span></h1><p>Nothing grows at this address. <span lang="cs">Na této adrese nic neroste.</span></p><nav><a href="/">Gardens of Prague</a><a href="/cs/" lang="cs">Zahrady Prahy</a></nav></main>',
   );
 await writeFile('dist/404.html', notFound);
 
@@ -92,7 +92,7 @@ await rm('.ssr', { recursive: true, force: true });
  * stands in for (src/sw.js), the music, share pictures and search engine files. */
 const LEFT_OUT = [
   /^\/(audio|og)\//,
-  /^\/gardens\/((?!.*-(small|medium)\.webp).+)$/,
+  /^\/gardens\/((?!.*-(round|640)\.webp).+)$/,
   /^\/picture\/prague(\.webp|-large\..+)$/,
   /^\/model\/prague-detail\.zpm$/,
   /\.(txt|xml|png)$/,

@@ -67,12 +67,9 @@ const CLOSE_UP = /^\/model\/gardens\//;
 
 /** The kept size of a picture the browser asked for in another one. */
 function standIn(path) {
-  if (/^\/gardens\/.+-illustrated(-\d+)?\.webp$/.test(path))
-    return path.replace(/(-\d+)?\.webp$/, '-640.webp');
-  if (/^\/map\/prague-storybook-vltava-v6-(wide|960|1280)\./.test(path))
-    return '/map/prague-storybook-vltava-v6-wide.avif';
-  if (/^\/map\/prague-storybook-vltava-v6-strip-\w+\.webp$/.test(path))
-    return path.replace(/webp$/, 'avif');
+  if (/^\/gardens\/.+-painting\.webp$/.test(path))
+    return path.replace(/\.webp$/, '-640.webp');
+  if (/^\/picture\/prague(-large)?\./.test(path)) return '/picture/prague.avif';
   return '';
 }
 
