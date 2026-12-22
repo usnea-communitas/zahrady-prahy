@@ -12,10 +12,15 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps firefox
-      - run: |
+      - env: { BROWSER: firefox }
+        run: |
           set +e +o pipefail
-          sleep 2
-          node scripts/serve-static.mjs &
-          sleep 2
-          timeout 480 node diag/run.mjs
-          kill %1
+          go() { n="$1"; shift; "$@" --repeat-each 4 --retries 0 --reporter line --output /tmp/pw > /tmp/$n.log 2>&1; echo "== $n: $(grep -E '^ +[0-9]+ (failed|passed)' /tmp/$n.log | tr -s ' \n' ' ') crashes $(grep -c 'Page crashed' /tmp/$n.log)"; }
+          T="npx playwright test tests/e2e/a11y.spec.ts -g axe"
+          go as-is $T
+          go trace-off $T --trace off
+          go one-worker $T --workers 1
+          go one-worker-trace-off $T --workers 1 --trace off
+          go four-workers-trace-off $T --workers 4 --trace off
+          npx playwright test tests/e2e/a11y.spec.ts -g axe --retries 0 --output /tmp/pw > /dev/null 2>/tmp/dbg.log
+          DEBUG=pw:browser npx playwright test tests/e2e/a11y.spec.ts -g axe --retries 0 --output /tmp/pw 2>&1 | grep -iE -A12 'crash|signal|assert|panic|MOZ_' | head -80
