@@ -161,6 +161,7 @@ export class PictureEngine {
       // a page of one garden, or a calm visitor, sees the grown town at once
       const grows = this.moving && !this.selected && this.isHome && first();
       scene.grown = grows ? 0 : 1;
+      this.drawn = performance.now();
       this.draw();
       onState('live');
       this.wake(true);
@@ -356,11 +357,17 @@ export class PictureEngine {
       this.changing ||
       (alive && now - this.drawn > 31)
     ) {
-      const passed = clamp((now - this.drawn) / 1000, 0, 0.1);
+      const real = clamp((now - this.drawn) / 1000, 0, 1);
+      const passed = Math.min(real, 0.1);
       this.drawn = now;
       if (scene) {
         if (alive) scene.time += passed;
-        if (growing) scene.grown = Math.min(1, scene.grown + passed / GROWING);
+        // by the clock, however slow the frames; whoever moves on need not wait
+        if (growing)
+          scene.grown = Math.min(
+            1,
+            scene.grown + real / (busy ? GROWING / 5 : GROWING),
+          );
         if (this.changing) this.changing = scene.step(passed);
       }
       this.draw();
