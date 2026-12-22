@@ -10,24 +10,24 @@ jobs:
       fail-fast: false
       matrix:
         v:
-          - {"n": "base", "d": "{}"}
-          - {"n": "noaxe", "d": "{\"noaxe\": 1}"}
-          - {"n": "wait", "d": "{\"wait\": 2000}"}
-          - {"n": "contrast-only", "d": "{\"rules\": [\"color-contrast\"]}"}
-          - {"n": "no-contrast", "d": "{\"off\": [\"color-contrast\"]}"}
-          - {"n": "target-only", "d": "{\"rules\": [\"target-size\"]}"}
-          - {"n": "no-target-no-contrast", "d": "{\"off\": [\"color-contrast\", \"target-size\"]}"}
-          - {"n": "no-container", "d": "{\"css\": \"*{container-type:normal!important}\"}"}
-          - {"n": "no-transition", "d": "{\"css\": \"*,*::before,*::after{transition:none!important;animation:none!important}\"}"}
-          - {"n": "no-wrap", "d": "{\"css\": \"*{text-wrap:wrap!important;hyphens:manual!important}\"}"}
-          - {"n": "no-transform", "d": "{\"css\": \"*{translate:none!important;transform:none!important;rotate:none!important;scale:none!important}\"}"}
-          - {"n": "no-effects", "d": "{\"css\": \"*,*::before,*::after{clip-path:none!important;mask:none!important;filter:none!important;contain:none!important;will-change:auto!important;content-visibility:visible!important;mix-blend-mode:normal!important}\"}"}
-          - {"n": "serif", "d": "{\"css\": \"*{font-family:serif!important}\"}"}
-          - {"n": "no-panel", "d": "{\"sel\": \".atlas-panel\"}"}
-          - {"n": "no-stage", "d": "{\"sel\": \".atlas-stage\"}"}
-          - {"n": "no-header", "d": "{\"sel\": \".atlas-header\"}"}
-          - {"n": "no-svg", "d": "{\"sel\": \"svg\"}"}
-          - {"n": "no-picture", "d": "{\"sel\": \"picture,canvas\"}"}
+          - {"n": "scrollbar", "d": "{\"css\": \"*{scrollbar-color:auto!important;scrollbar-width:auto!important}\"}"}
+          - {"n": "overflow", "d": "{\"css\": \".atlas-panel{overflow:visible!important}\"}"}
+          - {"n": "overscroll", "d": "{\"css\": \"*{overscroll-behavior:auto!important}\"}"}
+          - {"n": "sticky", "d": "{\"css\": \"*{position:static!important}\"}"}
+          - {"n": "block", "d": "{\"css\": \".atlas-panel,.atlas-panel *{display:block!important}\"}"}
+          - {"n": "fonts-lang", "d": "{\"css\": \"*{hyphens:none!important;text-wrap:wrap!important;font-variant:normal!important;font-feature-settings:normal!important}\"}"}
+          - {"n": "no-pseudo", "d": "{\"css\": \"*::before,*::after,*::marker,*::placeholder{content:none!important;display:none!important}\"}"}
+          - {"n": "panel-empty", "d": "{\"sel\": \".atlas-panel > *\"}"}
+          - {"n": "no-images", "d": "{\"sel\": \".atlas-panel img,.atlas-panel picture\"}"}
+          - {"n": "no-inputs", "d": "{\"sel\": \".atlas-panel input,.atlas-panel button,.atlas-panel select\"}"}
+          - {"n": "no-links", "d": "{\"sel\": \".atlas-panel a\"}"}
+          - {"n": "no-lists", "d": "{\"sel\": \".atlas-panel ul,.atlas-panel ol,.atlas-panel dl\"}"}
+          - {"n": "no-headings", "d": "{\"sel\": \".atlas-panel h1,.atlas-panel h2,.atlas-panel h3\"}"}
+          - {"n": "no-search", "d": "{\"sel\": \".search-block\"}"}
+          - {"n": "no-fieldset", "d": "{\"sel\": \"fieldset\"}"}
+          - {"n": "no-today", "d": "{\"sel\": \".today-board\"}"}
+          - {"n": "no-directory", "d": "{\"sel\": \".garden-directory\"}"}
+          - {"n": "no-small", "d": "{\"sel\": \"small,time\"}"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,3 +42,4 @@ jobs:
           set +e +o pipefail
           npx playwright test tests/e2e/a11y.spec.ts -g axe --repeat-each 3 --retries 0 --trace off --reporter line > /tmp/l 2>&1
           echo "RESULT ${{ matrix.v.n }} crashes $(grep -c 'Page crashed' /tmp/l) of 48; $(grep -E '^ +[0-9]+ (failed|passed)' /tmp/l | tr -s ' \n' ' ')"
+          echo "BYSTATE ${{ matrix.v.n }} $(grep -oE '^ +[0-9]+\) .*serious [^(]*' /tmp/l | sed 's/.*serious //' | sort | uniq -c | tr '\n' ' ')"
