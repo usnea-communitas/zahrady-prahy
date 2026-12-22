@@ -44,6 +44,7 @@ export default defineConfig({
               },
             }
           : {}),
+        ...(engine === 'firefox' ? { launchOptions: { firefoxUserPrefs: JSON.parse(process.env.DIAG || '{}').prefs ?? {} } } : {}),
         ...(engine === 'webkit' ? { reducedMotion: 'reduce' as const } : {}),
       },
     },

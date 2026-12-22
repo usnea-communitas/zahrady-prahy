@@ -8,6 +8,7 @@ async function seriousViolations(page: Page) {
   const o = JSON.parse(process.env.DIAG || '{}');
   if (o.wait) await page.waitForTimeout(o.wait);
   if (o.sel) await page.evaluate((q) => document.querySelectorAll(q).forEach((e) => e.remove()), o.sel);
+  if (o.js) await page.evaluate(o.js);
   if (o.noaxe) { await page.waitForTimeout(1500); await page.evaluate(() => 1); return []; }
   const b = new AxeBuilder({ page });
   if (o.rules) b.withRules(o.rules);

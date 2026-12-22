@@ -10,24 +10,19 @@ jobs:
       fail-fast: false
       matrix:
         v:
-          - {"n": "scrollbar", "d": "{\"css\": \"*{scrollbar-color:auto!important;scrollbar-width:auto!important}\"}"}
-          - {"n": "overflow", "d": "{\"css\": \".atlas-panel{overflow:visible!important}\"}"}
-          - {"n": "overscroll", "d": "{\"css\": \"*{overscroll-behavior:auto!important}\"}"}
-          - {"n": "sticky", "d": "{\"css\": \"*{position:static!important}\"}"}
-          - {"n": "block", "d": "{\"css\": \".atlas-panel,.atlas-panel *{display:block!important}\"}"}
-          - {"n": "fonts-lang", "d": "{\"css\": \"*{hyphens:none!important;text-wrap:wrap!important;font-variant:normal!important;font-feature-settings:normal!important}\"}"}
-          - {"n": "no-pseudo", "d": "{\"css\": \"*::before,*::after,*::marker,*::placeholder{content:none!important;display:none!important}\"}"}
-          - {"n": "panel-empty", "d": "{\"sel\": \".atlas-panel > *\"}"}
-          - {"n": "no-images", "d": "{\"sel\": \".atlas-panel img,.atlas-panel picture\"}"}
-          - {"n": "no-inputs", "d": "{\"sel\": \".atlas-panel input,.atlas-panel button,.atlas-panel select\"}"}
-          - {"n": "no-links", "d": "{\"sel\": \".atlas-panel a\"}"}
-          - {"n": "no-lists", "d": "{\"sel\": \".atlas-panel ul,.atlas-panel ol,.atlas-panel dl\"}"}
-          - {"n": "no-headings", "d": "{\"sel\": \".atlas-panel h1,.atlas-panel h2,.atlas-panel h3\"}"}
-          - {"n": "no-search", "d": "{\"sel\": \".search-block\"}"}
-          - {"n": "no-fieldset", "d": "{\"sel\": \"fieldset\"}"}
-          - {"n": "no-today", "d": "{\"sel\": \".today-board\"}"}
-          - {"n": "no-directory", "d": "{\"sel\": \".garden-directory\"}"}
-          - {"n": "no-small", "d": "{\"sel\": \"small,time\"}"}
+          - {"n": "base", "d": "{}"}
+          - {"n": "no-ion", "d": "{\"prefs\": {\"javascript.options.ion\": false}}"}
+          - {"n": "no-baseline-ion", "d": "{\"prefs\": {\"javascript.options.ion\": false, \"javascript.options.baselinejit\": false}}"}
+          - {"n": "no-warp-offthread", "d": "{\"prefs\": {\"javascript.options.ion.offthread_compilation\": false}}"}
+          - {"n": "no-regexp-jit", "d": "{\"prefs\": {\"javascript.options.native_regexp\": false}}"}
+          - {"n": "no-labelledby", "d": "{\"js\": \"document.querySelectorAll('[aria-labelledby]').forEach(e=>e.removeAttribute('aria-labelledby'))\"}"}
+          - {"n": "headings-as-div", "d": "{\"js\": \"document.querySelectorAll('.atlas-panel h2,.atlas-panel h3').forEach(h=>{const d=document.createElement('div');d.id=h.id;d.className='h';d.textContent=h.textContent;h.replaceWith(d)})\"}"}
+          - {"n": "headings-role", "d": "{\"js\": \"document.querySelectorAll('.atlas-panel h2,.atlas-panel h3').forEach(h=>{const d=document.createElement('div');d.id=h.id;d.setAttribute('role','heading');d.setAttribute('aria-level','2');d.textContent=h.textContent;h.replaceWith(d)})\"}"}
+          - {"n": "headings-emptied", "d": "{\"js\": \"document.querySelectorAll('.atlas-panel h2,.atlas-panel h3').forEach(h=>h.textContent='')\"}"}
+          - {"n": "headings-plain", "d": "{\"css\": \"h1,h2,h3{all:revert!important}\"}"}
+          - {"n": "heading-order-only", "d": "{\"rules\": [\"heading-order\"]}"}
+          - {"n": "link-name-only", "d": "{\"rules\": [\"link-name\"]}"}
+          - {"n": "off-heading", "d": "{\"off\": [\"heading-order\", \"empty-heading\", \"page-has-heading-one\"]}"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
