@@ -6,6 +6,21 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 3.0.0 — 2026-12-22 — a picture map that lives
+
+The atlas was designed again from nothing. It opens on a drawn, moving map of
+Prague; the realistic 3D model is the second view. The facts, their sources and
+check dates are the same.
+
+- **A new first map.** Prague as a printed picture map on its real ground plan: the Vltava flows, trees sway, boats, a tram, a balloon and birds go about their day. When a visit begins the town grows out of the paper once. It moves without a sound, one button stops it and reduced motion is honoured.
+- **Thirteen new drawings of the gardens**, one hand and one set of inks, made only of things the atlas knows about each garden. They stand on the map, in the list, on a garden's page, on the printed sheet and in shared links.
+- **Hours and seasons on the drawn map too.** Morning, dusk with lit windows, night, and four seasons; what is open then is marked at the same time. Both views open in summer daylight.
+- **The 3D model is one switch away** and is loaded only then, so the first page is lighter. The browser remembers the choice.
+- **A new look.** Ultramarine ink on white, a few flat colours, gardens as matchbox labels. New type: Eczar for names and Atkinson Hyperlegible Next, made for easy reading, for the rest. A new mark, a beetroot.
+- **One place for everything about a garden.** The list and the garden share one column beside the map; on a phone the map stays on top and can be enlarged. What is open today comes first.
+- **Everything works in both views**: open today, search in all facts, districts and landmarks, filters, own marks and the walk through them.
+- **Gone:** the painted map, its postcard and the picture postcard of the model.
+
 ## 2.1.1 — 2026-12-22 — an early press counts
 
 - A garden or a button pressed before the page is fully awake is no longer lost: the press is carried out as soon as the atlas listens.

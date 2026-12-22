@@ -6,6 +6,12 @@ It exists so that the media's origin is transparent and reproducible. The
 licence for all of these assets is in [`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md)
 (CC BY-NC-SA 4.0).
 
+The drawings the atlas uses since 3.0.0 (22 December 2026) are recorded in
+[`design/picture-map/README.md`](../design/picture-map/README.md). Of the assets
+below only the soundtrack is still in use; the painted map, its sprites, the first
+garden illustrations and the postcard were removed in 3.0.0 and stay in the git
+history.
+
 Intermediate working files (`work/`) and the tools' original output files
 are deliberately not committed; only converted production assets live in
 `public/`.
