@@ -5,7 +5,6 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -14,56 +13,28 @@ import {
 } from 'react';
 import {
   Box,
-  Camera,
   ChevronLeft,
   ChevronRight,
-  Clock3,
-  Flower2,
-  Home as HomeIcon,
-  Leaf,
-  Maximize2,
-  Minimize2,
   Minus,
-  Paintbrush,
-  Pause,
-  Play,
   Plane,
   Plus,
   RotateCcwSquare,
   RotateCwSquare,
-  Snowflake,
-  Sun,
-  SunMoon,
+  Scan,
   X,
 } from 'lucide-react';
 
 import { useLocale } from '@/components/i18n/LocaleProvider';
+import { LightDock, type Light } from '@/components/light';
+import { MotionToggle } from '@/components/motion';
 import { gardens } from '@/lib/gardens';
 import { screenUnitCss } from '@/lib/model/camera';
 import { modelLabels, type ModelLabel } from '@/lib/model/labels';
-import { dayStrip, skyAt } from '@/lib/model/sky';
-import { gardenStills, MODEL_STILLS, TALL_STAGE } from '@/lib/model/still';
-import {
-  clockText,
-  pragueClock,
-  pragueMoment,
-  seasonDay,
-  seasonOf,
-  seasons,
-  sunPosition,
-  sunTimes,
-  type SeasonId,
-} from '@/lib/model/sun';
+import { skyAt } from '@/lib/model/sky';
+import { MODEL_STILLS } from '@/lib/model/still';
+import { sunPosition } from '@/lib/model/sun';
 import { tourOrder } from '@/lib/model/tour';
 import { STILL_LIGHT, StageController, type StageState } from './controller';
-import { handOver, postcard } from './postcard';
-
-const seasonIcons = {
-  spring: Flower2,
-  summer: Sun,
-  autumn: Leaf,
-  winter: Snowflake,
-} satisfies Record<SeasonId, typeof Sun>;
 
 /** Set when a visitor asks for the live model on a computer that would draw
  * it without a graphics card. */
@@ -71,7 +42,6 @@ const ALWAYS_KEY = 'zahrady.model';
 /** How long the guided flight stays over one garden. */
 const STAY = 6500;
 
-export type Sky = ReturnType<typeof skyAt>;
 const stillSky = skyAt(sunPosition(STILL_LIGHT.moment).altitude);
 
 /** What may load by itself: nothing on a metered line, less on a phone. */
@@ -87,31 +57,21 @@ function deviceQuality() {
   return small ? ('light' as const) : ('full' as const);
 }
 
-export type ModelStageHandle = {
-  startTour: () => void;
-  /** Flies to a named place; only the live model can. */
+/** What the page may ask of either map. */
+export type StageHandle = {
+  /** Flies to a named place. */
   goTo: (place: ModelLabel) => void;
 };
 type Props = {
-  ref?: Ref<ModelStageHandle>;
+  ref?: Ref<StageHandle>;
   selectedId: string;
-  listOpen: boolean;
-  revealRequest: number;
   motionPaused: boolean;
   onMotionPausedChange: (paused: boolean) => void;
   reducedMotion: boolean;
-  isFullscreen: boolean;
-  onToggleFullscreen: () => void;
   onSelect: (id: string) => void;
-  onDrawing: () => void;
-  /** Whether gardens have pictures of their own (an offline copy has none). */
-  closeUps: boolean;
-  onCloseUpMissing: () => void;
+  light: Light | null;
   onStateChange: (state: StageState) => void;
-  /** The hour chosen on the slider in today's season, or null for now. */
-  onTimeChange: (time: string | null) => void;
   markers: () => Record<string, HTMLElement | null>;
-  legend: ReactNode;
   children: ReactNode;
 };
 
@@ -119,21 +79,13 @@ type Props = {
 export function ModelStage({
   ref,
   selectedId,
-  listOpen,
-  revealRequest,
   motionPaused,
   onMotionPausedChange,
   reducedMotion,
-  isFullscreen,
-  onToggleFullscreen,
   onSelect,
-  onDrawing,
-  closeUps,
-  onCloseUpMissing,
+  light,
   onStateChange,
-  onTimeChange,
   markers,
-  legend,
   children,
 }: Props) {
   const { locale, t } = useLocale();
@@ -145,10 +97,6 @@ export function ModelStage({
   /** Starts the scene again on a new canvas: a lost one cannot be reused. */
   const [attempt, setAttempt] = useState(0);
   const [noteClosed, setNoteClosed] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
-  const [minutes, setMinutes] = useState<number | null>(null);
-  const [season, setSeason] = useState<SeasonId | null>(null);
-  const [lightOpen, setLightOpen] = useState(false);
   const [stop, setStop] = useState(-1);
   const [touring, setTouring] = useState(false);
   const markersRef = useRef(markers);
@@ -202,31 +150,6 @@ export function ModelStage({
     };
   }, [attempt, endTour]);
 
-  // The clock in Prague, once the page runs in a browser.
-  useEffect(() => {
-    const tick = () => setNow(new Date());
-    tick();
-    const timer = setInterval(tick, 60_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const light = useMemo(() => {
-    if (!now) return null;
-    const today = pragueClock(now);
-    const shownSeason = season ?? seasonOf(today.month);
-    const day = seasonDay(shownSeason, today);
-    const at = minutes ?? today.minutes;
-    const moment = pragueMoment(day, at);
-    return {
-      season: shownSeason,
-      minutes: at,
-      moment,
-      sky: skyAt(sunPosition(moment).altitude),
-      strip: dayStrip(day),
-      ...sunTimes(day),
-    };
-  }, [now, minutes, season]);
-
   useEffect(() => {
     if (light) controllerRef.current?.setLight(light.moment, light.season);
   }, [light, attempt]);
@@ -236,24 +159,6 @@ export function ModelStage({
   useEffect(() => {
     controllerRef.current?.select(selectedId);
   }, [selectedId, attempt]);
-  useEffect(() => {
-    if (revealRequest) controllerRef.current?.reveal();
-  }, [revealRequest]);
-  const listWas = useRef(listOpen);
-  useEffect(() => {
-    if (listWas.current === listOpen) return;
-    listWas.current = listOpen;
-    controllerRef.current?.makeRoom();
-  }, [listOpen]);
-
-  // What is open follows the slider, as long as it stays in today's season.
-  const thisSeason = now && seasonOf(pragueClock(now).month);
-  const planned =
-    minutes === null || (season && season !== thisSeason) ? null : minutes;
-  useEffect(() => {
-    onTimeChange(planned === null ? null : clockText(planned).padStart(5, '0'));
-  }, [planned, onTimeChange]);
-
   // The guided flight: on to the next garden after a while, unless motion is
   // off; then the visitor steps through it.
   const steps = tourOrder.length;
@@ -280,22 +185,20 @@ export function ModelStage({
   }, [touring, stop, auto, steps, endTour]);
 
   const startTour = useCallback(() => {
-    onSelect('');
-    setLightOpen(false);
+    if (selectedId) onSelect('');
     setStop((current) => (current < 0 ? 0 : current));
     setTouring(true);
-  }, [onSelect]);
+  }, [onSelect, selectedId]);
   useImperativeHandle(
     ref,
     () => ({
-      startTour,
       goTo(place) {
         endTour();
         setStop(-1);
         controllerRef.current?.goTo(place);
       },
     }),
-    [startTour, endTour],
+    [endTour],
   );
   useEffect(() => onStateChange(state), [state, onStateChange]);
   const leaveTour = useCallback(() => {
@@ -329,41 +232,16 @@ export function ModelStage({
     setAttempt((count) => count + 1);
   }
 
-  async function takePicture() {
-    const model = controllerRef.current?.picture();
-    if (!model || !light) return;
-    const garden = gardens.find(({ id }) => id === (selectedId || stopId));
-    const words = {
-      title: t.caption.title,
-      place: garden?.name ?? '',
-      note: `${m.seasons[light.season]}, ${clockText(light.minutes)}`,
-      credit: `zahrady-prahy.vercel.app · ${t.footer.osm}`,
-    };
-    const blob = await postcard(model, light.sky, words);
-    if (blob) await handOver(blob, `${garden?.id ?? 'praha'}.jpg`);
-  }
-
-  const sky = light && state === 'live' ? light.sky : stillSky;
+  const sky =
+    light && state === 'live'
+      ? skyAt(sunPosition(light.moment).altitude)
+      : stillSky;
   const live = state === 'live';
-  // without the live model a garden still shows itself, not the whole city
-  const [first] = useState(selectedId);
-  const pictured = live ? first : selectedId;
-  const still = pictured && closeUps ? gardenStills(pictured) : MODEL_STILLS;
-  const stillRef = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    // it may have failed before the page came to life
-    const image = stillRef.current;
-    if (closeUps && pictured && image?.complete && !image.naturalWidth)
-      onCloseUpMissing();
-  }, [closeUps, onCloseUpMissing, pictured]);
-
   return (
     <>
       <div
         ref={stageRef}
-        className={`model-stage is-${state}${sky.dark ? ' is-dark' : ''}${
-          selectedId && (live || closeUps) ? ' shows-garden' : ''
-        }`}
+        className={`model-stage is-${state}${sky.dark ? ' is-dark' : ''}`}
         style={
           {
             '--sky-top': sky.top,
@@ -377,7 +255,7 @@ export function ModelStage({
       >
         <div className="model-stars" aria-hidden="true" />
         <div
-          className="model-ground"
+          className="stage-ground"
           role="application"
           aria-roledescription={t.map.planeRole}
           aria-label={m.planeLabel}
@@ -389,38 +267,28 @@ export function ModelStage({
           }}
         >
           {/* the live scene takes over from the picture it started with */}
-          <picture key={still.wide.src}>
-            <source
-              media={TALL_STAGE}
-              srcSet={still.tall.src}
-              width={still.tall.pixels}
-              height={Math.round(
-                (still.tall.pixels * still.tall.height) / still.tall.width,
-              )}
-            />
-            <img
-              ref={stillRef}
-              className="model-still"
-              src={still.wide.src}
-              alt={m.alt}
-              width={still.wide.pixels}
-              height={Math.round(
-                (still.wide.pixels * still.wide.height) / still.wide.width,
-              )}
-              fetchPriority="high"
-              draggable={false}
-              onError={() => {
-                if (pictured) onCloseUpMissing();
-              }}
-            />
-          </picture>
+          {(['wide', 'tall'] as const).map((layout) => {
+            const still = MODEL_STILLS[layout];
+            return (
+              <img
+                key={layout}
+                className={`model-still is-${layout}`}
+                src={still.src}
+                alt={m.alt}
+                width={still.pixels}
+                height={Math.round((still.pixels * still.height) / still.width)}
+                loading="lazy"
+                draggable={false}
+              />
+            );
+          })}
           <canvas
             key={attempt}
             ref={canvasRef}
             className="model-canvas"
             aria-hidden="true"
           />
-          <div className="model-labels" aria-hidden="true">
+          <div className="stage-names" aria-hidden="true">
             {modelLabels.map(({ id, kind, name }) => (
               <span
                 key={id}
@@ -437,9 +305,7 @@ export function ModelStage({
         </div>
       </div>
 
-      {legend}
-
-      <fieldset className="model-nav">
+      <fieldset className="stage-nav">
         <legend className="sr-only">{t.map.zoomLegend}</legend>
         {live && (
           <>
@@ -484,54 +350,18 @@ export function ModelStage({
                 setStop(-1);
                 controllerRef.current?.goHome();
               }}
-              aria-label={m.overview}
-              title={m.overviewTitle}
+              aria-label={t.map.overview}
+              title={t.map.overview}
             >
-              <HomeIcon />
+              <Scan />
             </button>
-            <button
-              className="motion-toggle"
-              type="button"
-              onClick={() => onMotionPausedChange(!motionPaused)}
-              disabled={reducedMotion}
-              aria-pressed={reducedMotion ? undefined : motionPaused}
-              aria-label={
-                reducedMotion ? t.footer.motionSystem : t.footer.motionPause
-              }
-              title={
-                reducedMotion
-                  ? t.footer.motionSystemTitle
-                  : motionPaused
-                    ? t.footer.motionResume
-                    : t.footer.motionPause
-              }
-            >
-              {motionPaused || reducedMotion ? <Play /> : <Pause />}
-            </button>
+            <MotionToggle
+              paused={motionPaused}
+              onChange={onMotionPausedChange}
+              reduced={reducedMotion}
+            />
           </>
         )}
-        {live && (
-          <button
-            className="model-camera"
-            type="button"
-            onClick={takePicture}
-            aria-label={m.picture}
-            title={m.picture}
-          >
-            <Camera />
-          </button>
-        )}
-        <button
-          className="model-fullscreen"
-          type="button"
-          onClick={onToggleFullscreen}
-          aria-label={
-            isFullscreen ? t.map.fullscreenExit : t.map.fullscreenEnter
-          }
-          title={isFullscreen ? t.map.fullscreenExit : t.map.fullscreenEnter}
-        >
-          {isFullscreen ? <Minimize2 /> : <Maximize2 />}
-        </button>
       </fieldset>
 
       {stopGarden ? (
@@ -546,7 +376,7 @@ export function ModelStage({
           </button>
           <div aria-live="polite">
             <small>
-              {m.tourStop(stop + 1, steps)} · {stopGarden.district}
+              {m.tourStop(stop + 1, steps)}, {stopGarden.district}
             </small>
             <strong lang="cs">{stopGarden.name}</strong>
             <p>{stopGarden.description[locale]}</p>
@@ -569,99 +399,15 @@ export function ModelStage({
           </div>
         </section>
       ) : (
-        <div className="model-dock">
-          {live && light && (
-            <>
-              <button
-                type="button"
-                className="model-light-toggle"
-                aria-expanded={lightOpen}
-                aria-controls="model-light"
-                onClick={() => setLightOpen((open) => !open)}
-              >
-                <SunMoon /> <span>{clockText(light.minutes)}</span>
-                <span className="sr-only">{m.light}</span>
-              </button>
-              <fieldset
-                className={`model-light${lightOpen ? ' is-open' : ''}`}
-                id="model-light"
-              >
-                <legend className="sr-only">{m.light}</legend>
-                <div className="model-time">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMinutes(null);
-                      setSeason(null);
-                    }}
-                    aria-pressed={minutes === null && season === null}
-                    title={m.nowTitle}
-                  >
-                    <Clock3 /> {m.now}
-                  </button>
-                  <div className="model-day">
-                    <input
-                      type="range"
-                      min={0}
-                      max={1435}
-                      step={5}
-                      value={light.minutes}
-                      onChange={(event) =>
-                        setMinutes(Number(event.target.value))
-                      }
-                      aria-label={m.time}
-                      aria-valuetext={clockText(light.minutes)}
-                      style={{ background: light.strip }}
-                    />
-                    <span
-                      aria-hidden="true"
-                      style={{ left: `${(light.sunrise / 1440) * 100}%` }}
-                    >
-                      ↑ {clockText(light.sunrise)}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      style={{ left: `${(light.sunset / 1440) * 100}%` }}
-                    >
-                      ↓ {clockText(light.sunset)}
-                    </span>
-                  </div>
-                  <output aria-hidden="true">{clockText(light.minutes)}</output>
-                </div>
-                <div className="model-seasons">
-                  {seasons.map((id) => {
-                    const Icon = seasonIcons[id];
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={light.season === id}
-                        aria-label={m.seasons[id]}
-                        title={m.seasons[id]}
-                        onClick={() => setSeason(id)}
-                      >
-                        <Icon />
-                      </button>
-                    );
-                  })}
-                </div>
-                <p>{m.lightNote}</p>
-              </fieldset>
-              <button type="button" className="model-fly" onClick={startTour}>
-                <Plane /> <span>{m.tourStart}</span>
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="model-to-drawing"
-            onClick={onDrawing}
-            aria-label={m.toDrawing}
-            title={m.toDrawing}
-          >
-            <Paintbrush /> <span>{m.drawing}</span>
-          </button>
-        </div>
+        live &&
+        light && (
+          <div className="stage-dock">
+            <LightDock light={light} />
+            <button type="button" className="model-fly" onClick={startTour}>
+              <Plane aria-hidden="true" /> <span>{m.tourStart}</span>
+            </button>
+          </div>
+        )
       )}
 
       {state === 'loading' && (
@@ -669,7 +415,7 @@ export function ModelStage({
           <Box aria-hidden="true" /> {m.loading}
         </output>
       )}
-      {state === 'unavailable' && !noteClosed && !selectedId && (
+      {state === 'unavailable' && !noteClosed && (
         <div className="model-note">
           <output>{m.still}</output>
           <button type="button" onClick={runAnyway}>

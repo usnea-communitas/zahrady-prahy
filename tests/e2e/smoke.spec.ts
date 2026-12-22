@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   FIREFOX_TOUCH,
+  LIVE_ONLY_CHROMIUM,
   WEBKIT_WITHOUT_GPU,
   collectErrors,
   openAtlas,
@@ -99,7 +100,7 @@ test('a ?lang=cs link opens in Czech and the address follows the switcher', asyn
   await page.goto('/?lang=cs&zahrada=prales');
   await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
   await expect(
-    page.getByRole('textbox', { name: /^Hledat v zahradách/ }),
+    page.getByRole('button', { name: 'Všechny zahrady' }),
   ).toBeVisible();
   // The garden link and the language survive together, now as the address.
   await expect(page.locator('.garden-preview')).toBeVisible();
@@ -170,15 +171,13 @@ test('every garden has its own page in both languages', async ({
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test('"About the map" opens from the header', async ({ page }) => {
+  test('"About the atlas" opens from the header', async ({ page }) => {
     await openAtlas(page);
-    await page
-      .getByRole('button', { name: 'About the map Zahrady Prahy' })
-      .click();
-    await expect(page.getByRole('dialog')).toContainText('How the map works');
+    await page.getByRole('button', { name: 'About the atlas' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Why 13 gardens?');
   });
 
-  test('the page does not scroll sideways and a garden opens as a sheet', async ({
+  test('the page does not scroll sideways and a garden fills its width', async ({
     page,
   }) => {
     await openAtlas(page, '/?zahrada=prales');
@@ -188,19 +187,47 @@ test.describe('on a phone', () => {
         document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    const sheet = await page.locator('.garden-preview').boundingBox();
-    expect(sheet?.width).toBe(390);
+    const detail = await page.locator('.garden-preview').boundingBox();
+    expect(detail?.width).toBe(390);
+  });
+
+  test('the map stays in sight while the words slide over it', async ({
+    page,
+  }) => {
+    await openAtlas(page);
+    const search = page.getByRole('textbox', { name: /^Search gardens/ });
+    const before = (await search.boundingBox())!;
+    await page.evaluate(() => window.scrollTo({ top: 200 }));
+    await expect
+      .poll(async () => (await search.boundingBox())!.y)
+      .toBeLessThan(before.y - 190);
+    const map = (await page.locator('.atlas-stage').boundingBox())!;
+    expect(map.y).toBeGreaterThanOrEqual(0);
+    // the large map is one button away and back
+    await page.getByRole('button', { name: 'Enlarge the map' }).click();
+    await expect
+      .poll(
+        async () => (await page.locator('.atlas-stage').boundingBox())!.height,
+      )
+      .toBeGreaterThan(600);
+    await page.getByRole('button', { name: 'Make the map smaller' }).click();
+    await expect
+      .poll(
+        async () => (await page.locator('.atlas-stage').boundingBox())!.height,
+      )
+      .toBe(map.height);
   });
 
   test('the map credit and the motion pause stay on screen', async ({
     page,
     browserName,
   }) => {
-    test.fixme(browserName === 'webkit', WEBKIT_WITHOUT_GPU);
-    await openAtlas(page);
+    test.skip(browserName !== 'chromium', LIVE_ONLY_CHROMIUM);
+    await openAtlas(page, '/', { live: true });
     await expect(
-      page.getByRole('link', { name: '© OpenStreetMap', exact: true }),
+      page.getByRole('link', { name: '© OpenStreetMap contributors' }),
     ).toBeInViewport();
+    await expect(page.locator('.map-credit')).toContainText('larger than life');
     await expect(
       page.getByRole('button', { name: 'Pause motion' }),
     ).toBeInViewport();
@@ -210,18 +237,12 @@ test.describe('on a phone', () => {
     page,
     browserName,
   }) => {
-    test.fixme(browserName === 'webkit', WEBKIT_WITHOUT_GPU);
     test.skip(browserName === 'firefox', FIREFOX_TOUCH);
+    test.skip(browserName === 'webkit', 'needs the Chromium protocol');
     await openAtlas(page);
-    const plane = page.locator('.map-plane');
-    const zoom = async () =>
-      Number(
-        await plane.evaluate((element) =>
-          getComputedStyle(element).getPropertyValue('--scene-zoom'),
-        ),
-      );
-    const stage = await page.locator('.map-stage').boundingBox();
-    if (!stage) throw new Error('no map stage');
+    const still = page.locator('.picture-still');
+    const width = async () => (await still.boundingBox())!.width;
+    const stage = (await page.locator('.picture-stage').boundingBox())!;
     const x = stage.x + stage.width / 2;
     const y = stage.y + stage.height / 2;
     const cdp = await page.context().newCDPSession(page);
@@ -234,7 +255,7 @@ test.describe('on a phone', () => {
         touchPoints: points.map(([px, py], id) => ({ x: px, y: py, id })),
       });
 
-    const before = await zoom();
+    const before = await width();
     await touch('touchStart', [
       [x - 30, y],
       [x + 30, y],
@@ -245,13 +266,56 @@ test.describe('on a phone', () => {
         [x + 30 + step * 15, y],
       ]);
     await touch('touchEnd', []);
-    expect(await zoom()).toBeGreaterThan(before * 1.5);
+    expect(await width()).toBeGreaterThan(before * 1.5);
 
-    const zoomed = await plane.getAttribute('style');
+    const zoomed = (await still.boundingBox())!.x;
     await touch('touchStart', [[x, y]]);
     for (let step = 1; step <= 4; step++)
       await touch('touchMove', [[x - step * 20, y]]);
     await touch('touchEnd', []);
-    expect(await plane.getAttribute('style')).not.toBe(zoomed);
+    expect((await still.boundingBox())!.x).toBeLessThan(zoomed - 40);
+    // a drag that ends over a garden does not open it
+    await expect(page.locator('.garden-preview')).toHaveCount(0);
   });
+});
+
+test('the live map takes over from its picture in place, and shows any hour and season', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', LIVE_ONLY_CHROMIUM);
+  test.setTimeout(60_000);
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      const stage = document.querySelector('.picture-stage:not([data-placed])');
+      const box = stage
+        ?.querySelector('[data-garden="troja"]')
+        ?.getBoundingClientRect();
+      if (box?.width) Object.assign(window, { early: [box.x, box.y] });
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await openAtlas(page, '/', { live: true });
+  const [early, late] = await page.evaluate(() => {
+    const box = document
+      .querySelector('[data-garden="troja"]')!
+      .getBoundingClientRect();
+    return [(window as unknown as { early: number[] }).early, [box.x, box.y]];
+  });
+  expect(Math.abs(early[0] - late[0])).toBeLessThan(2);
+  expect(Math.abs(early[1] - late[1])).toBeLessThan(2);
+
+  await page.getByRole('button', { name: /^Light and season/ }).click();
+  const time = page.getByRole('slider', { name: 'Time of day' });
+  await time.fill('0');
+  await expect(time).toHaveAttribute('aria-valuetext', '0:00');
+  await expect(page.locator('.picture-stage')).toHaveClass(/is-dark/);
+  await page.getByRole('button', { name: 'Winter' }).click();
+  await time.fill('720');
+  await expect(page.locator('.picture-stage')).not.toHaveClass(/is-dark/);
+  await expect(page.getByRole('button', { name: 'Winter' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(errors).toEqual([]);
 });

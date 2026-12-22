@@ -59,7 +59,6 @@ export const tagLabels: Record<GardenTag, Localized> = {
 
 /** A garden without its visiting facts, which `gardens.ts` adds. */
 export type Garden = {
-  artPosition: { x: number; y: number };
   id: string;
   /** Proper name as the garden calls itself (Czech). */
   name: string;
@@ -75,6 +74,5 @@ export type Garden = {
   lon: number;
   locationStatus?: Localized;
   sourceUrl: string;
-  illustration: string;
   category: GardenCategory;
 };

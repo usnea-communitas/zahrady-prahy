@@ -58,22 +58,18 @@ await test('no English string contains Czech diacritics except deliberate proper
   }
 });
 await test('counted phrases agree with their number in both languages', () => {
-  assert.equal(dictionaries.en.header.placesCount(1), '1 place');
-  assert.equal(dictionaries.en.header.placesCount(13), '13 places');
-  assert.equal(dictionaries.cs.header.placesCount(1), '1 místo');
-  assert.equal(dictionaries.cs.header.placesCount(3), '3 místa');
-  assert.equal(dictionaries.cs.header.placesCount(13), '13 míst');
+  assert.equal(dictionaries.en.directory.found(1), '1 garden found');
+  assert.equal(dictionaries.en.directory.found(13), '13 gardens found');
+  assert.equal(dictionaries.cs.directory.found(1), 'Nalezena 1 zahrada');
+  assert.equal(dictionaries.cs.directory.found(3), 'Nalezeny 3 zahrady');
+  assert.equal(dictionaries.cs.directory.found(13), 'Nalezeno 13 zahrad');
   assert.equal(plural(0, { one: 'a', few: 'b', many: 'c' }), 'c');
   assert.equal(plural(5, { one: 'a', few: 'b', many: 'c' }), 'c');
-  assert.equal(dictionaries.cs.footer.count(13, 13), '13 míst v atlasu');
-  assert.equal(dictionaries.cs.footer.count(2, 13), '2 z 13 míst');
-  assert.equal(dictionaries.en.footer.count(13, 13), '13 places in the atlas');
-  assert.equal(dictionaries.en.footer.count(2, 13), '2 of 13 places');
   assert.equal(dictionaries.cs.preview.distance(1.7, false), '1,7 km');
   assert.equal(dictionaries.cs.preview.distance(3.58, true), 'asi 3,6 km');
   assert.equal(
     dictionaries.cs.directory.marks(2, 1, 13),
-    'navštíveno: 2 z 13 · chci navštívit: 1',
+    'navštíveno: 2 z 13, chci navštívit: 1',
   );
 });
 await test('the verification date is formatted per language without touching the stored value', () => {
@@ -111,5 +107,7 @@ await test('each page is served in its language and the switcher is wired into t
   assert.ok(server.includes('og:locale:alternate'));
   assert.ok(server.includes('<LocaleProvider initialLocale={route.locale}>'));
   assert.ok(client.includes('<LocaleProvider initialLocale={route.locale}>'));
-  assert.ok(page.includes('<LanguageSwitcher gardenId={selectedId} />'));
+  assert.ok(
+    page.includes('<LanguageSwitcher gardenId={navigation.selectedId} />'),
+  );
 });

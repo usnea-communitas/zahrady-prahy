@@ -24,6 +24,7 @@ import { MODEL_SIZE } from '@/lib/model/geo';
 import { declutter, type Box } from '@/lib/model/declutter';
 import { modelLabels } from '@/lib/model/labels';
 import type { SeasonId } from '@/lib/model/sun';
+import { drawnBy } from '../gpu';
 import type { ModelScene, Quality } from './scene/scene';
 
 export type StageState = 'still' | 'loading' | 'live' | 'unavailable';
@@ -54,27 +55,6 @@ const PROCESSOR_RATIO = 0.6;
 const REST_AFTER = 60_000;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
-
-/** Names under which browsers draw WebGL on the processor. */
-const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-/** What draws WebGL 2 here: a graphics card, only the processor, or nothing. */
-function drawnBy() {
-  if (!('DecompressionStream' in window)) return null;
-  const probe = (failIfMajorPerformanceCaveat: boolean) => {
-    const gl = document
-      .createElement('canvas')
-      .getContext('webgl2', { failIfMajorPerformanceCaveat });
-    if (!gl) return null;
-    // some browsers let the processor pass for a card; its name tells
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const name = String(
-      gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
-    );
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return SOFTWARE.test(name) ? 'processor' : 'card';
-  };
-  return probe(true) ?? (probe(false) && 'processor');
-}
 
 export class StageController {
   private scene: ModelScene | null = null;
@@ -217,38 +197,19 @@ export class StageController {
     this.wake();
   }
 
-  /** The part of the stage that no panel covers, as offsets from its centre. */
+  /** The part of the stage above the card of the guided flight. */
   private free() {
-    const { stage } = this.options;
-    const frame = stage.getBoundingClientRect();
-    const root = stage.closest('.map-canvas') ?? document;
-    const box = { left: 0, right: this.width, top: 0, bottom: this.height };
-    const header = root
-      .querySelector('.map-header')
-      ?.getBoundingClientRect().bottom;
-    if (header) box.top = header - frame.top;
-    for (const selector of [
-      '.garden-preview',
-      '.garden-directory',
-      '.model-tour',
-    ]) {
-      const panel = root.querySelector<HTMLElement>(selector);
-      if (!panel?.offsetWidth) continue;
-      // where the panel ends up, without the movement it arrives with
-      const wide = panel.offsetWidth > this.width * 0.8;
-      if (wide) box.bottom = this.height - panel.offsetHeight;
-      else if (selector === '.model-tour') box.bottom -= panel.offsetHeight;
-      else if (selector === '.garden-preview')
-        box.right = this.width - panel.offsetWidth - 20;
-      else box.left = panel.offsetWidth + 20;
-    }
+    const card =
+      this.options.stage.parentElement?.querySelector<HTMLElement>(
+        '.model-tour',
+      )?.offsetHeight;
+    const covered = card ? card + 12 : 0;
     return {
-      width: Math.max(120, box.right - box.left),
-      height: Math.max(120, box.bottom - box.top),
-      x: (box.left + box.right - this.width) / 2,
-      y: (box.top + box.bottom - this.height) / 2,
-      covered:
-        box.left > 0 || box.right < this.width || box.bottom < this.height,
+      width: this.width,
+      height: Math.max(120, this.height - covered),
+      x: 0,
+      y: -covered / 2,
+      covered: covered > 0,
     };
   }
   private home(): CameraState {
@@ -331,16 +292,6 @@ export class StageController {
       );
     }
   }
-  reveal() {
-    if (this.selected) this.showSelected();
-  }
-  /** The list opened or closed: the overview makes room for it. */
-  makeRoom() {
-    if (!this.selected && this.isHome)
-      requestAnimationFrame(() => {
-        if (!this.closed) this.flyTo(this.home());
-      });
-  }
   goHome() {
     this.flyTo(this.home());
   }
@@ -360,12 +311,6 @@ export class StageController {
         offsetY: free.y,
       });
     });
-  }
-  /** The stage as it is now, without the markers: null without the scene. */
-  picture() {
-    if (!this.scene) return null;
-    this.scene.draw(this.view);
-    return this.options.canvas;
   }
   /** One stop of the guided flight. */
   visit(id: string) {
@@ -605,13 +550,6 @@ export class StageController {
     this.name(at, pins);
     const { stage } = this.options;
     stage.style.setProperty('--near', near.toFixed(2));
-    // the title over the sky steps aside once the camera comes closer
-    stage
-      .closest('main')
-      ?.toggleAttribute(
-        'data-close',
-        view.distance < homeCamera(this.layout).distance * 0.72,
-      );
   }
   /** The names of places: as many as have room beside the gardens' pins. */
   private readonly nameSizes = new Map<
@@ -631,7 +569,7 @@ export class StageController {
       if (!element || distance > from) return null;
       const p = at([x, this.scene!.groundAt(x, z) + lift, z]);
       if (p.depth < 0.3 || p.x < 0 || p.x > width) return null;
-      if (p.y < 70 || p.y > height) return null;
+      if (p.y < 16 || p.y > height) return null;
       let size = this.nameSizes.get(element);
       const text = element.textContent ?? '';
       if (size?.text !== text) {
@@ -666,7 +604,6 @@ export class StageController {
     }
     for (const element of Object.values(this.options.labels()))
       element?.removeAttribute('data-on');
-    this.options.stage.closest('main')?.removeAttribute('data-close');
   }
 
   private held = false;
@@ -889,7 +826,6 @@ export class StageController {
     this.watcher.disconnect();
     this.sight.disconnect();
     this.off.forEach((stop) => stop());
-    this.options.stage.closest('main')?.removeAttribute('data-close');
     this.scene?.dispose();
     this.scene = null;
   }

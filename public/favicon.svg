@@ -1,23 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- The atlas seal: the leaf from the header mark in its round frame.
-       Leaf glyph from Lucide (ISC License, (c) Lucide Icons and Contributors). -->
-  <style>
-    circle { fill: #e7e5e4; stroke: #595855; }
-    path { stroke: #000; }
-    @media (prefers-color-scheme: dark) {
-      circle { fill: #232220; stroke: #c4c3b6; }
-      path { stroke: #e7e5e4; }
-    }
-  </style>
-  <circle cx="16" cy="16" r="15" stroke-width="1.5" />
-  <g
-    fill="none"
-    stroke-width="2.2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    transform="translate(6.8 6.8) scale(0.8)"
-  >
-    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The sign of the atlas, a beetroot; the same shapes as components/brand.tsx. -->
+  <rect width="64" height="64" rx="14" fill="#ffc531" />
+  <g transform="translate(3 4) scale(0.9)">
+    <path fill="#187a41" d="M31 27C20 25 13 17 14 6c9 0 16 6 18 15 1-9 8-16 18-17 1 12-6 21-17 23z" />
+    <path fill="#8cc63f" d="M31 25c-3-8-2-15 2-22 5 6 5 15 1 22z" />
+    <path fill="#d6336c" d="M32 24c13 0 20 6 20 15 0 10-9 15-15 18-3 1-4 4-5 6-1-2-2-5-5-6-6-3-15-8-15-18 0-9 7-15 20-15z" />
+    <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M19 40c1 5 4 8 8 10" />
   </g>
 </svg>

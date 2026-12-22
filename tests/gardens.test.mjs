@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
   gardens,
-  artPositions,
   categoryLabels,
   matchesSearch,
   normalizeSearch,
@@ -17,14 +16,8 @@ import {
   distanceKm,
   nearestGardens,
   tagLabels,
-  thumbnailUrl,
-  illustrationSrcSet,
 } from '../lib/gardens.ts';
-import {
-  MAP_ART_FULL,
-  MAP_ART_FULL_AVIF,
-  MAP_ART_STRIPS,
-} from '../lib/map/art.ts';
+import { cover, drawing, shortName, smallDrawing } from '../lib/look.ts';
 import {
   GARDEN_VISIT_CHECKED_AT,
   visitCheckedAt,
@@ -49,54 +42,23 @@ await test('all 13 gardens have unique IDs, real coordinates and existing illust
   for (const garden of gardens) {
     assert.ok(garden.lat > 49.9 && garden.lat < 50.3);
     assert.ok(garden.lon > 14.1 && garden.lon < 14.8);
-    assert.ok(
-      existsSync(new URL('../public' + garden.illustration, import.meta.url)),
-    );
     assert.equal(new URL(garden.sourceUrl).protocol, 'https:');
-    assert.ok(garden.artPosition.x > 5 && garden.artPosition.x < 95);
-    assert.ok(garden.artPosition.y > 5 && garden.artPosition.y < 95);
-  }
-  assert.equal(Object.keys(artPositions).length, gardens.length);
-});
-await test('every garden has a small list thumbnail', () => {
-  for (const garden of gardens) {
-    const file = new URL('../public' + thumbnailUrl(garden), import.meta.url);
-    assert.ok(
-      existsSync(file),
-      `${garden.id}: run scripts/build-thumbnails.mjs`,
-    );
-    assert.ok(readFileSync(file).length < 20_000, garden.id);
   }
 });
-await test('every garden illustration comes in three widths, each smaller than the next', () => {
-  for (const garden of gardens) {
-    const files = illustrationSrcSet(garden)
-      .split(', ')
-      .map((candidate) => candidate.split(' ')[0]);
-    assert.equal(files.length, 3, garden.id);
-    const sizes = files.map((file) => {
-      const url = new URL('../public' + file, import.meta.url);
-      assert.ok(
-        existsSync(url),
-        `${file}: run scripts/build-illustration-sizes.mjs`,
-      );
-      return readFileSync(url).length;
-    });
-    assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2], garden.id);
-  }
-});
-await test('the map comes in AVIF too, smaller than each WebP', () => {
-  const pairs = [
-    [MAP_ART_FULL_AVIF, MAP_ART_FULL],
-    ...MAP_ART_STRIPS.map((strip) => [strip.avif, strip.src]),
-  ];
-  for (const [avif, webp] of pairs) {
-    const size = (file) =>
-      readFileSync(new URL('../public' + file, import.meta.url)).length;
-    assert.ok(
-      size(avif) < size(webp),
-      `${avif}: run scripts/build-map-variants.mjs`,
-    );
+await test('every garden has its own drawing in three sizes, a short name and an ink', () => {
+  for (const { id, name } of gardens) {
+    const sizes = [smallDrawing(id), `/gardens/${id}-medium.webp`, drawing(id)]
+      .map((file) => new URL('../public' + file, import.meta.url))
+      .map((file) => {
+        assert.ok(existsSync(file), `${file}: run scripts/picture-map/`);
+        return readFileSync(file).length;
+      });
+    assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2], id);
+    assert.ok(sizes[0] < 21_000, id);
+    // the plate on the map says a part of the real name
+    const plain = (text) => text.toLowerCase().replaceAll(' ', '');
+    assert.ok(plain(name).includes(plain(shortName(id)).slice(0, 6)), id);
+    assert.ok(cover(id), id);
   }
 });
 await test('every reader-facing catalogue field exists in both languages', () => {
@@ -321,7 +283,7 @@ await test('compost includes MetroFarm and courtyard does not include Vidimova',
     'community',
   );
 });
-await test('navigation uses geographic coordinates, never the artistic marker position', () => {
+await test('navigation uses geographic coordinates, never the place on the drawn map', () => {
   for (const garden of gardens) {
     const link = new URL(navigationUrl(garden));
     assert.equal(link.searchParams.get('query'), `${garden.lat},${garden.lon}`);
@@ -334,15 +296,13 @@ await test('navigation uses geographic coordinates, never the artistic marker po
     );
   }
 });
-await test('western and eastern places stay on their respective sides of the illustrated river', () => {
-  for (const id of ['liboza', 'na-plani', 'prokopka'])
-    assert.ok(artPositions[id].x < 35);
-  for (const id of ['kotlaska', 'mecislavka', 'vidimova', 'zizkovska-zahradka'])
-    assert.ok(artPositions[id].x > 55);
-});
 await test('no fake submission confirmation or personal-data collection remains', () => {
-  // the page and its dialogs, which load when one is wanted
-  const page = ['../app/page.tsx', '../components/atlas-dialogs.tsx']
+  const page = [
+    '../app/page.tsx',
+    '../components/about.tsx',
+    '../components/garden-list.tsx',
+    '../components/garden-detail.tsx',
+  ]
     .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
     .join('\n');
   const dictionary = readFileSync(
@@ -352,7 +312,7 @@ await test('no fake submission confirmation or personal-data collection remains'
   assert.ok(!page.includes('Tip jsme přijali'));
   assert.ok(!dictionary.includes('Tip jsme přijali'));
   assert.ok(!page.includes('name="gardenEmail"'));
-  assert.ok(page.includes('t.scopeDialog.title'));
+  assert.ok(page.includes('t.about.why'));
   assert.ok(dictionary.includes('Proč 13 zahrad?'));
   assert.ok(dictionary.includes('Why 13 gardens?'));
 });
@@ -371,16 +331,6 @@ await test('the atlas makes no undated promise ("soon", "being prepared")', () =
   ])
     assert.ok(!dictionary.includes(promise), promise);
 });
-await test('boat corridor uses a stroked luminance mask rather than stroke inside clipPath', () => {
-  const layer = readFileSync(
-    new URL('../components/map/MapMotionLayer.tsx', import.meta.url),
-    'utf8',
-  );
-  assert.ok(layer.includes('<mask'));
-  assert.ok(layer.includes('stroke="white"'));
-  assert.ok(!layer.includes('<clipPath'));
-});
-
 await test('a walk through chosen gardens goes the short way round', () => {
   assert.equal(walkUrl([]), null);
   assert.equal(walkUrl(['troja']), null);

@@ -3,9 +3,8 @@
  *
  * Names, districts and street addresses are proper nouns and stay in Czech.
  * Everything else a visitor reads is bilingual (`{ cs, en }`). `lat`/`lon`
- * are public-source coordinates used for the real-map link; `artPositions`
- * are editorial placements on the illustration and are never used for
- * navigation.
+ * are public-source coordinates: both maps and the links to real maps use
+ * them.
  */
 import type {
   Garden as CatalogueGarden,
@@ -39,7 +38,7 @@ const prague = (number: string | number): Localized => ({
   en: `Prague ${number}`,
 });
 
-const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
+const gardenRecords: Omit<Garden, 'visit'>[] = [
   {
     id: 'metrofarm',
     name: 'MetroFarm Císařský ostrov',
@@ -54,7 +53,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.1121511,
     lon: 14.4147114,
     sourceUrl: 'https://www.metrofarm.cz/metrofarm/',
-    illustration: '/gardens/metrofarm-illustrated.webp',
     category: 'urban-farm',
   },
   {
@@ -72,7 +70,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lon: 14.5607443,
     sourceUrl:
       'https://lesypraha.cz/vzdelavani/ekocentrum-prales/komunitni-zahrada/',
-    illustration: '/gardens/prales-illustrated.webp',
     category: 'education',
   },
   {
@@ -89,7 +86,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.1071472,
     lon: 14.476603,
     sourceUrl: 'https://www.kckotlaska.cz/',
-    illustration: '/gardens/kotlaska-illustrated.webp',
     category: 'community',
   },
   {
@@ -106,7 +102,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.1267793,
     lon: 14.4078329,
     sourceUrl: 'https://www.komunitnizahrada.cz/',
-    illustration: '/gardens/troja-illustrated.webp',
     category: 'community',
   },
   {
@@ -123,7 +118,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.0649253,
     lon: 14.4442846,
     sourceUrl: 'https://www.vnitrobloky.cz/mecislavka',
-    illustration: '/gardens/mecislavka-illustrated.webp',
     category: 'courtyard',
   },
   {
@@ -140,7 +134,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.0254095,
     lon: 14.5248575,
     sourceUrl: 'https://www.kokoza.cz/projekty/komunitni-zahrada-vidimova/',
-    illustration: '/gardens/vidimova-illustrated.webp',
     category: 'community',
   },
   {
@@ -157,7 +150,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.0398094,
     lon: 14.3437361,
     sourceUrl: 'https://www.zahradaprokopka.cz/',
-    illustration: '/gardens/prokopka-illustrated.webp',
     category: 'education',
   },
   {
@@ -176,7 +168,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     locationStatus: { cs: 'orientační poloha', en: 'approximate location' },
     sourceUrl:
       'https://tucnak.praha4.cz/06-2026/pestujte-ovoce-a-zeleninu-v-nove-komunitni-zahrade',
-    illustration: '/gardens/velky-haj-illustrated.webp',
     category: 'nature',
   },
   {
@@ -193,7 +184,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.086202,
     lon: 14.328564,
     sourceUrl: 'https://www.napadprosestku.cz/napady/komunitni-zahrada-liboza/',
-    illustration: '/gardens/liboza-illustrated.webp',
     category: 'community',
   },
   {
@@ -209,7 +199,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.106771,
     lon: 14.438531,
     sourceUrl: 'https://prazelenina.cz/',
-    illustration: '/gardens/prazelenina-illustrated.webp',
     category: 'community',
   },
   {
@@ -227,7 +216,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lon: 14.3932811,
     locationStatus: { cs: 'orientační poloha', en: 'approximate location' },
     sourceUrl: 'https://www.praha5.cz/praha-5-otevrela-novy-park-na-plani/',
-    illustration: '/gardens/na-plani-illustrated.webp',
     category: 'nature',
   },
   {
@@ -244,7 +232,6 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.085611,
     lon: 14.465931,
     sourceUrl: 'https://www.zizkovskazahradka.cz/',
-    illustration: '/gardens/zizkovska-zahradka-illustrated.webp',
     category: 'community',
   },
   {
@@ -261,32 +248,12 @@ const gardenRecords: Omit<Garden, 'artPosition' | 'visit'>[] = [
     lat: 50.13762,
     lon: 14.4386,
     sourceUrl: 'https://napolske.eu/komunitni-zahrada/',
-    illustration: '/gardens/na-polske-illustrated.webp',
     category: 'education',
   },
 ];
 
-/** Editorial placement on storybook-v6, not a geographic projection.
- * Coordinates for navigation remain untouched. Outlying districts are compressed
- * into the atlas; every marker and detail explicitly identify this convention. */
-export const artPositions: Record<string, { x: number; y: number }> = {
-  metrofarm: { x: 53.5, y: 13.5 },
-  troja: { x: 61, y: 12 },
-  'na-polske': { x: 70, y: 10 },
-  prales: { x: 86, y: 17 },
-  kotlaska: { x: 76, y: 29 },
-  prazelenina: { x: 62, y: 24 },
-  liboza: { x: 15, y: 35 },
-  'na-plani': { x: 27, y: 64 },
-  prokopka: { x: 18, y: 82 },
-  'zizkovska-zahradka': { x: 77, y: 46 },
-  mecislavka: { x: 64, y: 68 },
-  'velky-haj': { x: 58, y: 86 },
-  vidimova: { x: 81, y: 80 },
-};
 export const gardens: Garden[] = gardenRecords.map((garden) => ({
   ...garden,
-  artPosition: artPositions[garden.id],
   visit: gardenVisits[garden.id as keyof typeof gardenVisits],
 }));
 export type FilterId =
@@ -416,23 +383,6 @@ export function resultAnswer(
   const key = option?.gardens[garden.id];
   return option && key ? factAnswer(garden, key, option.words, locale) : null;
 }
-/** Small square list thumbnail, made by `scripts/build-thumbnails.mjs`. */
-export function thumbnailUrl(garden: Pick<Garden, 'id'>) {
-  return `/gardens/thumbnails/${garden.id}.webp`;
-}
-/**
- * The illustration in three widths for the garden panel (Z-13): the 1000 px
- * original and the 640 and 800 px copies made by
- * `scripts/build-illustration-sizes.mjs`. The panel shows it at most about
- * 440 px wide, full width on a phone and 386 px in the panel beside the map.
- */
-export function illustrationSrcSet(garden: Pick<Garden, 'illustration'>) {
-  const copy = (width: number) =>
-    garden.illustration.replace(/\.webp$/, `-${width}.webp`);
-  return `${copy(640)} 640w, ${copy(800)} 800w, ${garden.illustration} 1000w`;
-}
-export const ILLUSTRATION_SIZES =
-  '(max-width: 720px) calc(100vw + 13px), 386px';
 export function navigationUrl(garden: Garden) {
   return (
     'https://www.google.com/maps/search/?api=1&query=' +

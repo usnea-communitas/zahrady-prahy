@@ -34,7 +34,7 @@
       ]
     },
     {
-      "source": "/(map|model|gardens|audio|og)/(.*)",
+      "source": "/(picture|model|gardens|audio|og)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "source": "/zahrady-prahy-(postcard\\.webp|og\\.jpg)",
+      "source": "/zahrady-prahy-og\\.jpg",
       "headers": [
         {
           "key": "Cache-Control",

@@ -19,12 +19,8 @@ import {
   pageTitle,
   shareImage,
 } from '@/lib/page-meta';
-import {
-  gardenStills,
-  MODEL_STILLS,
-  TALL_STAGE,
-  WIDE_STAGE,
-} from '@/lib/model/still';
+import { cover, drawing } from '@/lib/look';
+import { NARROW, PICTURE_STILLS, WIDE } from '@/lib/picture/still';
 import { SITE_URL, allRoutes, routePath, type Route } from '@/lib/routes';
 import {
   GARDEN_VISIT_CHECKED_AT,
@@ -39,7 +35,8 @@ export const gardenIds = gardens.map((garden) => garden.id);
 export const routes: Route[] = allRoutes(gardenIds);
 export const shareImages = gardens.map((garden) => ({
   id: garden.id,
-  illustration: garden.illustration,
+  illustration: drawing(garden.id),
+  cover: cover(garden.id),
 }));
 
 export function render(route: Route): string {
@@ -59,8 +56,8 @@ const escape = (value: string) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-/** Playfair Display, latin (src/fonts.css). */
-const SERIF_FONT = '/fonts/playfair-display-9deeae77.woff2';
+/** Eczar, latin (src/fonts.css). */
+const DISPLAY_FONT = '/fonts/eczar-ad918e23.woff2';
 
 /** Title, description, addresses, share preview and structured data. */
 export function head(route: Route): string {
@@ -76,13 +73,12 @@ export function head(route: Route): string {
   const shareTitle = garden ? title : meta.shareTitle;
   const shareDescription = garden ? description : meta.shareDescription;
   const ogLocale = (locale: string) => (locale === 'cs' ? 'cs_CZ' : 'en_US');
-  const still = garden ? gardenStills(garden.id) : MODEL_STILLS;
   const tags = [
-    // The title stands in the serif on every screen.
-    `<link rel="preload" href="${SERIF_FONT}" as="font" type="font/woff2" crossorigin>`,
-    // The still picture of the model is the largest one: the wide or the tall.
-    `<link rel="preload" as="image" type="image/webp" href="${still.wide.src}" media="${WIDE_STAGE}" fetchpriority="high">`,
-    `<link rel="preload" as="image" type="image/webp" href="${still.tall.src}" media="${TALL_STAGE}" fetchpriority="high">`,
+    // The name of the atlas and of the gardens.
+    `<link rel="preload" href="${DISPLAY_FONT}" as="font" type="font/woff2" crossorigin>`,
+    // The still picture of the drawn map, for a wide sheet or a tall one.
+    `<link rel="preload" as="image" type="image/avif" href="${PICTURE_STILLS.wide.name}.avif" media="${WIDE}" fetchpriority="high">`,
+    `<link rel="preload" as="image" type="image/avif" href="${PICTURE_STILLS.tall.name}.avif" media="${NARROW}" fetchpriority="high">`,
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
     `<link rel="canonical" href="${url}">`,
