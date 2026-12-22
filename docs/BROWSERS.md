@@ -9,12 +9,12 @@ reader still need the real device (H4).
 
 ## Found and fixed
 
-- **Safari on a computer downloaded the phone's map strips.** The two side
-  strips are added after the first view has loaded. A `<picture>` added that
-  late makes WebKit fetch its `<img>` before it reads the `<source>` that says
-  "nothing here", so Safari on a computer or tablet loaded both strips for
-  nothing. They are now added only on a phone held upright
-  (`components/map/MapArt.tsx`).
+- **Safari downloaded maps it did not show.** A `<picture>` added after the
+  page has loaded makes WebKit fetch its `<img>` before it reads its
+  `<source>`s. First this cost Safari on a computer both side strips; when the
+  painted map moved behind the 3D model (2.0.0) and was no longer in the static
+  page, it would have cost every phone the whole map. `components/map/MapArt.tsx`
+  now asks the browser about the screen and AVIF and names one file.
 
 ## Known differences
 
