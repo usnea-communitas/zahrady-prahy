@@ -47,18 +47,24 @@ const NEAREST = 1.15;
 const TURN = Math.PI / 12;
 /** A frame slower than this many milliseconds is too slow to animate. */
 const SLOW_FRAME = 260;
+/** Pixels drawn for each on the page where there is no graphics card. */
+const PROCESSOR_RATIO = 0.6;
 /** After a minute without a touch the river rests, to spare the battery. */
 const REST_AFTER = 60_000;
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-/** Whether this browser draws WebGL 2, and does it with a graphics card. */
-function canDraw(always: boolean) {
-  const probe = document
-    .createElement('canvas')
-    .getContext('webgl2', { failIfMajorPerformanceCaveat: !always });
-  probe?.getExtension('WEBGL_lose_context')?.loseContext();
-  return Boolean(probe) && 'DecompressionStream' in window;
+/** What draws WebGL 2 here: a graphics card, only the processor, or nothing. */
+function drawnBy() {
+  if (!('DecompressionStream' in window)) return null;
+  const can = (failIfMajorPerformanceCaveat: boolean) => {
+    const probe = document
+      .createElement('canvas')
+      .getContext('webgl2', { failIfMajorPerformanceCaveat });
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(probe);
+  };
+  return can(true) ? 'card' : can(false) ? 'processor' : null;
 }
 
 export class StageController {
@@ -108,12 +114,15 @@ export class StageController {
   }
 
   /** Loads the live model; the still picture stays until its first frame. */
-  async start(quality: Quality, always: boolean) {
+  async start(wanted: Quality, always: boolean) {
     const { canvas, onState } = this.options;
-    if (!canDraw(always)) {
+    const by = drawnBy();
+    if (!by || (by === 'processor' && !always)) {
       this.fail();
       return;
     }
+    // the processor alone gets fewer pixels, trees and houses
+    const quality = by === 'card' ? wanted : 'light';
     onState('loading');
     try {
       const { ModelScene } = await import('./scene/scene');
@@ -130,7 +139,10 @@ export class StageController {
       );
       await scene.load();
       if (this.closed) return;
-      this.ratio = Math.min(window.devicePixelRatio || 1, 2);
+      this.ratio =
+        by === 'card'
+          ? Math.min(window.devicePixelRatio || 1, 2)
+          : PROCESSOR_RATIO;
       scene.resize(this.width, this.height, this.ratio);
       // the light of the still picture first, then it drifts to the present
       scene.setLight(STILL_LIGHT.moment, STILL_LIGHT.season, true);

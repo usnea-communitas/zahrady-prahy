@@ -239,24 +239,26 @@ for (const [path, names] of [
   });
 }
 
+const LIVE_VIEWPORTS = [
+  ...VIEWPORTS,
+  { name: '1024', width: 1024, height: 768 },
+  { name: '768', width: 768, height: 1024 },
+];
 for (const locale of ['en', 'cs'] as const)
-  test(`every text around the live model fits (${locale})`, async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(
-      browserName !== 'chromium',
-      'WebGL without a graphics card: Chromium only',
-    );
-    test.setTimeout(90_000);
-    await openModel(page, locale === 'cs' ? '/cs/' : '/', { live: true });
-    const found: string[] = [];
-    for (const { name, width, height } of [
-      ...VIEWPORTS,
-      { name: '1024', width: 1024, height: 768 },
-      { name: '768', width: 768, height: 1024 },
-    ]) {
+  // one at a time, each with its own time limit: software WebGL is slow
+  for (const { name, width, height } of LIVE_VIEWPORTS)
+    test(`every text around the live model fits (${locale}, ${name})`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName !== 'chromium',
+        'WebGL without a graphics card: Chromium only',
+      );
+      test.setTimeout(90_000);
       await page.setViewportSize({ width, height });
+      await openModel(page, locale === 'cs' ? '/cs/' : '/', { live: true });
+      const found: string[] = [];
       const look = async (state: string) =>
         found.push(
           ...(await overflowing(page)).map(
@@ -271,6 +273,5 @@ for (const locale of ['en', 'cs'] as const)
       await page.locator('.model-fly').click();
       await look('flight');
       await page.locator('.model-tour-actions button').last().click();
-    }
-    expect(found).toEqual([]);
-  });
+      expect(found).toEqual([]);
+    });

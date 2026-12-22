@@ -122,6 +122,8 @@ test('the painted map is one button away and is remembered', async ({
 });
 
 test.describe('the live scene', () => {
+  // software WebGL on the CI machines takes a second or more for a frame
+  const SLOW = { timeout: 20_000 };
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
     LIVE_ONLY_CHROMIUM,
@@ -169,15 +171,20 @@ test.describe('the live scene', () => {
     await marker.click();
     const panel = (await page.locator('.garden-preview').boundingBox())!;
     await expect
-      .poll(async () => Math.abs((await marker.boundingBox())!.x - before.x))
+      .poll(
+        async () => Math.abs((await marker.boundingBox())!.x - before.x),
+        SLOW,
+      )
       .toBeGreaterThan(20);
     const now = (await marker.boundingBox())!;
     expect(now.x + now.width).toBeLessThan(panel.x);
     expect(now.y).toBeGreaterThan(70);
     await page.keyboard.press('Escape');
     await expect
-      .poll(async () =>
-        Math.round(Math.abs((await marker.boundingBox())!.x - before.x)),
+      .poll(
+        async () =>
+          Math.round(Math.abs((await marker.boundingBox())!.x - before.x)),
+        SLOW,
       )
       .toBeLessThan(2);
   });
@@ -219,9 +226,9 @@ test.describe('the live scene', () => {
     const home = await place();
     await page.locator('.model-ground').focus();
     await page.keyboard.press('ArrowLeft');
-    await expect.poll(place).not.toBe(home);
+    await expect.poll(place, SLOW).not.toBe(home);
     await page.keyboard.press('0');
-    await expect.poll(place).toBe(home);
+    await expect.poll(place, SLOW).toBe(home);
 
     await page.getByRole('button', { name: 'Fly over the gardens' }).click();
     const flight = page.locator('.model-tour');
