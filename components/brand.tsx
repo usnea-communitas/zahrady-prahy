@@ -1,4 +1,5 @@
-/** The sign of the atlas: a beetroot, drawn in its inks (public/favicon.svg). */
+/** The sign of the atlas: the Vltava, as it winds through the painting, is a
+ * stem with leaves (public/favicon.svg). */
 export function BrandMark() {
   return (
     <svg
@@ -7,21 +8,15 @@ export function BrandMark() {
       aria-hidden="true"
       focusable="false"
     >
-      <path
-        fill="#187a41"
-        d="M31 27C20 25 13 17 14 6c9 0 16 6 18 15 1-9 8-16 18-17 1 12-6 21-17 23z"
-      />
-      <path fill="#8cc63f" d="M31 25c-3-8-2-15 2-22 5 6 5 15 1 22z" />
-      <path
-        fill="#d6336c"
-        d="M32 24c13 0 20 6 20 15 0 10-9 15-15 18-3 1-4 4-5 6-1-2-2-5-5-6-6-3-15-8-15-18 0-9 7-15 20-15z"
-      />
+      <path fill="#a9bf78" d="M37 27C48 27 56 21 57 9 45 9 37 15 37 27z" />
+      <path fill="#eab65a" d="M27 40C15 41 7 35 5 23c12-1 21 5 22 17z" />
+      <path fill="#a9bf78" d="M36 50c10 2 18-2 22-12-10-3-19 1-22 12z" />
       <path
         fill="none"
-        stroke="#fff"
-        strokeWidth="2.6"
+        stroke="#f5ead6"
+        strokeWidth="5.5"
         strokeLinecap="round"
-        d="M19 40c1 5 4 8 8 10M18 34l.2-.8"
+        d="M36 3c6 4 6 10 1 15-6 5-8 10-5 16 3 7-1 12-5 17-3 4-4 7-4 11"
       />
     </svg>
   );

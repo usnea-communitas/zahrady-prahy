@@ -40,12 +40,14 @@
   outline-offset: -5px;
 }
 
-/* The drawn map: a still picture first, the live drawing over it */
+/* The painted map: the painting first, its moving copy over it */
 .picture-still {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  left: 0;
+  top: 0;
+  width: calc(16.72 * var(--s));
+  aspect-ratio: 1672 / 1536;
+  transform: translate(var(--left), var(--top));
   transform-origin: 0 0;
   pointer-events: none;
 }
@@ -84,65 +86,95 @@
   pointer-events: none;
 }
 .picture-walk :first-child {
-  stroke: #fff;
-  stroke-width: 9;
+  stroke: var(--deep);
+  stroke-width: 7;
+  opacity: 0.75;
 }
 .picture-walk :last-child {
-  stroke: var(--beet);
-  stroke-width: 4;
-  stroke-dasharray: 1 10;
+  stroke: var(--gold);
+  stroke-width: 3.5;
+  stroke-dasharray: 1 9;
 }
 
-/* Gardens on the drawing: the button is the picture, a plate says its name */
+/* Gardens on either map: a round picture and a plate with the name */
 .garden-marker {
   position: absolute;
-  color: var(--ink);
+  color: var(--sky);
 }
 .picture-stage .garden-marker {
-  --width: var(--garden, calc(34px + 1.455 * var(--s)));
-  left: calc(50% + var(--px) * var(--s));
-  top: calc(50% + var(--py) * var(--s));
+  --width: var(--garden, min(20px + 0.42 * var(--s), 50.8px + 0.14 * var(--s)));
+  --aside: clamp(0px, 90px - var(--s), 50px);
+  left: calc(var(--left) + var(--px) * var(--s) + var(--nx) * var(--aside));
+  top: calc(var(--top) + var(--py) * var(--s) + var(--ny) * var(--aside));
   width: var(--width);
-  height: calc(var(--width) * 1.1);
-  translate: -50% -78%;
-  border-radius: 30%;
+  height: var(--width);
+  translate: -50% -50%;
+  border-radius: 50%;
 }
 .picture-stage[data-placed] .garden-marker {
   left: 0;
   top: 0;
-  translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 78%);
+  translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 50%);
 }
 .garden-marker[data-off]:not(:focus-visible) {
   visibility: hidden;
 }
+.marker-pin {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: clamp(2px, 0.05 * var(--width, 44px), 4px) solid var(--sky);
+  border-radius: 50%;
+  background: var(--river);
+  box-shadow:
+    0 0 0 1.5px var(--deep),
+    0 3px 7px 1px rgb(12 22 20 / 0.55);
+}
+.marker-pin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.garden-marker[data-open] .marker-pin {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 1.5px var(--deep),
+    0 0 14px 4px rgb(255 196 92 / 0.75);
+}
+.garden-marker.is-selected .marker-pin {
+  border-color: var(--roof);
+  box-shadow:
+    0 0 0 2.5px var(--sky),
+    0 4px 12px 2px rgb(12 22 20 / 0.6);
+}
 .marker-name {
   position: absolute;
   left: 50%;
-  top: calc(100% - 4px);
+  top: calc(100% - 3px);
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 8px 1px;
+  padding: 1px 8px 3px;
   translate: -50% 0;
-  border-radius: 4px;
-  background: #fff;
-  font: 700 0.9375rem/1.3 var(--display);
+  border-radius: 3px;
+  background: var(--deep);
+  font: 600 1rem/1.2 var(--display);
   white-space: nowrap;
 }
 .marker-name svg.lucide {
   width: 14px;
   height: 14px;
-  color: var(--beet);
+  color: var(--gold);
 }
 .garden-marker[data-open] .marker-name {
-  background: var(--leaf);
-  color: #fff;
+  background: var(--gold);
+  color: var(--deep);
 }
 .garden-marker[data-open] .marker-name svg.lucide {
-  color: var(--yolk);
+  color: var(--deep);
 }
 .garden-marker.is-selected .marker-name {
-  background: var(--beet);
+  background: var(--roof);
   color: #fff;
 }
 .garden-marker.is-selected .marker-name svg.lucide {
@@ -165,8 +197,8 @@
     z-index: 950 !important;
   }
   .garden-marker:not(.is-selected):hover .marker-name {
-    background: var(--ink);
-    color: #fff;
+    background: var(--sky);
+    color: var(--deep);
   }
 }
 
@@ -184,29 +216,33 @@
   translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 50%);
   opacity: 0;
   transition: opacity 240ms ease;
-  font: 600 0.9375rem/1.1 var(--display);
+  color: var(--sky);
+  font: 500 1.1875rem/1.1 var(--display);
+  letter-spacing: 0.01em;
   white-space: nowrap;
-  -webkit-text-stroke: 4px #fff;
-  paint-order: stroke fill;
+  text-shadow:
+    0 0 3px rgb(20 24 14 / 0.95),
+    0 0 6px rgb(20 24 14 / 0.9),
+    0 1px 14px rgb(20 24 14 / 0.9);
 }
 .model-stage .stage-names span {
+  padding: 0 6px 2px;
+  border-radius: 3px;
+  background: rgb(12 40 49 / 0.62);
+  text-shadow: none;
   translate: calc(var(--mx, 0px) - 50%) calc(var(--my, 0px) - 100%);
 }
 .stage-names span[data-on] {
   opacity: 1;
 }
 .stage-names .is-district {
-  font: 600 0.8125rem/1.1 var(--text);
+  font: 650 0.9375rem/1.1 var(--text);
 }
 .stage-names .is-green {
-  color: var(--leaf);
+  color: #dfe9c0;
 }
 .stage-names .is-water {
-  color: #14598a;
-}
-.is-dark .stage-names span {
-  color: #fff;
-  -webkit-text-stroke-color: #1a2563;
+  color: #cfe6ea;
 }
 
 /* Controls over either map */
@@ -216,19 +252,18 @@
   left: 16px;
   z-index: 4;
   display: flex;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
 }
 .view-switch button {
   min-height: 42px;
   padding: 0 16px;
-  border-radius: 7px;
+  border-radius: 4px;
   font-weight: 700;
 }
 .view-switch [aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--sky);
+  color: var(--deep);
 }
 .stage-nav {
   position: absolute;
@@ -237,9 +272,8 @@
   z-index: 4;
   display: grid;
   overflow: hidden;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
 }
 .stage-nav button {
   display: grid;
@@ -261,9 +295,8 @@
   place-items: center;
   width: 46px;
   height: 46px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
 }
 .map-credit {
   position: absolute;
@@ -276,8 +309,8 @@
   margin: 0;
   pointer-events: none;
   padding: 3px 10px;
-  border-radius: 8px 0 0;
-  background: rgb(255 255 255 / 0.86);
+  border-radius: 4px 0 0;
+  background: rgb(12 40 49 / 0.82);
   font-size: 0.8125rem;
 }
 .map-credit a {
@@ -300,17 +333,16 @@
   gap: 8px;
   min-height: 46px;
   padding: 0 14px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
   font-weight: 700;
 }
 .light-toggle b {
   font-variant-numeric: tabular-nums;
 }
 .light-toggle[aria-expanded='true'] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--sky);
+  color: var(--deep);
 }
 .light-panel {
   position: absolute;
@@ -318,13 +350,12 @@
   bottom: 54px;
   width: min(400px, calc(100cqw - 32px));
   padding: 16px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
 }
 .light-panel p {
   margin-top: 12px;
-  color: var(--ink-soft);
+  color: var(--sky-soft);
   font-size: 0.9375rem;
   line-height: 1.35;
 }
@@ -342,12 +373,13 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 10px;
-  border-radius: 8px;
-  background: var(--mist);
+  border-radius: 4px;
+  background: var(--water);
   font-weight: 600;
 }
 .light-panel [aria-pressed='true'] {
-  background: var(--yolk);
+  background: var(--gold);
+  color: var(--deep);
 }
 .light-time output {
   padding-top: 11px;
@@ -371,23 +403,25 @@
 .light-day input::-webkit-slider-thumb {
   width: 24px;
   height: 24px;
-  border: 5px solid var(--ink);
+  border: 5px solid var(--deep);
+  outline: 2px solid var(--sky);
   border-radius: 50%;
-  background: #fff;
+  background: var(--gold);
   appearance: none;
 }
 .light-day input::-moz-range-thumb {
   width: 14px;
   height: 14px;
-  border: 5px solid var(--ink);
+  border: 5px solid var(--deep);
+  outline: 2px solid var(--sky);
   border-radius: 50%;
-  background: #fff;
+  background: var(--gold);
 }
 .light-day span {
   position: absolute;
   top: 37px;
   translate: -50% 0;
-  color: var(--ink-soft);
+  color: var(--sky-soft);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
@@ -445,10 +479,6 @@
   .stage-dock {
     flex-direction: column-reverse;
     align-items: flex-start;
-  }
-  .model-stage .garden-marker {
-    width: 34px;
-    height: 34px;
   }
   .light-panel {
     width: calc(100cqw - 20px);
@@ -554,30 +584,7 @@
   width: 3px;
   height: var(--stem, 14px);
   translate: -50% 0;
-  background: var(--ink);
-}
-.marker-pin {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 2.5px solid var(--ink);
-  border-radius: 50%;
-  background: #fff;
-}
-.marker-pin img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.garden-marker[data-open] .marker-pin {
-  border-color: var(--leaf);
-  box-shadow: 0 0 0 3px var(--pea);
-}
-.garden-marker.is-selected .marker-pin {
-  border-color: var(--beet);
-  box-shadow: 0 0 0 3px var(--beet);
+  background: var(--deep);
 }
 .model-stage .marker-name {
   top: auto;
@@ -605,16 +612,16 @@
   max-width: calc(100% - 32px);
   padding: 12px 16px;
   translate: -50% 0;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
   line-height: 1.35;
 }
 .model-note button {
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 8px;
-  background: var(--yolk);
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--deep);
   font-weight: 700;
 }
 .model-note .model-note-close {
@@ -623,6 +630,7 @@
   display: grid;
   place-items: center;
   background: none;
+  color: var(--sky);
 }
 .model-tour {
   position: absolute;
@@ -636,9 +644,8 @@
   width: min(560px, calc(100cqw - 152px));
   padding: 12px;
   translate: -50% 0;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: #fff;
+  border-radius: 6px;
+  background: var(--deep);
 }
 .model-tour > button {
   display: grid;
@@ -650,7 +657,7 @@
   font: 700 1.3rem/1.1 var(--display);
 }
 .model-tour small {
-  color: var(--ink-soft);
+  color: var(--sky-soft);
 }
 .model-tour p {
   margin-top: 4px;
@@ -668,13 +675,13 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 8px;
-  background: var(--mist);
+  border-radius: 4px;
+  background: var(--water);
   font-weight: 700;
 }
 .model-tour-actions button:first-child {
-  background: var(--beet);
-  color: #fff;
+  background: var(--gold);
+  color: var(--deep);
 }
 @container (max-width: 640px) {
   .model-tour {
@@ -688,16 +695,49 @@
   .stage-nav .model-turn {
     display: none;
   }
+  .model-stage .garden-marker {
+    width: 34px;
+    height: 34px;
+  }
+  .model-note:not(.is-loading) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    width: calc(100% - 20px);
+    padding: 8px 6px 12px 14px;
+    font-size: 1rem;
+  }
+  .model-note > button:not(.model-note-close) {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
 }
 @media (max-width: 1199px) and (orientation: portrait) {
   /* on a small map two fingers zoom; the buttons come with the large one */
   .atlas:not(.is-enlarged) .stage-nav button:nth-of-type(-n + 2) {
     display: none;
   }
-  /* the words lie over the lower edge of the map */
-  .stage-dock,
+  /* the words lie over the lower edge of the map, so the controls stand in
+   * its sky */
+  .stage-dock {
+    top: 64px;
+    bottom: auto;
+    left: 10px;
+    flex-direction: column;
+  }
+  .light-panel {
+    top: 54px;
+    bottom: auto;
+  }
   .stage-nav {
-    bottom: 30px;
+    top: 64px;
+    right: 10px;
+    bottom: auto;
+    display: flex;
+  }
+  /* on the painting the sky has room on the left, the gardens are right */
+  .picture-stage ~ .stage-nav {
+    right: auto;
+    left: 64px;
   }
   .light-toggle > span,
   .model-fly > span {
@@ -706,6 +746,23 @@
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+@media (max-width: 359px) and (orientation: portrait) {
+  .atlas-stage .map-credit {
+    gap: 0 8px;
+    padding: 1px 6px 2px;
+    font-size: 0.78rem;
+  }
+}
+/* a tablet has room for the credit in the sky, clear of the last gardens */
+@media (min-width: 640px) and (max-width: 1199px) and (orientation: portrait) {
+  .atlas-stage .map-credit {
+    top: 16px;
+    right: 66px;
+    bottom: auto;
+    left: auto;
+    translate: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

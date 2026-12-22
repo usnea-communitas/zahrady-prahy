@@ -61,7 +61,7 @@ await test('security headers, icons, sitemap and the share preview', async () =>
     '/robots.txt',
     '/sitemap.xml',
     '/sw.js',
-    '/picture/prague-wide.avif',
+    '/picture/prague.avif',
     '/model/overview-wide.webp',
     '/model/prague-base.zpm',
   ]) {

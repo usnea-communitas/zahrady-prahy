@@ -6,11 +6,21 @@ It exists so that the media's origin is transparent and reproducible. The
 licence for all of these assets is in [`LICENSE-ASSETS.md`](../LICENSE-ASSETS.md)
 (CC BY-NC-SA 4.0).
 
-The drawings the atlas uses since 3.0.0 (22 December 2026) are recorded in
-[`design/picture-map/README.md`](../design/picture-map/README.md). Of the assets
-below only the soundtrack is still in use; the painted map, its sprites, the first
-garden illustrations and the postcard were removed in 3.0.0 and stay in the git
-history.
+Since 4.0.0 (22 December 2026) the atlas uses these assets again:
+
+- the wider Prague background, now `design/painted-map/prague.webp`. The copy twice as
+  large (`prague-sharp.webp`) is resized from it without any generation;
+- the sky above it (`design/painted-map/sky.webp`), made from the painting's own clouds
+  by `scripts/painted-map/sky.py`, without any generation;
+- the thirteen garden illustrations, `public/gardens/<id>.webp`, with smaller copies and
+  a square cut for the map;
+- two boats of the Picsart sprite atlas (`design/painted-map/boat-*.webp`);
+- the soundtrack.
+
+Everything that moves on the map is computed from the painting
+([`painted-map.md`](painted-map.md)). The tree sprite and the postcard below are history,
+as are the drawings of version 3.0.0, whose prompts stay in the git history
+(`design/picture-map/README.md` at the tag `v3.0.0`).
 
 Intermediate working files (`work/`) and the tools' original output files
 are deliberately not committed; only converted production assets live in

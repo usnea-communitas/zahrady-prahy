@@ -15,7 +15,7 @@ import {
   type Garden,
   type GardenCategory,
 } from '@/lib/gardens';
-import { cover, smallDrawing } from '@/lib/look';
+import { mediumPainting, smallPicture } from '@/lib/look';
 import type { ModelLabel } from '@/lib/model/labels';
 import { countMarks, type MyGardens } from '@/lib/my-gardens';
 import { isPlainClick, routePath } from '@/lib/routes';
@@ -170,13 +170,13 @@ export function GardenList({
         {found.length === 0 && (
           <p className="directory-empty">{t.empty.hint}</p>
         )}
-        <ul className={isSearch ? 'garden-rows' : 'garden-labels'}>
+        <ul className={isSearch ? 'garden-rows' : 'garden-cards'}>
           {found.map((garden) => {
             const { id } = garden;
             const open = openWords(id, clock, planned, t);
             const answer = resultAnswer(garden, query, filters, locale);
             return (
-              <li key={id} className={`cover-${cover(id)}`}>
+              <li key={id}>
                 <a
                   href={routePath({ locale, gardenId: id })}
                   onClick={(event) => {
@@ -186,12 +186,10 @@ export function GardenList({
                   }}
                 >
                   <img
-                    src={smallDrawing(id)}
-                    srcSet={`${smallDrawing(id)} 200w, /gardens/${id}-medium.webp 440w`}
-                    sizes={isSearch ? '96px' : '200px'}
+                    src={isSearch ? smallPicture(id) : mediumPainting(id)}
                     alt=""
-                    width={200}
-                    height={200}
+                    width={isSearch ? 240 : 640}
+                    height={isSearch ? 240 : 360}
                     loading="lazy"
                     decoding="async"
                   />

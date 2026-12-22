@@ -1,7 +1,7 @@
 # The model of Prague
 
 The second view of the atlas, loaded when a visitor switches to it; the first is the
-[drawn map](drawn-map.md). What it shows, where it comes from, and what in it is not to
+[painted map](painted-map.md). What it shows, where it comes from, and what in it is not to
 scale.
 
 ## Sources

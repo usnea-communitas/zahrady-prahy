@@ -17,14 +17,14 @@ import { LightDock, type Light } from '@/components/light';
 import { MotionToggle } from '@/components/motion';
 import type { StageHandle } from '@/components/model/ModelStage';
 import { modelLabels } from '@/lib/model/labels';
-import { homeScaleCss, PLANE } from '@/lib/picture/camera';
-import { NARROW, PICTURE_STILLS } from '@/lib/picture/still';
+import { homeCss } from '@/lib/picture/camera';
+import { isPainted } from '@/lib/picture/places';
+import { PAINTING } from '@/lib/picture/still';
 import { PictureEngine, type PictureState } from './engine';
 
 /** Tests and the curious run the live map without a graphics card. */
 const ALWAYS_KEY = 'zahrady.model';
-const width = PLANE.right - PLANE.left;
-const height = PLANE.bottom - PLANE.top;
+const paintedNames = modelLabels.filter(isPainted);
 
 type Props = {
   ref?: Ref<StageHandle>;
@@ -33,15 +33,13 @@ type Props = {
   onMotionPausedChange: (paused: boolean) => void;
   reducedMotion: boolean;
   light: Light | null;
-  /** Gardens open at the hour shown, those a search leaves, and a walk. */
-  open: readonly string[];
-  shown: readonly string[];
+  /** The gardens of a walk, in its order. */
   walk: readonly string[];
   markers: () => Record<string, HTMLElement | null>;
   children: ReactNode;
 };
 
-/** Prague as a drawn map: its still picture, the live drawing, the controls. */
+/** Prague as a painted map: the painting, its moving copy, the controls. */
 export function PictureStage({
   ref,
   selectedId,
@@ -49,8 +47,6 @@ export function PictureStage({
   onMotionPausedChange,
   reducedMotion,
   light,
-  open,
-  shown,
   walk,
   markers,
   children,
@@ -109,8 +105,8 @@ export function PictureStage({
     engineRef.current?.select(selectedId);
   }, [selectedId]);
   useEffect(() => {
-    engineRef.current?.setGardens(open, shown, walk);
-  }, [open, shown, walk]);
+    engineRef.current?.setWalk(walk);
+  }, [walk]);
   useImperativeHandle(
     ref,
     () => ({
@@ -119,13 +115,13 @@ export function PictureStage({
     [],
   );
 
-  const { wide, tall } = PICTURE_STILLS;
+  const { small } = PAINTING;
   return (
     <>
       <div
         ref={stageRef}
         className={`picture-stage is-${state}${dark ? ' is-dark' : ''}`}
-        style={{ '--s': homeScaleCss } as CSSProperties}
+        style={homeCss as CSSProperties}
       >
         <div
           className="stage-ground"
@@ -139,27 +135,14 @@ export function PictureStage({
             if (engineRef.current?.key(event)) event.preventDefault();
           }}
         >
-          <div
-            ref={stillRef}
-            className="picture-still"
-            style={{
-              width: `calc(${width.toFixed(2)} * var(--s))`,
-              aspectRatio: `${width} / ${height}`,
-            }}
-          >
+          <div ref={stillRef} className="picture-still">
             <picture>
-              <source
-                media={NARROW}
-                type="image/avif"
-                srcSet={`${tall.name}.avif`}
-              />
-              <source media={NARROW} srcSet={`${tall.name}.webp`} />
-              <source type="image/avif" srcSet={`${wide.name}.avif`} />
+              <source type="image/avif" srcSet={`${small.name}.avif`} />
               <img
-                src={`${wide.name}.webp`}
+                src={`${small.name}.webp`}
                 alt={t.map.artAlt}
-                width={Math.round(width * wide.scale * wide.ratio)}
-                height={Math.round(height * wide.scale * wide.ratio)}
+                width={small.width}
+                height={small.height}
                 fetchPriority="high"
                 draggable={false}
               />
@@ -175,7 +158,7 @@ export function PictureStage({
             <polyline />
           </svg>
           <div className="stage-names" aria-hidden="true">
-            {modelLabels.map(({ id, kind, name }) => (
+            {paintedNames.map(({ id, kind, name }) => (
               <span
                 key={id}
                 className={`is-${kind}`}

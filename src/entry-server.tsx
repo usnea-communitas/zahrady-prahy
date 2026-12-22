@@ -19,8 +19,8 @@ import {
   pageTitle,
   shareImage,
 } from '@/lib/page-meta';
-import { cover, drawing } from '@/lib/look';
-import { NARROW, PICTURE_STILLS, WIDE } from '@/lib/picture/still';
+import { painting } from '@/lib/look';
+import { PAINTING } from '@/lib/picture/still';
 import { SITE_URL, allRoutes, routePath, type Route } from '@/lib/routes';
 import {
   GARDEN_VISIT_CHECKED_AT,
@@ -35,8 +35,7 @@ export const gardenIds = gardens.map((garden) => garden.id);
 export const routes: Route[] = allRoutes(gardenIds);
 export const shareImages = gardens.map((garden) => ({
   id: garden.id,
-  illustration: drawing(garden.id),
-  cover: cover(garden.id),
+  illustration: painting(garden.id),
 }));
 
 export function render(route: Route): string {
@@ -56,8 +55,8 @@ const escape = (value: string) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
-/** Eczar, latin (src/fonts.css). */
-const DISPLAY_FONT = '/fonts/eczar-ad918e23.woff2';
+/** Brygada 1918, latin (src/fonts.css). */
+const DISPLAY_FONT = '/fonts/brygada-1918-e5f15ca6.woff2';
 
 /** Title, description, addresses, share preview and structured data. */
 export function head(route: Route): string {
@@ -76,9 +75,8 @@ export function head(route: Route): string {
   const tags = [
     // The name of the atlas and of the gardens.
     `<link rel="preload" href="${DISPLAY_FONT}" as="font" type="font/woff2" crossorigin>`,
-    // The still picture of the drawn map, for a wide sheet or a tall one.
-    `<link rel="preload" as="image" type="image/avif" href="${PICTURE_STILLS.wide.name}.avif" media="${WIDE}" fetchpriority="high">`,
-    `<link rel="preload" as="image" type="image/avif" href="${PICTURE_STILLS.tall.name}.avif" media="${NARROW}" fetchpriority="high">`,
+    // The painted map.
+    `<link rel="preload" as="image" type="image/avif" href="${PAINTING.small.name}.avif" fetchpriority="high">`,
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
     `<link rel="canonical" href="${url}">`,

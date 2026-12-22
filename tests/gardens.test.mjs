@@ -17,7 +17,12 @@ import {
   nearestGardens,
   tagLabels,
 } from '../lib/gardens.ts';
-import { cover, drawing, shortName, smallDrawing } from '../lib/look.ts';
+import {
+  mediumPainting,
+  painting,
+  shortName,
+  smallPicture,
+} from '../lib/look.ts';
 import {
   GARDEN_VISIT_CHECKED_AT,
   visitCheckedAt,
@@ -45,20 +50,22 @@ await test('all 13 gardens have unique IDs, real coordinates and existing illust
     assert.equal(new URL(garden.sourceUrl).protocol, 'https:');
   }
 });
-await test('every garden has its own drawing in three sizes, a short name and an ink', () => {
+await test('every garden has its own painting in three sizes and a short name', () => {
   for (const { id, name } of gardens) {
-    const sizes = [smallDrawing(id), `/gardens/${id}-medium.webp`, drawing(id)]
+    const sizes = [smallPicture(id), mediumPainting(id), painting(id)]
       .map((file) => new URL('../public' + file, import.meta.url))
       .map((file) => {
-        assert.ok(existsSync(file), `${file}: run scripts/picture-map/`);
+        assert.ok(
+          existsSync(file),
+          `${file}: run scripts/painted-map/prepare.py`,
+        );
         return readFileSync(file).length;
       });
     assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2], id);
-    assert.ok(sizes[0] < 21_000, id);
+    assert.ok(sizes[0] < 24_000, id);
     // the plate on the map says a part of the real name
     const plain = (text) => text.toLowerCase().replaceAll(' ', '');
     assert.ok(plain(name).includes(plain(shortName(id)).slice(0, 6)), id);
-    assert.ok(cover(id), id);
   }
 });
 await test('every reader-facing catalogue field exists in both languages', () => {
@@ -283,7 +290,7 @@ await test('compost includes MetroFarm and courtyard does not include Vidimova',
     'community',
   );
 });
-await test('navigation uses geographic coordinates, never the place on the drawn map', () => {
+await test('navigation uses geographic coordinates, never the place on the painted map', () => {
   for (const garden of gardens) {
     const link = new URL(navigationUrl(garden));
     assert.equal(link.searchParams.get('query'), `${garden.lat},${garden.lon}`);

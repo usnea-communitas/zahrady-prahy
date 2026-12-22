@@ -58,7 +58,7 @@ test('a garden link opens the garden in place, and a held key leaves it to the b
   test.fixme(browserName === 'webkit', WEBKIT_WITHOUT_GPU);
   const errors = collectErrors(page);
   await openAtlas(page);
-  const link = page.locator('.garden-labels a').first();
+  const link = page.locator('.garden-cards a').first();
   const href = await link.getAttribute('href');
   await link.click();
   await expect(page.locator('.garden-preview')).toBeVisible();

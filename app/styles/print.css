@@ -2,6 +2,16 @@
  * map and the controls. Sources print with their addresses. An atlas page
  * without an open garden prints the list of gardens. */
 @media print {
+  :root {
+    --deep: #fff;
+    --river: #fff;
+    --water: #fff;
+    --line: #999;
+    --sky: #000;
+    --sky-soft: #333;
+    --ember: #7a2c12;
+    color-scheme: light;
+  }
   @page {
     margin: 16mm;
   }
@@ -27,12 +37,8 @@
   dialog {
     display: none !important;
   }
-  .preview-cover {
-    padding: 4mm;
-    print-color-adjust: exact;
-  }
   .preview-cover img {
-    height: 66mm;
+    height: 74mm;
     width: auto;
   }
   .preview-body,
@@ -41,14 +47,11 @@
   }
   .visit-fact,
   .nearby,
-  .garden-labels li {
+  .garden-cards li {
     break-inside: avoid;
   }
-  .garden-labels {
+  .garden-cards {
     grid-template-columns: repeat(4, 1fr) !important;
-  }
-  .garden-labels a {
-    print-color-adjust: exact;
   }
   .visit-sources a::after {
     content: ' ' attr(href);

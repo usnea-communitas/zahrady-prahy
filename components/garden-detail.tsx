@@ -30,7 +30,7 @@ import {
   type Garden,
 } from '@/lib/gardens';
 import { formatDate } from '@/lib/i18n';
-import { cover, drawing, smallDrawing } from '@/lib/look';
+import { mediumPainting, painting, smallPicture } from '@/lib/look';
 import type { GardenMark } from '@/lib/my-gardens';
 import { isPlainClick, routePath } from '@/lib/routes';
 import {
@@ -178,14 +178,14 @@ export function GardenDetail({
       <button className="preview-close" type="button" onClick={onClose}>
         <ArrowLeft aria-hidden="true" /> {t.preview.close}
       </button>
-      <div className={`preview-cover cover-${cover(id)}`}>
+      <div className="preview-cover">
         <img
-          src={`/gardens/${id}-medium.webp`}
-          srcSet={`/gardens/${id}-medium.webp 440w, ${drawing(id)} 960w`}
-          sizes="(max-width: 1199px) and (orientation: portrait) 92vw, 380px"
+          src={mediumPainting(id)}
+          srcSet={`${mediumPainting(id)} 640w, ${painting(id)} 1000w`}
+          sizes="(max-width: 1199px) and (orientation: portrait) 100vw, 468px"
           alt={t.preview.illustrationAlt(garden.name)}
-          width={960}
-          height={960}
+          width={1000}
+          height={563}
         />
       </div>
       <div className="preview-body">
@@ -276,7 +276,7 @@ export function GardenDetail({
           <ul>
             {nearestGardens(garden).map(
               ({ garden: other, km, approximate }) => (
-                <li key={other.id} className={`cover-${cover(other.id)}`}>
+                <li key={other.id}>
                   <a
                     href={routePath({ locale, gardenId: other.id })}
                     onClick={(event) => {
@@ -286,10 +286,10 @@ export function GardenDetail({
                     }}
                   >
                     <img
-                      src={smallDrawing(other.id)}
+                      src={smallPicture(other.id)}
                       alt=""
-                      width={200}
-                      height={200}
+                      width={240}
+                      height={240}
                       loading="lazy"
                     />
                     <span lang="cs">{other.name}</span>

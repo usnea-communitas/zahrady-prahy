@@ -221,12 +221,17 @@ export const modelLabels: readonly ModelLabel[] = [
   ]),
 ];
 
-/** The names a search means: whole words from their beginning, two at most. */
-export function placesMatching(query: string): ModelLabel[] {
+/** The names a search means: whole words from their beginning, two at most.
+ * `known` leaves out what the map in sight does not show. */
+export function placesMatching(
+  query: string,
+  known: (label: ModelLabel) => boolean = () => true,
+): ModelLabel[] {
   const words = normalizeSearch(query).split(/\s+/).filter(Boolean);
   if (!words.length || words.join('').length < 3) return [];
   const seen = new Set<string>();
   return modelLabels
+    .filter(known)
     .filter(({ name }) =>
       Object.values(name).some((text) => {
         const parts = normalizeSearch(text).split(' ');

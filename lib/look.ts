@@ -1,26 +1,24 @@
-/** How the atlas shows a garden: a short name for the plate on the map and the
- * ink its picture is printed on. The full name stands everywhere else. */
-type Cover = 'yolk' | 'sky' | 'rose' | 'peach' | 'ice';
+/** How the atlas shows a garden: a short name for the plate on the map, and
+ * the painting of it. The full name stands everywhere else. */
+const shortNames: Readonly<Record<string, string>> = {
+  metrofarm: 'MetroFarm',
+  prales: 'Prales',
+  kotlaska: 'Kotlaska',
+  troja: 'Troja',
+  mecislavka: 'Mečislavka',
+  vidimova: 'Vidimova',
+  prokopka: 'Prokopka',
+  'velky-haj': 'Velký háj',
+  liboza: 'LIBÓZA',
+  prazelenina: 'Prazelenina',
+  'na-plani': 'Na Pláni',
+  'zizkovska-zahradka': 'Žižkovská',
+  'na-polske': 'Na Polské',
+};
 
-const looks: Readonly<Record<string, readonly [short: string, cover: Cover]>> =
-  {
-    metrofarm: ['MetroFarm', 'yolk'],
-    prales: ['Prales', 'rose'],
-    kotlaska: ['Kotlaska', 'sky'],
-    troja: ['Troja', 'peach'],
-    mecislavka: ['Mečislavka', 'ice'],
-    vidimova: ['Vidimova', 'yolk'],
-    prokopka: ['Prokopka', 'sky'],
-    'velky-haj': ['Velký háj', 'peach'],
-    liboza: ['LIBÓZA', 'rose'],
-    prazelenina: ['Prazelenina', 'ice'],
-    'na-plani': ['Na Pláni', 'yolk'],
-    'zizkovska-zahradka': ['Žižkovská', 'sky'],
-    'na-polske': ['Na Polské', 'rose'],
-  };
-
-export const shortName = (id: string) => looks[id][0];
-export const cover = (id: string) => looks[id][1];
-/** The drawing of a garden, 960 pixels wide, and a small one for lists. */
-export const drawing = (id: string) => `/gardens/${id}.webp`;
-export const smallDrawing = (id: string) => `/gardens/${id}-small.webp`;
+export const shortName = (id: string) => shortNames[id];
+/** The painting of a garden, 1000 × 563, the same 640 wide, and a square cut
+ * of what the garden is known for, 240 wide. */
+export const painting = (id: string) => `/gardens/${id}.webp`;
+export const mediumPainting = (id: string) => `/gardens/${id}-medium.webp`;
+export const smallPicture = (id: string) => `/gardens/${id}-small.webp`;

@@ -1,25 +1,21 @@
-/* The atlas is a printed sheet: a few flat inks, one display face, no shadows.
- * Everything takes its colours from here; the drawings use the same inks
- * (components/picture/shaders.ts). */
+/* The atlas takes its colours from the painting: the column is the Vltava at
+ * dusk, the words are its evening sky, gold is the light in the windows and
+ * the red is that of the roofs. The painting itself is the brightest thing. */
 :root {
-  --ink: #1e2a78;
-  --ink-soft: #465091;
-  --paper: #fff;
-  --mist: #edf3ff;
-  --line: #cbd6f3;
-  --leaf: #17733d;
-  --leaf-pale: #dff2d3;
-  --pea: #8cc63f;
-  --beet: #c92660;
-  --yolk: #ffc531;
-  --sky: #8fd0f2;
-  --rose: #f9a9c2;
-  --peach: #ffab85;
-  --ice: #cfe0ff;
-  --display: 'Eczar', 'Georgia', serif;
-  --text: 'Atkinson Hyperlegible Next', 'Verdana', sans-serif;
+  --deep: #0c2831;
+  --river: #133a46;
+  --water: #1d4f5d;
+  --line: #2f5b66;
+  --sky: #f5ead6;
+  --sky-soft: #bccac5;
+  --gold: #eab65a;
+  --roof: #b84a28;
+  --ember: #f0916b;
+  --leaf: #a9bf78;
+  --display: 'Brygada 1918', 'Georgia', serif;
+  --text: 'Ysabeau Office', 'Candara', 'Verdana', sans-serif;
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  color-scheme: light;
+  color-scheme: dark;
 }
 *,
 *::before,
@@ -32,9 +28,10 @@ html {
 }
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 1.0625rem/1.5 var(--text);
+  background: var(--deep);
+  color: var(--sky);
+  font: 460 1.1875rem/1.42 var(--text);
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
 }
 h1,
@@ -60,9 +57,9 @@ h1,
 h2,
 h3 {
   font-family: var(--display);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.008em;
   text-wrap: balance;
 }
 p {
@@ -99,18 +96,18 @@ svg.lucide {
   width: 1.25em;
   height: 1.25em;
   flex: none;
-  stroke-width: 2.4;
+  stroke-width: 1.9;
 }
 [hidden] {
   display: none !important;
 }
 :focus-visible {
-  outline: 3px solid var(--beet);
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 mark {
-  background: var(--yolk);
-  color: inherit;
+  background: var(--gold);
+  color: var(--deep);
 }
 .sr-only {
   position: absolute;
@@ -130,22 +127,6 @@ mark {
   }
 }
 
-.cover-yolk {
-  --cover: var(--yolk);
-}
-.cover-sky {
-  --cover: var(--sky);
-}
-.cover-rose {
-  --cover: var(--rose);
-}
-.cover-peach {
-  --cover: var(--peach);
-}
-.cover-ice {
-  --cover: var(--ice);
-}
-
 /* Controls */
 .round-button {
   display: grid;
@@ -162,15 +143,15 @@ mark {
   gap: 8px;
   min-height: 48px;
   padding: 8px 20px;
-  border-radius: 8px;
-  background: var(--beet);
-  color: #fff;
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--deep);
   font-weight: 700;
   text-decoration: none;
 }
 .big-button.is-quiet {
-  background: var(--mist);
-  color: var(--ink);
+  background: var(--water);
+  color: var(--sky);
 }
 .text-action {
   display: inline-flex;
@@ -184,12 +165,11 @@ mark {
 }
 @media (hover: hover) {
   .big-button:hover {
-    background: var(--ink);
-    color: #fff;
+    background: var(--sky);
+    color: var(--deep);
   }
   .round-button:hover {
-    background: var(--ink);
-    color: #fff;
+    background: var(--water);
   }
 }
 .skip-link {
@@ -199,8 +179,8 @@ mark {
   z-index: 50;
   padding: 12px 18px;
   border-radius: 8px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--gold);
+  color: var(--deep);
   font-weight: 700;
 }
 .skip-link:not(:focus) {
@@ -219,8 +199,7 @@ mark {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: start;
-  padding: 14px 20px 14px 22px;
-  background: var(--yolk);
+  padding: 16px 18px 8px 24px;
 }
 .brand {
   order: -2;
@@ -235,16 +214,17 @@ mark {
 }
 .atlas-header h1 {
   grid-column: 1 / -1;
-  margin-top: 6px;
-  font-size: clamp(2.5rem, 3.5vw, 3.2rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  margin-top: 14px;
+  font-size: clamp(2.6rem, 3.75vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.022em;
   white-space: nowrap;
 }
 .atlas-header p {
   grid-column: 1 / -1;
-  margin-top: 4px;
+  margin-top: 8px;
+  color: var(--sky-soft);
   line-height: 1.3;
 }
 .header-actions {
@@ -268,16 +248,17 @@ mark {
 }
 .language-switcher a[aria-current] {
   text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
-  font-weight: 800;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  font-weight: 700;
 }
 .atlas-stage {
   position: relative;
   grid-row: 1 / -1;
   grid-column: 2;
   overflow: hidden;
-  background: #a9d85c;
+  background: #6d6a45;
 }
 .atlas-panel {
   grid-row: 2;
@@ -286,6 +267,7 @@ mark {
   overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
   outline-offset: -3px;
 }
 .stage-enlarge {
@@ -380,8 +362,8 @@ mark {
     min-height: 60svh;
     margin-top: -18px;
     overflow: visible;
-    border-radius: 18px 18px 0 0;
-    background: var(--paper);
+    border-radius: 14px 14px 0 0;
+    background: var(--deep);
   }
   .stage-enlarge {
     display: grid;
@@ -390,14 +372,16 @@ mark {
   .atlas-stage .map-credit {
     right: auto;
     left: 50%;
-    bottom: 26px;
-    padding: 2px 8px;
+    bottom: 22px;
+    padding: 1px 8px 2px;
     translate: -50% 0;
     border-radius: 6px;
     justify-content: center;
     width: max-content;
-    max-width: calc(100% - 136px);
-    font-size: 0.75rem;
+    max-width: calc(100% - 20px);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    white-space: nowrap;
   }
 }
 
@@ -408,11 +392,10 @@ mark {
   min-height: 100svh;
   padding: 8vh 24px;
   align-content: center;
-  background: var(--yolk);
   text-align: center;
 }
 .not-found img {
-  width: min(340px, 70vw);
+  width: min(560px, 90vw);
   height: auto;
 }
 .not-found h1 {

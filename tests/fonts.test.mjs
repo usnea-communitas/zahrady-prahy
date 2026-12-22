@@ -52,7 +52,7 @@ await test('the text font covers every letter the atlas texts use', () => {
   ]) {
     for (const character of readFileSync(file, 'utf8')) {
       if (!/\p{L}/u.test(character)) continue;
-      if (!covers('Atkinson Hyperlegible Next', character.codePointAt(0)))
+      if (!covers('Ysabeau Office', character.codePointAt(0)))
         missing.add(`${character} (${file})`);
     }
   }
@@ -60,7 +60,7 @@ await test('the text font covers every letter the atlas texts use', () => {
 });
 
 await test('the Czech letters are in every family', () => {
-  for (const family of ['Eczar', 'Atkinson Hyperlegible Next'])
+  for (const family of ['Brygada 1918', 'Ysabeau Office'])
     for (const letter of 'ČčĎďĚěŇňŘřŠšŤťŮůŽžÁáÉéÍíÓóÚúÝý')
       assert.ok(covers(family, letter.codePointAt(0)), `${family} ${letter}`);
 });
