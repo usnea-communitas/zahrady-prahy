@@ -1,0 +1,20 @@
+name: Firefox look
+on: { push: { branches: [claude/firefox-crash-look] } }
+permissions: { contents: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps firefox
+      - run: |
+          node scripts/serve-static.mjs &
+          sleep 2
+          DEBUG=pw:browser node diag/run.mjs 2>stderr.log
+          grep -iE "crash|assert|panic|signal|fatal|oom|MOZ_" stderr.log | sort | uniq -c | sort -rn | head -40
+          sudo dmesg | tail -30
