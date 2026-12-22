@@ -502,7 +502,8 @@ export class StageController {
     if (middle > 26 && this.ratio > 0.75) {
       this.ratio = Math.max(0.75, this.ratio * 0.75);
       this.scene?.resize(this.width, this.height, this.ratio);
-      this.dirty = true;
+      // a resized canvas is empty, so it is drawn before anyone sees it
+      this.draw();
     }
   }
 

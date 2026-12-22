@@ -373,6 +373,7 @@ export class PictureEngine {
   };
   /** A slower machine gets fewer pixels, so that movement stays smooth. */
   private measure(cost: number) {
+    if (cost >= 100) return; // a page held back, not a slow drawing
     this.costs.push(cost);
     if (this.costs.length < 20) return;
     const middle = [...this.costs].sort((a, b) => a - b)[10];
@@ -380,7 +381,8 @@ export class PictureEngine {
     if (middle > 25 && this.ratio > 1) {
       this.ratio = Math.max(1, this.ratio * 0.75);
       this.scene?.resize(this.width, this.height, this.ratio);
-      this.dirty = true;
+      // a resized canvas is empty, so it is drawn before anyone sees it
+      this.draw();
     }
   }
 
