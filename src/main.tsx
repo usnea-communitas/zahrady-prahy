@@ -5,6 +5,7 @@ import '../app/globals.css';
 import '../app/atlas.css';
 import '../app/gallery.css';
 import '../app/mobile.css';
+import '../app/model.css';
 import '../app/print.css';
 import './fonts.css';
 

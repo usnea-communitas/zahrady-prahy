@@ -6,6 +6,21 @@ Notable changes to Zahrady Prahy (Gardens of Prague). The version lives in
 
 ## Unreleased
 
+## 2.0.0 — 2026-12-22 — Prague in three dimensions
+
+The atlas opens on a living model of Prague: the real hills, the real Vltava
+and more than 80,000 buildings, with the thirteen gardens standing in
+their true places. The painted map stays one click away.
+
+- **A model of the city built from open data.** The terrain, the river with its islands and bridges, woods, parks, roads and buildings come from OpenStreetMap and the European height model. Heights are drawn 2.6 times higher so that the valleys read, and "About the map" says so.
+- **Thirteen miniatures.** Each garden is a small modelled scene made of things the atlas already says about it, such as the tepee, the yurt, the caravan or the poly tunnel. They are illustrations, about seven times larger than life, and the legend says so. No layout is claimed to be a plan.
+- **Light that is true.** The sun stands where it really stands over Prague at that hour, with long winter shadows and street lamps after dusk. A slider runs through the day and four buttons through the seasons; "Now" returns to the present. The weather is not shown, because the atlas does not know it.
+- **Flights.** Choosing a garden flies there and shows it in its real surroundings, and "Fly over the gardens" visits all thirteen, one stop at a time. Nothing starts by itself, and any key, touch or click takes over.
+- **Mouse, touch and keyboard.** Drag, zoom and turn with a mouse or one and two fingers, or with the arrow keys (with Shift they turn and tilt), `+`, `-` and `0`.
+- **It works without the 3D too.** The page arrives as a finished picture with all the markers in place, and the live scene takes over when it is ready. Browsers without a graphics card, or set to save data, keep the picture. With reduced motion the view cuts instead of flying.
+- **The painted map is kept whole.** "Painted map" switches to the storybook map with its boats and birds; the browser remembers the choice.
+- **The offline copy is about 4 MB** (it was 3) and includes the model.
+
 ## 1.5.0 — 2026-12-21 — where to today
 
 The atlas now helps on the day of the visit: it says what is open today,

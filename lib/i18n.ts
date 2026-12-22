@@ -276,9 +276,55 @@ const en = {
     step3Title: 'A selection of 13',
     step3Text: 'Not a full list: every fact has a source and a check date.',
   },
+  /* The 3D model (components/model/ModelStage.tsx). */
+  model: {
+    canvasLabel: '3D model of Prague',
+    alt: 'Prague seen from above as a model: hills, the Vltava, woods, houses and thirteen small gardens',
+    planeLabel:
+      'Model: arrow keys move, Shift with arrows turns and tilts, plus and minus zoom, the 0 key shows the whole city',
+    loading: 'Bringing the model to life…',
+    still:
+      'The live 3D model does not run here, so you see a still picture. All gardens open as usual.',
+    runAnyway: 'Try the live model',
+    turnLeft: 'Turn the model left',
+    turnRight: 'Turn the model right',
+    overview: 'Show the whole city',
+    overviewTitle: 'The whole city (key 0)',
+    drawing: 'Painted map',
+    toDrawing: 'Painted map: switch to it',
+    toModel: 'Switch to the 3D model',
+    showOnModel: 'Show on the model',
+    light: 'Light and season',
+    now: 'Now',
+    nowTitle: 'The light over Prague at this moment',
+    time: 'Time of day',
+    seasons: {
+      spring: 'Spring',
+      summer: 'Summer',
+      autumn: 'Autumn',
+      winter: 'Winter',
+    },
+    lightNote:
+      'The sun stands where it really stands over Prague. The weather is not shown.',
+    tour: 'Flight over the gardens',
+    tourStart: 'Fly over the gardens',
+    tourStop: (stop: number, total: number) => `${stop} of ${total}`,
+    tourBack: 'Previous garden',
+    tourNext: 'Next garden',
+    tourOpen: 'Open the garden',
+    tourEnd: 'End the flight',
+    legendNote:
+      'City, hills and river from real data. The gardens are enlarged illustrations, not plans.',
+    disclaimer:
+      'According to the listed sources. Check for changes before you go; the garden on the model is an enlarged illustration, not a plan',
+    about:
+      'The model is built from open data: terrain (heights drawn 2.6 times higher), the river, woods, roads and 80,000 simplified buildings. Only the thirteen gardens are illustrations, enlarged so that you can see them.',
+    credits:
+      'Map data © OpenStreetMap contributors (ODbL), buildings also from Microsoft, via the Overture Maps Foundation. Terrain: produced using Copernicus data and information funded by the European Union, EU-DEM layers.',
+  },
   offline: {
     title: 'The atlas in your pocket',
-    text: 'Save the whole atlas in this browser and it opens without a signal too, on the way to a garden. About 3 MB; the music stays online.',
+    text: 'Save the whole atlas in this browser and it opens without a signal too, on the way to a garden. About 4 MB; the music stays online.',
     save: 'Save for offline use',
     saving: 'Saving…',
     saved: 'Saved. The atlas now opens without a signal.',
@@ -494,9 +540,54 @@ const cs: Dictionary = {
     step3Title: 'Výběr 13 zahrad',
     step3Text: 'Ne úplný seznam: každý údaj má zdroj a datum ověření.',
   },
+  model: {
+    canvasLabel: '3D model Prahy',
+    alt: 'Praha shora jako model: kopce, Vltava, lesy, domy a třináct malých zahrad',
+    planeLabel:
+      'Model: šipkami posun, se Shiftem otočení a náklon, plus a minus přiblížení, klávesou 0 celé město',
+    loading: 'Oživuji model…',
+    still:
+      'Živý 3D model tady neběží, vidíte proto jeho obrázek. Všechny zahrady se otevírají jako vždy.',
+    runAnyway: 'Zkusit živý model',
+    turnLeft: 'Otočit model doleva',
+    turnRight: 'Otočit model doprava',
+    overview: 'Zobrazit celé město',
+    overviewTitle: 'Celé město (klávesa 0)',
+    drawing: 'Malovaná mapa',
+    toDrawing: 'Malovaná mapa: přepnout',
+    toModel: 'Přepnout na 3D model',
+    showOnModel: 'Ukázat na modelu',
+    light: 'Světlo a roční období',
+    now: 'Teď',
+    nowTitle: 'Světlo nad Prahou právě v tuto chvíli',
+    time: 'Denní doba',
+    seasons: {
+      spring: 'Jaro',
+      summer: 'Léto',
+      autumn: 'Podzim',
+      winter: 'Zima',
+    },
+    lightNote:
+      'Slunce stojí tam, kde nad Prahou opravdu je. Počasí model neukazuje.',
+    tour: 'Let nad zahradami',
+    tourStart: 'Proletět zahrady',
+    tourStop: (stop: number, total: number) => `${stop} z ${total}`,
+    tourBack: 'Předchozí zahrada',
+    tourNext: 'Další zahrada',
+    tourOpen: 'Otevřít zahradu',
+    tourEnd: 'Ukončit let',
+    legendNote:
+      'Město, kopce a řeka ze skutečných dat. Zahrady jsou zvětšené ilustrace, ne plánky.',
+    disclaimer:
+      'Podle uvedených zdrojů. Před cestou ověřte změny; zahrada na modelu je zvětšená ilustrace, ne plánek',
+    about:
+      'Model je postavený z otevřených dat: terén (výšky kreslíme 2,6krát vyšší), řeka, lesy, silnice a 80 tisíc zjednodušených budov. Jen třináct zahrad jsou ilustrace, zvětšené, aby byly vidět.',
+    credits:
+      'Mapová data © přispěvatelé OpenStreetMap (ODbL), budovy také od Microsoftu, přes Overture Maps Foundation. Terén: vytvořeno s využitím dat a informací Copernicus financovaných Evropskou unií, vrstvy EU-DEM.',
+  },
   offline: {
     title: 'Atlas do kapsy',
-    text: 'Uložte si celý atlas do tohoto prohlížeče a otevře se i bez signálu, cestou do zahrady. Asi 3 MB; hudba zůstává na internetu.',
+    text: 'Uložte si celý atlas do tohoto prohlížeče a otevře se i bez signálu, cestou do zahrady. Asi 4 MB; hudba zůstává na internetu.',
     save: 'Uložit pro použití bez signálu',
     saving: 'Ukládám…',
     saved: 'Uloženo. Atlas se teď otevře i bez signálu.',

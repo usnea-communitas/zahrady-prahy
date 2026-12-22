@@ -1,0 +1,946 @@
+/* The atlas as a 3D model (components/model/ModelStage.tsx): the model fills
+ * the window, the sky is the page, and everything else floats above it.
+ * The painted map keeps its own framed layout (gallery.css, mobile.css);
+ * this file comes last and only speaks to .is-model. */
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b2cee4;
+}
+@property --sky-horizon {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ece9dc;
+}
+@property --sky-table {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ede5d4;
+}
+
+.map-experience.is-model {
+  --glass: rgba(250, 248, 243, 0.8);
+  --glass-line: rgba(255, 255, 255, 0.72);
+  --glass-shadow: 0 10px 30px rgba(39, 26, 0, 0.14);
+  --edge: 24px;
+  --gallery-surface: #f7f4ed;
+  position: relative;
+  display: block;
+  height: 100svh;
+  min-height: 440px;
+  padding: 0 !important;
+  overflow: hidden;
+  overflow: clip;
+  background: #ece9dc;
+}
+.is-model .map-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.is-model .map-canvas::before {
+  display: none;
+}
+
+/* The stage */
+.model-stage {
+  --unit: var(--unit-wide);
+  --near: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: size;
+  background: linear-gradient(
+    to bottom,
+    var(--sky-top) 0,
+    var(--sky-horizon) 34%,
+    var(--sky-table) 78%
+  );
+  transition:
+    --sky-top 1.2s ease,
+    --sky-horizon 1.2s ease,
+    --sky-table 1.2s ease;
+}
+.model-stars {
+  position: absolute;
+  inset: 0 0 60%;
+  opacity: var(--stars);
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 31% 58%, #ffffffcc, transparent),
+    radial-gradient(1.5px 1.5px at 47% 16%, #fff6e0, transparent),
+    radial-gradient(1px 1px at 63% 44%, #ffffffb0, transparent),
+    radial-gradient(1.3px 1.3px at 78% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 91% 66%, #ffffffa0, transparent),
+    radial-gradient(1px 1px at 6% 78%, #ffffff90, transparent);
+  background-size: 290px 210px;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  transition: opacity 1.2s ease;
+}
+.model-ground {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.is-live .model-ground {
+  cursor: grab;
+}
+.is-live .model-ground:active {
+  cursor: grabbing;
+}
+.is-unavailable .model-ground {
+  touch-action: auto;
+}
+.model-ground:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -5px;
+}
+.is-dark .model-ground:focus-visible {
+  outline-color: #fff;
+}
+/* Exactly where the live overview will draw the same thing. */
+.model-still {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(2.2 * var(--unit));
+  max-width: none;
+  height: auto;
+  aspect-ratio: 2.2 / 1.3;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity 700ms ease 150ms;
+}
+.is-live .model-still {
+  opacity: 0;
+}
+.model-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.is-live .model-canvas {
+  opacity: 1;
+}
+
+/* Markers: a pin over each garden, on a stem that reaches the ground */
+.is-model .garden-marker {
+  left: calc(50% + var(--wx) * var(--unit));
+  top: calc(50% + var(--wy) * var(--unit));
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.is-model .is-live .garden-marker {
+  left: 0;
+  top: 0;
+  translate: var(--mx, 0) var(--my, 0);
+  will-change: translate;
+}
+.is-model .garden-marker[data-off]:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+.is-model .garden-marker::before {
+  top: 50%;
+  width: 2px;
+  height: var(--stem, 14px);
+  background: linear-gradient(to bottom, #fffdf4, #fffdf4aa);
+  transform: translateX(-50%);
+}
+.is-model .marker-aura {
+  display: none;
+}
+.is-model .marker-core {
+  width: 34px;
+  height: 34px;
+  border-width: 2px;
+  box-shadow: 0 4px 12px rgba(39, 26, 0, 0.34);
+}
+.is-model .marker-core svg {
+  width: 16px;
+  height: 16px;
+}
+.is-model .garden-marker.is-selected .marker-core {
+  outline: 3px solid var(--color-sun-gold);
+}
+.is-model .marker-label {
+  top: auto;
+  bottom: calc(100% + 4px);
+  z-index: 2;
+  padding: 9px 13px;
+  transform: translate(-50%, -4px);
+}
+/* Close to the ground every garden in sight says its name. */
+.is-model .is-live .garden-marker .marker-label {
+  opacity: var(--near);
+}
+.is-model .is-live .garden-marker:hover .marker-label,
+.is-model .is-live .garden-marker:focus-visible .marker-label {
+  opacity: 1;
+}
+.is-model
+  .garden-markers:has(.is-selected)
+  .garden-marker:not(.is-selected, :hover, :focus-visible)
+  .marker-label {
+  opacity: 0;
+}
+.is-model .garden-marker:hover {
+  z-index: 950 !important;
+}
+.is-model .marker-mark {
+  scale: 0.85;
+}
+.model-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.model-labels span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: calc(var(--mx, 0) - 50%) calc(var(--my, 0) - 100%);
+  opacity: 0;
+  color: #2a2013;
+  font: italic 500 15px/1.1 var(--font-davinci);
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px #fffaf0,
+    0 0 6px #fffaf0,
+    0 0 12px #fffaf0;
+}
+.is-dark .model-labels span {
+  color: #fff3dc;
+  text-shadow:
+    0 0 3px #10162e,
+    0 0 6px #10162e,
+    0 0 12px #10162e;
+}
+
+/* The title stands in the sky */
+.is-model .gallery-caption {
+  position: absolute;
+  top: 76px;
+  left: var(--edge);
+  z-index: 3;
+  width: auto;
+  color: var(--color-ink);
+  pointer-events: none;
+  transition:
+    opacity 420ms ease,
+    translate 420ms var(--ease-out),
+    color 1.2s ease;
+}
+.is-model .gallery-caption h1 {
+  max-width: none;
+  font-size: clamp(40px, min(4.4vw, 8vh), 76px);
+}
+.is-model .gallery-caption p {
+  margin-top: 8px;
+  color: inherit;
+  opacity: 0.82;
+}
+.is-model .gallery-seal {
+  display: none;
+}
+.is-model:has(.model-stage.is-dark) .gallery-caption {
+  color: #fff6e4;
+}
+.is-model[data-close] .gallery-caption,
+.is-model:has(.garden-directory:not([hidden])) .gallery-caption,
+.is-model:has(.garden-preview) .gallery-caption {
+  opacity: 0;
+  translate: 0 -14px;
+}
+
+/* Header, panels, footer: over the model, in one light glass */
+.is-model .map-header {
+  inset: 18px var(--edge) auto;
+  grid-template-columns: 44px minmax(120px, 340px) minmax(max-content, 1fr);
+}
+.is-model .map-header .brand-mark {
+  width: 44px;
+  height: 44px;
+}
+.is-model .header-actions {
+  justify-content: flex-end;
+}
+.is-model .header-actions .header-about {
+  display: grid;
+  place-items: center;
+  width: var(--gallery-control-size);
+  padding: 0;
+}
+.is-model .map-header .brand-mark,
+.is-model .search-shell,
+.is-model .header-actions > button,
+.is-model .header-actions .glass-button,
+.is-model .header-actions .scope-button,
+.is-model .language-switcher {
+  background: var(--glass) !important;
+  border-color: var(--glass-line) !important;
+}
+.is-model .garden-directory {
+  top: 78px;
+  left: var(--edge);
+  bottom: 24px;
+  z-index: 30;
+  box-shadow: var(--glass-shadow);
+}
+.is-model .garden-preview {
+  top: 78px;
+  right: var(--edge);
+  bottom: auto;
+  z-index: 30;
+  max-height: calc(100% - 78px - 24px);
+  box-shadow: 0 18px 50px rgba(39, 26, 0, 0.22);
+}
+.is-model .map-footer {
+  z-index: 6;
+  right: var(--edge);
+  left: auto;
+  bottom: 18px;
+}
+.is-model .map-footer .result-count {
+  display: none;
+}
+
+.model-legend,
+.model-nav,
+.model-dock,
+.model-tour,
+.model-note {
+  position: absolute;
+  z-index: 20;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(1.12);
+  -webkit-backdrop-filter: blur(20px) saturate(1.12);
+  color: var(--color-ink);
+}
+.model-legend {
+  left: var(--edge);
+  bottom: 18px;
+  width: 214px;
+  border-radius: 14px;
+}
+.is-model .model-legend .map-legend {
+  position: static;
+  display: block;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 12px 10px;
+  border: 0;
+  background: none !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.is-model .model-legend .legend-heading {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.is-model .model-legend .legend-heading svg {
+  display: none;
+}
+.is-model .model-legend ul {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.is-model .model-legend .legend-filter > span:nth-child(2) {
+  flex: 1;
+  text-align: left;
+}
+.is-model .model-legend .legend-filter {
+  width: 100%;
+  min-height: 29px;
+  padding: 2px 6px 2px 3px;
+}
+.is-model .model-legend .atlas-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.is-model:has(.garden-directory:not([hidden])) .model-legend {
+  display: none;
+}
+
+.model-nav {
+  right: var(--edge);
+  bottom: 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px;
+  border-radius: 14px;
+  transition: right 260ms var(--ease-out);
+}
+.is-model:has(.garden-preview) .model-nav {
+  right: calc(var(--edge) + 370px + 14px);
+}
+.model-nav button,
+.model-dock button,
+.model-tour button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: background 160ms ease;
+}
+.model-nav svg,
+.model-dock svg,
+.model-tour svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke-width: 1.75;
+}
+.model-nav button:hover:not(:disabled),
+.model-dock button:hover,
+.model-tour button:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+.model-nav button:disabled {
+  opacity: 0.4;
+}
+.model-dock button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(39, 26, 0, 0.16);
+}
+
+.model-dock {
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 2 * var(--edge));
+  padding: 5px;
+  border-radius: 16px;
+  transform: translateX(-50%);
+  transition: left 260ms var(--ease-out);
+}
+.model-dock > button {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.model-light-toggle {
+  display: none !important;
+}
+.model-light {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 10px 0 0;
+  border: 0;
+  border-right: 1px solid rgba(89, 88, 85, 0.2);
+}
+.model-light > p {
+  display: none;
+}
+.model-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.model-time > button {
+  padding: 0 12px 0 10px;
+}
+.model-time output {
+  min-width: 44px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.model-day {
+  position: relative;
+  width: clamp(150px, 17vw, 250px);
+  height: 44px;
+}
+.model-day input {
+  position: absolute;
+  inset: 9px 0 auto;
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(39, 26, 0, 0.22);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+.model-day input::after {
+  position: absolute;
+  inset: -14px 0;
+  content: '';
+}
+.model-day input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #fffdf4;
+  border-radius: 50%;
+  background: var(--color-sun-gold);
+  box-shadow: 0 2px 8px rgba(39, 26, 0, 0.4);
+  -webkit-appearance: none;
+}
+.model-day input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #fffdf4;
+  border-radius: 50%;
+  background: var(--color-sun-gold);
+  box-shadow: 0 2px 8px rgba(39, 26, 0, 0.4);
+}
+.model-day input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 5px;
+}
+.model-day span {
+  position: absolute;
+  bottom: 0;
+  color: var(--color-graphite);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.model-seasons {
+  display: flex;
+}
+.model-seasons button {
+  min-width: 40px;
+}
+
+.model-tour {
+  left: 50%;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px 10px;
+  width: min(560px, calc(100% - 2 * var(--edge)));
+  padding: 14px 12px 10px;
+  border-radius: 16px;
+  transform: translateX(-50%);
+}
+.model-tour small {
+  color: var(--color-graphite);
+  font-size: 13px;
+}
+.model-tour strong {
+  display: block;
+  margin: 2px 0 4px;
+  font: 400 26px/1.1 var(--font-davinci);
+  letter-spacing: -0.01em;
+}
+.model-tour p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.model-tour-actions {
+  grid-column: 2;
+  display: flex;
+  gap: 6px;
+  margin-left: -12px;
+}
+.model-tour-actions button {
+  padding: 0 12px;
+}
+.model-tour-actions button:first-child {
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.is-model:has(.model-tour) .model-legend {
+  display: none;
+}
+
+.model-note {
+  left: 50%;
+  top: 84px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(560px, calc(100% - 32px));
+  padding: 8px 8px 8px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  transform: translateX(-50%);
+}
+.model-note output {
+  margin: 0;
+}
+.model-note button {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #fff;
+}
+.model-note .model-note-close {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+}
+.model-note svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.model-note.is-loading {
+  top: auto;
+  bottom: 86px;
+  padding: 9px 16px;
+  animation: model-note-in 300ms ease 700ms both;
+}
+@keyframes model-note-in {
+  from {
+    opacity: 0;
+  }
+}
+.about-model {
+  padding-top: 16px;
+  border-top: 1px solid var(--gallery-line);
+}
+.about-model h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.about-model p {
+  margin: 4px 0 0;
+  color: var(--color-graphite);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.about-model small {
+  font-size: 12px;
+}
+.about-model + .offline-copy {
+  margin-top: 0;
+}
+
+/* Between the legend and the controls the dock needs its room. */
+@media (min-width: 721px) and (max-width: 1320px) {
+  .is-model .model-dock .model-light {
+    gap: 4px;
+  }
+  .is-model .model-time output,
+  .is-model .model-dock > button > span {
+    display: none;
+  }
+  .is-model .model-dock > button {
+    padding: 0;
+  }
+  .is-model .model-dock > .model-light-toggle > span {
+    display: inline;
+  }
+}
+@media (min-width: 721px) and (max-width: 1100px) {
+  .is-model .model-legend {
+    display: none;
+  }
+  .is-model .map-footer {
+    right: auto;
+    bottom: 80px;
+    left: var(--edge);
+  }
+}
+@media (max-width: 1200px) {
+  .is-model:has(.garden-preview) .model-nav {
+    right: calc(var(--edge) + 330px + 14px);
+  }
+}
+@media (min-width: 721px) and (max-width: 1500px) {
+  .is-model:has(.garden-preview) .model-dock {
+    left: calc((100% - 390px) / 2);
+  }
+  .is-model:has(.garden-preview) .model-legend,
+  .is-model:has(.garden-directory:not([hidden])):has(.garden-preview)
+    .model-dock {
+    display: none;
+  }
+}
+@media (max-height: 640px) {
+  .is-model .model-legend {
+    display: none;
+  }
+}
+/* Both panels fit beside each other only on a wide window. */
+@media (max-width: 1050px) {
+  .is-model:has(.garden-directory:not([hidden])) .model-dock,
+  .is-model:has(.garden-preview) .model-dock {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 0.9999) {
+  .model-stage {
+    --unit: var(--unit-tall);
+  }
+  .model-still {
+    width: calc(1.1 * var(--unit));
+    aspect-ratio: 1;
+  }
+  .is-model .garden-marker {
+    left: calc(50% + var(--tx) * var(--unit));
+    top: calc(50% + var(--ty) * var(--unit));
+  }
+}
+
+@media (min-width: 1051px) and (max-width: 1500px) {
+  .is-model:has(.garden-directory:not([hidden])) .model-dock {
+    left: calc((100% + 340px) / 2);
+  }
+}
+
+/* Phones */
+@media (max-width: 720px), (max-height: 500px) {
+  .map-experience.is-model {
+    --edge: 10px;
+    --atlas-band: 0px;
+    min-height: 0;
+    height: 100svh;
+  }
+  .map-experience.is-model .map-canvas {
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+  .map-experience.is-model .map-header {
+    inset: max(10px, env(safe-area-inset-top)) var(--edge) auto !important;
+  }
+  /* the sheet below already says the name, in larger letters */
+  .is-model .garden-marker.is-selected .marker-label {
+    opacity: 0 !important;
+  }
+  .is-model .marker-core {
+    width: 28px;
+    height: 28px;
+  }
+  .is-model .marker-core svg {
+    width: 14px;
+    height: 14px;
+  }
+  .is-model .garden-marker::before {
+    height: var(--stem, 8px);
+  }
+  .is-model .model-legend,
+  .model-turn,
+  .model-fullscreen {
+    display: none !important;
+  }
+  .map-experience.is-model .map-footer {
+    right: 0 !important;
+    left: 0 !important;
+    bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+    justify-content: center;
+  }
+  .is-model .map-footer > .footer-meta {
+    min-height: 24px;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .is-model:has(.model-stage.is-dark) .map-footer {
+    color: #fff6e4;
+  }
+  .model-nav {
+    right: auto;
+    left: 50%;
+    bottom: calc(102px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    transform: translateX(-50%);
+  }
+  .model-dock {
+    bottom: calc(38px + env(safe-area-inset-bottom));
+    padding: 4px;
+  }
+  .model-dock > button {
+    padding: 0 12px;
+  }
+  .model-light-toggle {
+    display: inline-flex !important;
+    font-variant-numeric: tabular-nums;
+  }
+  .model-light {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    display: none;
+    width: min(360px, calc(100vw - 20px));
+    padding: 12px;
+    border: 1px solid var(--glass-line);
+    border-radius: 16px;
+    background: rgba(250, 248, 243, 0.94);
+    box-shadow: var(--glass-shadow);
+    transform: translateX(-50%);
+  }
+  .model-light.is-open {
+    display: grid;
+  }
+  .model-time output {
+    display: none;
+  }
+  .model-day {
+    flex: 1;
+    width: auto;
+  }
+  .model-seasons {
+    justify-content: space-between;
+  }
+  .model-seasons button {
+    flex: 1;
+  }
+  .model-light > p {
+    display: block;
+    margin: 0;
+    color: var(--color-graphite);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .model-tour {
+    bottom: calc(34px + env(safe-area-inset-bottom));
+    width: calc(100% - 20px);
+    padding: 12px 6px 6px;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    gap: 2px 4px;
+  }
+  .model-tour button {
+    min-width: 40px;
+  }
+  .model-tour strong {
+    font-size: 21px;
+  }
+  .is-model .garden-preview,
+  .is-model .garden-directory {
+    top: auto;
+    bottom: 0;
+  }
+  .is-model:has(.garden-preview) .model-dock,
+  .is-model:has(.garden-preview) .model-nav,
+  .is-model:has(.garden-directory:not([hidden])) .model-dock,
+  .is-model:has(.garden-directory:not([hidden])) .model-nav,
+  .is-model:has(.model-tour) .model-nav,
+  .is-model:has(.model-light.is-open) .model-nav {
+    display: none;
+  }
+  .model-note {
+    top: calc(max(10px, env(safe-area-inset-top)) + 108px);
+    flex-wrap: wrap;
+    width: calc(100% - 20px);
+  }
+  .model-note.is-loading {
+    top: auto;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+  .model-note output {
+    flex: 1 0 60%;
+  }
+}
+/* Upright, the sky over the model has room for the title. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .map-experience.is-model .gallery-caption {
+    position: absolute !important;
+    top: calc(max(10px, env(safe-area-inset-top)) + 116px);
+    right: 0;
+    left: 0;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    clip-path: none;
+    text-align: center;
+  }
+  .map-experience.is-model .gallery-caption h1 {
+    font-family: var(--font-davinci);
+    font-size: clamp(36px, 11.5vw, 56px);
+  }
+  .is-model .gallery-caption p {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 720px) and (max-height: 640px) {
+  .map-experience.is-model .gallery-caption p {
+    display: none;
+  }
+}
+/* Held sideways: panels at the sides, everything else at the bottom. */
+@media (max-height: 500px) and (min-width: 721px) {
+  .map-experience.is-model .gallery-caption {
+    display: none;
+  }
+  .is-model .garden-preview,
+  .is-model .garden-directory {
+    top: 64px !important;
+  }
+  .model-nav {
+    right: var(--edge);
+    left: auto;
+    bottom: 12px;
+    transform: none;
+  }
+  .model-dock,
+  .model-tour {
+    bottom: 12px;
+  }
+  .is-model .map-footer {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-stage,
+  .model-stars,
+  .model-still,
+  .model-canvas,
+  .is-model .gallery-caption,
+  .model-nav,
+  .model-dock,
+  .model-note.is-loading {
+    animation: none;
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .map-experience.is-model {
+    --glass: #faf8f3;
+  }
+}
+/* The narrowest phones: the painted map keeps its picture, not its words. */
+@media (max-width: 385px) {
+  .is-model .model-dock > .model-to-drawing > span {
+    display: none;
+  }
+}

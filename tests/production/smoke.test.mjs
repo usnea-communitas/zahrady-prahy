@@ -60,6 +60,8 @@ await test('security headers, icons, sitemap and the share preview', async () =>
     '/robots.txt',
     '/sitemap.xml',
     '/sw.js',
+    '/model/overview-wide.webp',
+    '/model/prague-base.zpm',
   ]) {
     assert.equal((await fetch(new URL(path, site))).status, 200, `GET ${path}`);
   }

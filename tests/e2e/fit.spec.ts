@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { gardens } from '../../lib/gardens';
-import { openAtlas } from './atlas';
+import { openAtlas, openModel } from './atlas';
 
 /*
  * Every text fits (S-18): in both languages, on phones 320 to 430 px wide, a
@@ -82,7 +82,9 @@ async function overflowing(page: Page) {
       const element = node.parentElement;
       if (
         !element ||
-        element.closest('script, style, noscript, svg, .map-stage') ||
+        element.closest(
+          'script, style, noscript, svg, .map-stage, .model-stage',
+        ) ||
         !visible(element)
       )
         continue;
@@ -236,3 +238,40 @@ for (const [path, names] of [
     }
   });
 }
+
+const LIVE_VIEWPORTS = [
+  ...VIEWPORTS,
+  { name: '1024', width: 1024, height: 768 },
+  { name: '768', width: 768, height: 1024 },
+];
+for (const locale of ['en', 'cs'] as const)
+  // one at a time, each with its own time limit: software WebGL is slow
+  for (const { name, width, height } of LIVE_VIEWPORTS)
+    test(`every text around the live model fits (${locale}, ${name})`, async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(
+        browserName !== 'chromium',
+        'WebGL without a graphics card: Chromium only',
+      );
+      test.setTimeout(90_000);
+      await page.setViewportSize({ width, height });
+      await openModel(page, locale === 'cs' ? '/cs/' : '/', { live: true });
+      const found: string[] = [];
+      const look = async (state: string) =>
+        found.push(
+          ...(await overflowing(page)).map(
+            (text) => `${name} ${state}: ${text}`,
+          ),
+        );
+      const toggle = page.locator('.model-light-toggle');
+      const folds = await toggle.isVisible();
+      if (folds) await toggle.click();
+      await look('light');
+      if (folds) await toggle.click();
+      await page.locator('.model-fly').click();
+      await look('flight');
+      await page.locator('.model-tour-actions button').last().click();
+      expect(found).toEqual([]);
+    });

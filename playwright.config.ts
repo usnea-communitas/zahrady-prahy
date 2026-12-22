@@ -35,6 +35,15 @@ export default defineConfig({
       name: engine,
       use: {
         ...devices[DESKTOP[engine]],
+        // the 3D model without a graphics card (tests/e2e/model.spec.ts)
+        ...(engine === 'chromium'
+          ? {
+              launchOptions: {
+                executablePath: process.env.CHROMIUM_PATH || undefined,
+                args: ['--enable-unsafe-swiftshader'],
+              },
+            }
+          : {}),
         ...(engine === 'webkit' ? { reducedMotion: 'reduce' as const } : {}),
       },
     },

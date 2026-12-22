@@ -7,8 +7,8 @@ Maintainer workspace: if an untracked `STAV.md` exists in the repo root, read it
 
 ## What this is
 
-Zahrady Prahy (Gardens of Prague) is an illustrated, bilingual atlas of 13
-Prague community gardens: <https://zahrady-prahy.vercel.app>. English is the
+Zahrady Prahy (Gardens of Prague) is a bilingual atlas of 13 Prague community
+gardens, a 3D model of the city with a painted map beside it: <https://zahrady-prahy.vercel.app>. English is the
 default; Czech is complete and chosen with the CS/EN switcher. Code is MIT,
 the illustrations, maps and music are CC BY-NC-SA 4.0
 ([`LICENSE`](LICENSE), [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md)).
@@ -49,8 +49,8 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
 - `app/page.tsx`: the whole atlas; its two dialogs are in
   `components/atlas-dialogs.tsx`, which loads when a pointer or the focus
   reaches a button that opens one. Styles are layered `globals.css`,
-  `atlas.css`, `gallery.css`, then `mobile.css` (the phone layout) and `print.css`
-  (a garden on paper).
+  `atlas.css`, `gallery.css`, then `mobile.css` (the phone layout), `model.css`
+  (the 3D stage) and `print.css` (a garden on paper).
 - `lib/gardens.ts` (catalogue, search), `lib/garden-visits.ts` (visiting facts
   with sources), `lib/i18n.ts` (dictionary: `en` sets the shape, `cs` mirrors
   it).
@@ -60,8 +60,18 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
 - `lib/my-gardens.ts`: the visitor's own marks. `lib/offline.ts`, `src/sw.js`:
   the offline copy, registered only on the visitor's click;
   `scripts/build-static.mjs` fills in its file list and stops when its size no
-  longer matches the "about 3 MB" the dialog states.
-- `components/map/MapViewport.tsx` and `lib/map/viewport.ts`: pan, zoom,
+  longer matches the "about 4 MB" the dialog states.
+- `components/model/ModelStage.tsx`: the 3D view, the default. The static page
+  carries a still picture (`public/model/overview-*.webp`) and markers placed
+  by CSS from the same camera maths (`lib/model/camera.ts`), so nothing moves
+  when the live scene (`controller.ts`, `scene/`, three.js as a lazy chunk)
+  takes over, and the page works without it. After any change to the look of
+  the scene or the home camera run `node scripts/build-model-stills.mjs`.
+  Data come from `scripts/prague-model/`; see `docs/3d-model.md`. The choice
+  between the views is `zahrady.view` in localStorage; `zahrady.model` set to
+  `always` runs the live scene without a graphics card (tests do that through
+  `openModel`, while `openAtlas` opens the painted map).
+- The painted map: `components/map/MapViewport.tsx` and `lib/map/viewport.ts`: pan, zoom,
   pinch and the camera maths. `components/map/MapArt.tsx`: the illustration.
   A phone held upright shows it as high as the stage in three full-resolution
   strips (the side ones once they come into view or the map is touched), and
@@ -86,7 +96,7 @@ local build with `PROD_URL=http://127.0.0.1:4173/`.
   latin-ext fonts hold only Czech and Slovak letters; `src/fonts.css` says how
   to cut them, and `tests/fonts.test.mjs` fails when a text needs another
   letter. `tests/`: unit tests; `tests/e2e/`: smoke, layout, every text fits,
-  map picture, visit tools and accessibility tests.
+  the model, map picture, visit tools and accessibility tests.
 - Design work: the Impeccable skill (`.agents/skills/impeccable`,
   `.claude/skills/impeccable`) with its hooks, and `design/README.md`.
 
@@ -102,7 +112,10 @@ The ones most easily broken by accident:
   runtime scripts. There is no "Add a place"; "Why 13 gardens?" explains the
   scope, with no link to other garden maps.
 - Calm: nothing starts by itself, and motion can be paused.
-- Marker positions on the illustration are editorial, not geography; do not
+- In the model a garden stands at its real coordinates; its miniature may show
+  only features the atlas documents, and the labels that call it an enlarged
+  illustration stay.
+- Marker positions on the painted map are editorial, not geography; do not
   move them to fix a layout problem.
 - Both languages say the same thing.
 - Keyboard use, focus return, `aria-live` messages and the axe test stay

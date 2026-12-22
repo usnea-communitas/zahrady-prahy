@@ -1,8 +1,7 @@
 /**
  * The illustrated map and its phone versions (scripts/build-map-variants.mjs).
- * Used by the picture (components/map/MapArt.tsx), the camera
- * (components/map/MapViewport.tsx) and the preload hints in the head of every
- * page (src/entry-server.tsx), which must name exactly the same files.
+ * Used by the picture (components/map/MapArt.tsx) and the camera
+ * (components/map/MapViewport.tsx).
  */
 const ART = '/map/prague-storybook-vltava-v6';
 
@@ -12,8 +11,8 @@ export const MAP_ART_WIDTH = 1672;
 
 /**
  * The original and the strips also come in AVIF, two fifths and a fifth
- * smaller with nothing lost to the eye (Z-13). A <picture> offers the AVIF
- * first; a browser that cannot show it takes the WebP.
+ * smaller with nothing lost to the eye (Z-13). A browser that cannot show
+ * AVIF takes the WebP.
  */
 export const MAP_ART_FULL_AVIF = `${ART}-wide.avif`;
 
@@ -57,14 +56,8 @@ export const MAP_ART_PHONE_SIZES = 'calc((100vh - 114px) * 1.78)';
 export const MAP_ART_PLACEHOLDER = `${ART}-placeholder.webp`;
 
 /**
- * A one-pixel AVIF. What the page adds after it has loaded (the side strips,
- * the original laid over a zoomed copy) names one file, chosen by whether the
- * browser can show this: WebKit fetches the <img> of a <picture> added later
- * before it reads its <source>s, and would download both formats.
+ * A one-pixel AVIF: whether the browser can show it decides the format of the
+ * one file each image names (MapArt.tsx says why not a <picture>).
  */
 export const ONE_PIXEL_AVIF =
   'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAAB0AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAlbWRhdBIACgc4AAaQENBpMhAZQmMEwAA0AACQQMkcYIpq';
-
-/** A transparent pixel: what a picture shows where another one stands in. */
-export const MAP_ART_NONE =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
