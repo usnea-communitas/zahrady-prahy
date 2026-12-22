@@ -16,5 +16,5 @@ jobs:
           node scripts/serve-static.mjs &
           sleep 2
           DEBUG=pw:browser node diag/run.mjs 2>stderr.log
-          grep -iE "crash|assert|panic|signal|fatal|oom|MOZ_" stderr.log | sort | uniq -c | sort -rn | head -40
-          sudo dmesg | tail -30
+          grep -iE "crash|assert|panic|signal|fatal|oom|MOZ_" stderr.log | sort | uniq -c | sort -rn | head -60
+          sudo dmesg | grep -iE "firefox|oom|segv" | tail
