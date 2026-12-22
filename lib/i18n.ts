@@ -117,8 +117,8 @@ const en = {
     home: 'Zahrady Prahy, home',
     brand: 'Zahrady',
     brandSub: 'Prahy',
-    searchPlaceholder: 'Search a garden or district…',
-    searchLabel: 'Search a garden or district',
+    searchPlaceholder: 'Žižkov, dogs, compost…',
+    searchLabel: 'Search gardens, districts and everything known about them',
     clearSearch: 'Clear search',
     placesCount: (count: number) =>
       `${count} ${count === 1 ? 'place' : 'places'}`,
@@ -141,12 +141,13 @@ const en = {
     playing: 'The soundscape is playing.',
   },
   filterTray: {
-    title: 'Show places',
+    title: 'I am looking for',
+    kinds: 'Kind of place',
     clearAll: 'Clear all',
   },
   empty: {
     title: 'Nothing found.',
-    hint: 'Try another name or district.',
+    hint: 'Try another word: a district, dogs, compost, events…',
     reset: 'Clear search and filters',
   },
   preview: {
@@ -166,6 +167,9 @@ const en = {
     transport: 'Getting there',
     accessibility: 'Accessibility',
     participation: 'How to join in',
+    notPublished: 'Not published',
+    notPublishedText: (what: string) =>
+      `${what}: we did not find it in the listed sources. That does not mean closed or out of reach.`,
     disclaimer:
       'According to the listed sources. Check for changes before you go; the position on the drawing is approximate',
     disclaimerAlsoApprox: ' (so is the location)',
@@ -211,6 +215,10 @@ const en = {
     summary: (shown: number, total: number) => `${shown} of ${total} places`,
     noMatch: 'No place matches your selection. Try removing a filter.',
     footnote: 'Pick a place and plan your visit.',
+    places: 'On the model',
+    route: (count: number) => `Walk through the ${count} you want to visit`,
+    routeNote:
+      'Opens a route in Mapy.com. Where a garden’s location is approximate, so is the route.',
     marks: (been: number, want: number, total: number) =>
       been === total
         ? `You have visited all ${total} gardens.`
@@ -229,6 +237,20 @@ const en = {
     title: 'Open today',
     nextTitle: (day: string) => `Next open: ${day}`,
     now: 'now',
+    at: (time: string) => `at ${time}`,
+    /** The line under the title. */
+    openNow: (count: number) =>
+      `Open now: ${count} ${count === 1 ? 'garden' : 'gardens'}`,
+    openAt: (time: string, count: number) =>
+      `Open at ${time}: ${count} ${count === 1 ? 'garden' : 'gardens'}`,
+    opens: (time: string) => `Opens today at ${time}`,
+    freelyCount: (count: number) =>
+      `Freely open all year: ${count} ${count === 1 ? 'garden' : 'gardens'}`,
+    isOpen: 'open now',
+    isOpenAt: (time: string) => `open at ${time}`,
+    isFree: 'freely open',
+    skipped: (day: string) =>
+      `The schedule would give ${day} too, but around public holidays ask the garden first.`,
     openToday: 'Today',
     openNext: 'Next time',
     holiday:
@@ -294,6 +316,7 @@ const en = {
     toDrawing: 'Painted map: switch to it',
     toModel: 'Switch to the 3D model',
     showOnModel: 'Show on the model',
+    picture: 'Save this view as a postcard',
     light: 'Light and season',
     now: 'Now',
     nowTitle: 'The light over Prague at this moment',
@@ -305,7 +328,7 @@ const en = {
       winter: 'Winter',
     },
     lightNote:
-      'The sun stands where it really stands over Prague. The weather is not shown.',
+      'The sun stands where it really stands over Prague. A season means its colours, not today’s weather.',
     tour: 'Flight over the gardens',
     tourStart: 'Fly over the gardens',
     tourStop: (stop: number, total: number) => `${stop} of ${total}`,
@@ -384,8 +407,8 @@ const cs: Dictionary = {
     home: 'Zahrady Prahy, domů',
     brand: 'Zahrady',
     brandSub: 'Prahy',
-    searchPlaceholder: 'Hledat zahradu nebo čtvrť…',
-    searchLabel: 'Hledat zahradu nebo čtvrť',
+    searchPlaceholder: 'Žižkov, pes, kompost…',
+    searchLabel: 'Hledat v zahradách, čtvrtích a ve všem, co o nich víme',
     clearSearch: 'Vymazat hledání',
     placesCount: (count: number) =>
       `${count} ${plural(count, { one: 'místo', few: 'místa', many: 'míst' })}`,
@@ -410,12 +433,13 @@ const cs: Dictionary = {
     playing: 'Zvuková krajina hraje.',
   },
   filterTray: {
-    title: 'Ukázat místa',
+    title: 'Hledám',
+    kinds: 'Druh místa',
     clearAll: 'Zrušit vše',
   },
   empty: {
     title: 'Nic jsme nenašli.',
-    hint: 'Zkuste jiný název nebo čtvrť.',
+    hint: 'Zkuste jiné slovo: čtvrť, pes, kompost, akce…',
     reset: 'Zrušit hledání a filtry',
   },
   preview: {
@@ -435,6 +459,9 @@ const cs: Dictionary = {
     transport: 'Jak se tam dostat',
     accessibility: 'Přístupnost',
     participation: 'Jak se zapojit',
+    notPublished: 'Co zdroje neuvádějí',
+    notPublishedText: (what: string) =>
+      `${what}: v uvedených zdrojích jsme to nenašli. Neznamená to zavřeno ani nedostupné.`,
     disclaimer:
       'Podle uvedených zdrojů. Před cestou ověřte případné změny; poloha na kresbě je orientační',
     disclaimerAlsoApprox: ' (také přibližná)',
@@ -476,6 +503,11 @@ const cs: Dictionary = {
     summary: (shown: number, total: number) => `${shown} z ${total} míst`,
     noMatch: 'Žádné místo neodpovídá výběru. Zkuste ubrat některý filtr.',
     footnote: 'Vyberte místo a naplánujte si návštěvu.',
+    places: 'Na modelu',
+    route: (count: number) =>
+      `Projít pěšky ${count} ${plural(count, { one: 'zahradu', few: 'zahrady', many: 'zahrad' })}, které chci navštívit`,
+    routeNote:
+      'Otevře trasu na Mapy.com. Kde je poloha zahrady orientační, je i trasa.',
     marks: (been: number, want: number, total: number) =>
       been === total
         ? `Navštívili jste všech ${total} zahrad.`
@@ -493,6 +525,19 @@ const cs: Dictionary = {
     title: 'Dnes otevřeno',
     nextTitle: (day: string) => `Nejbližší otevřeno: ${day}`,
     now: 'právě teď',
+    at: (time: string) => `v ${time}`,
+    openNow: (count: number) =>
+      `Teď otevřeno: ${count} ${plural(count, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
+    openAt: (time: string, count: number) =>
+      `V ${time} otevřeno: ${count} ${plural(count, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
+    opens: (time: string) => `Dnes otevírá v ${time}`,
+    freelyCount: (count: number) =>
+      `Volně přístupné po celý rok: ${count} ${plural(count, { one: 'zahrada', few: 'zahrady', many: 'zahrad' })}`,
+    isOpen: 'teď otevřeno',
+    isOpenAt: (time: string) => `otevřeno v ${time}`,
+    isFree: 'volně přístupné',
+    skipped: (day: string) =>
+      `Podle rozvrhu by vyšlo i ${day}, ale kolem svátků se předem zeptejte v zahradě.`,
     openToday: 'Dnes',
     openNext: 'Nejblíže',
     holiday:
@@ -557,6 +602,7 @@ const cs: Dictionary = {
     toDrawing: 'Malovaná mapa: přepnout',
     toModel: 'Přepnout na 3D model',
     showOnModel: 'Ukázat na modelu',
+    picture: 'Uložit tento pohled jako pohlednici',
     light: 'Světlo a roční období',
     now: 'Teď',
     nowTitle: 'Světlo nad Prahou právě v tuto chvíli',
@@ -568,7 +614,7 @@ const cs: Dictionary = {
       winter: 'Zima',
     },
     lightNote:
-      'Slunce stojí tam, kde nad Prahou opravdu je. Počasí model neukazuje.',
+      'Slunce stojí tam, kde nad Prahou opravdu je. Období znamená barvy, ne dnešní počasí.',
     tour: 'Let nad zahradami',
     tourStart: 'Proletět zahrady',
     tourStop: (stop: number, total: number) => `${stop} z ${total}`,

@@ -23,7 +23,7 @@ A living model of Prague, with a storybook-style painted map beside it, in which
 ## Operating Context
 
 - Primarily desktop; a phone layout exists (`app/mobile.css`, fixes of 2026-09-23).
-- Map, diacritics-insensitive search in both languages, category filters, shareable `?zahrada=` links (`?garden=` accepted as an alias).
+- Map, search in every published fact in both languages (each result shows the sentence it was found in), filters that stand on a sourced sentence, categories, shareable `?zahrada=` links (`?garden=` accepted as an alias).
 - The soundscape starts only from the note button, never automatically.
 - Language: English by default, Czech via the CS/EN switcher in the header; the choice is remembered in the browser (`zahrady.lang`), nothing is sent anywhere.
 
@@ -35,7 +35,7 @@ A living model of Prague, with a storybook-style painted map beside it, in which
 - The model (since 2.0.0) uses real geography, open data and the real sun. Two things in it are not to scale and the interface says so: heights are 2.6 times higher and the garden miniatures are enlarged illustrations, composed only of features the atlas already documents. It never shows weather, because it does not know it.
 - The live scene is an enhancement: the page is complete as a still picture with working markers, without WebGL, with reduced motion and while the scene loads.
 - Garden positions on the painted map (`artPositions`) are editorial placements, not navigation. Links to a real map (Google Maps, Mapy.com) serve for the journey, and the nearest gardens are measured by real coordinates.
-- "Open today" repeats only regular hours that a source publishes (`lib/today.ts` mirrors `lib/garden-visits.ts`). A garden without hours is left out, never called closed; public holidays promise nothing.
+- "Open today" repeats only regular hours that a source publishes (`lib/today.ts` mirrors `lib/garden-visits.ts`). A garden without hours is left out, never called closed; public holidays promise nothing. The pins and the list repeat the same for this moment or the hour set on the slider.
 - What a visitor keeps stays in the browser: language, chosen map, postcard position, marks (want to visit, visited) and, only on request, an offline copy. Nothing is sent.
 - Keyboard navigation, focus return and `aria-live` announcements are implemented and must be preserved.
 

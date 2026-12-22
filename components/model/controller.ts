@@ -21,7 +21,8 @@ import {
   type Vec3,
 } from '@/lib/model/camera';
 import { MODEL_SIZE } from '@/lib/model/geo';
-import { landmarkLabels } from '@/lib/model/labels';
+import { declutter, type Box } from '@/lib/model/declutter';
+import { modelLabels } from '@/lib/model/labels';
 import type { SeasonId } from '@/lib/model/sun';
 import type { ModelScene, Quality } from './scene/scene';
 
@@ -113,6 +114,8 @@ export class StageController {
       this.wake();
     });
     this.sight.observe(stage);
+    // names are measured again in their own typeface
+    void document.fonts.ready.then(() => this.nameSizes.clear());
     const onVisibility = () => this.wake();
     document.addEventListener('visibilitychange', onVisibility);
     this.off.push(() =>
@@ -156,13 +159,12 @@ export class StageController {
       scene.setLight(STILL_LIGHT.moment, STILL_LIGHT.season, true);
       await scene.warm();
       if (this.closed) return;
-      const home = this.view;
-      scene.draw(home);
+      // a page of one garden opens with that garden, as its picture does
+      if (this.selected) this.view = this.aim(this.selected);
+      scene.draw(this.view);
       this.place();
       onState('live');
       if (this.wanted) this.setLight(this.wanted.moment, this.wanted.season);
-      // a page of one garden arrives there from above the city
-      if (this.selected) this.showSelected(false);
       this.wake();
       if (quality === 'full') {
         // without it (offline, say) the suburbs are only a little emptier
@@ -342,6 +344,29 @@ export class StageController {
   goHome() {
     this.flyTo(this.home());
   }
+  /** Flies to a place that is not a garden: a bridge, a park, a district. */
+  goTo({ x, z, view }: { x: number; z: number; view: number }) {
+    requestAnimationFrame(() => {
+      if (this.closed || !this.scene) return;
+      const free = this.free();
+      this.flyTo({
+        x,
+        z,
+        y: this.scene.groundAt(x, z),
+        distance: view * (this.layout === 'wide' ? 1 : 1.3),
+        yaw: -0.25,
+        pitch: basePitch(view, this.layout),
+        offsetX: free.x,
+        offsetY: free.y,
+      });
+    });
+  }
+  /** The stage as it is now, without the markers: null without the scene. */
+  picture() {
+    if (!this.scene) return null;
+    this.scene.draw(this.view);
+    return this.options.canvas;
+  }
   /** One stop of the guided flight. */
   visit(id: string) {
     this.circling = false;
@@ -505,7 +530,13 @@ export class StageController {
   private measure(now: number) {
     const cost = now - this.lastMeasured;
     this.lastMeasured = now;
-    if (cost > 2000) return;
+    // the river alone is drawn less often on purpose: only movement counts
+    const moving =
+      this.flight || this.held || this.glide || this.circling || this.lighting;
+    if (cost > 2000 || (!moving && cost < SLOW_FRAME)) {
+      this.costs = [];
+      return;
+    }
     this.costs.push(cost);
     const slow =
       this.costs.length >= 3 && this.costs.every((c) => c > SLOW_FRAME);
@@ -520,10 +551,10 @@ export class StageController {
       if (this.wanted)
         this.scene?.setLight(this.wanted.moment, this.wanted.season, true);
     }
-    if (this.costs.length < 24) return;
-    const middle = [...this.costs].sort((a, b) => a - b)[12];
+    if (this.costs.length < 16) return;
+    const middle = [...this.costs].sort((a, b) => a - b)[8];
     this.costs = [];
-    if (middle > 44 && this.ratio > 0.75) {
+    if (middle > 26 && this.ratio > 0.75) {
       this.ratio = Math.max(0.75, this.ratio * 0.75);
       this.scene?.resize(this.width, this.height, this.ratio);
       this.dirty = true;
@@ -547,6 +578,7 @@ export class StageController {
       };
     };
     const markers = this.options.markers();
+    const pins: Box[] = [];
     const near = clamp((9 - view.distance) / 5, 0, 1);
     for (const id in markers) {
       const element = markers[id];
@@ -568,19 +600,9 @@ export class StageController {
         id === this.selected ? 900 : 800 - Math.round(p.depth * 10),
       );
       element.toggleAttribute('data-off', off);
+      if (!off) pins.push({ x: p.x, y: p.y, width: 38, height: 38 });
     }
-    const labels = this.options.labels();
-    const shown =
-      clamp((30 - view.distance) / 6, 0, 1) *
-      clamp((view.distance - 1.4) / 1, 0, 1);
-    for (const { id, x, z, lift } of landmarkLabels) {
-      const element = labels[id];
-      if (!element) continue;
-      const p = at([x, this.scene.groundAt(x, z) + lift, z]);
-      element.style.setProperty('--mx', `${p.x.toFixed(1)}px`);
-      element.style.setProperty('--my', `${p.y.toFixed(1)}px`);
-      element.style.opacity = String(p.depth < 0.3 ? 0 : shown);
-    }
+    this.name(at, pins);
     const { stage } = this.options;
     stage.style.setProperty('--near', near.toFixed(2));
     // the title over the sky steps aside once the camera comes closer
@@ -591,6 +613,51 @@ export class StageController {
         view.distance < homeCamera(this.layout).distance * 0.72,
       );
   }
+  /** The names of places: as many as have room beside the gardens' pins. */
+  private readonly nameSizes = new Map<
+    HTMLElement,
+    { text: string; width: number; height: number }
+  >();
+  private name(
+    at: (point: Vec3) => { x: number; y: number; depth: number },
+    pins: readonly Box[],
+  ) {
+    const labels = this.options.labels();
+    const { distance } = this.view;
+    const { width, height } = this;
+    const elements = modelLabels.map(({ id }) => labels[id]);
+    const boxes = modelLabels.map(({ x, z, lift, from }, i): Box | null => {
+      const element = elements[i];
+      if (!element || distance > from) return null;
+      const p = at([x, this.scene!.groundAt(x, z) + lift, z]);
+      if (p.depth < 0.3 || p.x < 0 || p.x > width) return null;
+      if (p.y < 70 || p.y > height) return null;
+      let size = this.nameSizes.get(element);
+      const text = element.textContent ?? '';
+      if (size?.text !== text) {
+        size = {
+          text,
+          width: element.offsetWidth,
+          height: element.offsetHeight,
+        };
+        this.nameSizes.set(element, size);
+      }
+      element.style.setProperty('--mx', `${p.x.toFixed(1)}px`);
+      element.style.setProperty('--my', `${p.y.toFixed(1)}px`);
+      return {
+        x: p.x,
+        y: p.y - size.height / 2,
+        width: size.width,
+        height: size.height,
+      };
+    });
+    const room = declutter(
+      boxes,
+      pins,
+      elements.map((element) => element?.hasAttribute('data-on') ?? false),
+    );
+    room.forEach((on, i) => elements[i]?.toggleAttribute('data-on', on));
+  }
   private clearPlaces() {
     for (const element of Object.values(this.options.markers())) {
       if (!element) continue;
@@ -598,7 +665,7 @@ export class StageController {
       element.removeAttribute('data-off');
     }
     for (const element of Object.values(this.options.labels()))
-      if (element) element.style.opacity = '0';
+      element?.removeAttribute('data-on');
     this.options.stage.closest('main')?.removeAttribute('data-close');
   }
 

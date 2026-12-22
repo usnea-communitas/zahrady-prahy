@@ -13,12 +13,20 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import Image from '@/components/ui/image';
-import { OpeningNote, PastSeasonNote, TodayBoard } from '@/components/today';
+import {
+  OpeningNote,
+  OpenToday,
+  openWords,
+  PastSeasonNote,
+  TodayBoard,
+  usePragueClock,
+} from '@/components/today';
 import {
   ArrowRight,
   Bookmark,
   Box,
   List,
+  Info,
   Navigation,
   Share2,
   Flower2,
@@ -49,7 +57,11 @@ import { Input } from '@/components/ui/input';
 import { MapArt } from '@/components/map/MapArt';
 import { MapMotionLayer } from '@/components/map/MapMotionLayer';
 import { MapViewport } from '@/components/map/MapViewport';
-import { ModelStage } from '@/components/model/ModelStage';
+import {
+  ModelStage,
+  type ModelStageHandle,
+} from '@/components/model/ModelStage';
+import { placesMatching } from '@/lib/model/labels';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useLocale } from '@/components/i18n/LocaleProvider';
 import { registerGardenSearch } from '@/lib/webmcp';
@@ -72,19 +84,38 @@ import {
   mapyUrl,
   navigationUrl,
   nearestGardens,
+  resultAnswer,
   tagLabels,
   thumbnailUrl,
+  walkUrl,
+  type Garden,
   type GardenCategory,
   type FilterId,
 } from '@/lib/gardens';
 import {
   type GardenVisit,
+  type VisitFact,
   type VisitFactKey,
   visitCheckedAt,
   visitFacts,
 } from '@/lib/garden-visits';
 import { formatDate } from '@/lib/i18n';
-import { gardenPoint, homeCamera, project } from '@/lib/model/camera';
+import {
+  formatDay,
+  formatHours,
+  nextOpening,
+  schedules,
+  type Clock,
+} from '@/lib/today';
+import {
+  gardenCamera,
+  gardenPoint,
+  homeCamera,
+  markerLift,
+  project,
+  type CameraState,
+  type Layout,
+} from '@/lib/model/camera';
 import {
   countMarks,
   MY_GARDENS_KEY,
@@ -120,23 +151,28 @@ const gardenBounds = {
 
 /** Where the markers stand on the still picture of the model, in screen units
  * from the middle of the stage: on a wide one and on a tall one. */
-const modelPlaces = Object.fromEntries(
-  gardens.map(({ id }) => {
-    const [wide, tall] = (['wide', 'tall'] as const).map((layout) =>
-      project(homeCamera(layout), gardenPoint(id)),
-    );
-    return [
-      id,
-      {
-        '--wx': wide.x.toFixed(4),
-        '--wy': wide.y.toFixed(4),
-        '--tx': tall.x.toFixed(4),
-        '--ty': tall.y.toFixed(4),
-        zIndex: Math.round(500 + wide.y * 400),
-      } as CSSProperties,
-    ];
-  }),
-);
+const placesFrom = (camera: (layout: Layout) => CameraState, lift?: number) =>
+  Object.fromEntries(
+    gardens.map(({ id }) => {
+      const [wide, tall] = (['wide', 'tall'] as const).map((layout) =>
+        project(camera(layout), gardenPoint(id, lift)),
+      );
+      return [
+        id,
+        {
+          '--wx': wide.x.toFixed(4),
+          '--wy': wide.y.toFixed(4),
+          '--tx': tall.x.toFixed(4),
+          '--ty': tall.y.toFixed(4),
+          zIndex: Math.round(500 + wide.y * 400),
+        } as CSSProperties,
+      ];
+    }),
+  );
+const overviewPlaces = placesFrom(homeCamera);
+/** The same on the picture of one garden, where its pin hangs lower. */
+const closePlaces = (id: string) =>
+  placesFrom((layout) => gardenCamera(id, layout), markerLift(2.4));
 
 /** The 3D model or the painted map: the visitor's choice, kept in the browser. */
 type AtlasView = 'model' | 'drawing';
@@ -210,6 +246,73 @@ const visitFactLabels = {
   accessibility: 'accessibility',
   participation: 'participation',
 } as const satisfies Record<VisitFactKey, string>;
+
+/** Three questions whose missing answer needs no words of its own. */
+const plainGaps = new Set<VisitFactKey>([
+  'hours',
+  'transport',
+  'accessibility',
+]);
+const isPlainGap = (key: VisitFactKey, fact: VisitFact) =>
+  fact.state === 'not-found' && plainGaps.has(key);
+
+/** What the sources leave out, in one line instead of three. */
+function UnpublishedFacts({ visit }: { visit: GardenVisit }) {
+  const { t } = useLocale();
+  const missing = visitFacts(visit).filter(({ key, fact }) =>
+    isPlainGap(key, fact),
+  );
+  if (!missing.length) return null;
+  const what = missing
+    .map(({ key }) => t.preview[visitFactLabels[key]])
+    .map((label, i) => (i ? label.toLowerCase() : label))
+    .join(', ');
+  return (
+    <div className="visit-fact">
+      <dt>{t.preview.notPublished}</dt>
+      <dd data-state="not-found">{t.preview.notPublishedText(what)}</dd>
+    </div>
+  );
+}
+
+/** What somebody on the way needs first: is it open, where is the way in. */
+function GardenPractical({
+  garden,
+  clock,
+  planned,
+}: {
+  garden: Garden;
+  clock: Clock | null;
+  planned: string | null;
+}) {
+  const { locale, t } = useLocale();
+  const open = openWords(garden.id, clock, planned, t);
+  const next = clock && nextOpening(garden.id, clock);
+  const what = next && schedules[garden.id].what?.[locale];
+  const { entrance } = garden.visit;
+  if (!open && !next && !entrance) return null;
+  return (
+    <ul className="preview-practical">
+      {(open || next) && (
+        <li data-open={open?.state}>
+          <i aria-hidden="true" />
+          <span>
+            {open && <strong>{open.words}</strong>}
+            {open && next && ' · '}
+            {next &&
+              `${next.date === clock.date ? '' : `${formatDay(next.date, locale)}, `}${formatHours(next)}${what ? ` (${what})` : ''}`}
+          </span>
+        </li>
+      )}
+      {entrance && (
+        <li>
+          <MapPin aria-hidden="true" />
+          <span>{entrance.text[locale]}</span>
+        </li>
+      )}
+    </ul>
+  );
+}
 
 /** The atlas. `initialGardenId` is the garden of the page being built or
  * hydrated (`/zahrada/<id>/`), so its detail is already in the static HTML. */
@@ -285,6 +388,13 @@ export default function Home({
   );
   const [introInteractionMode, setIntroInteractionMode] =
     useState<IntroInteractionMode | null>(null);
+  /** The hour on the slider of the model: what will be open then. */
+  const [planned, setPlanned] = useState<string | null>(null);
+  const clock = usePragueClock(isModel ? planned : null);
+  const modelRef = useRef<ModelStageHandle>(null);
+  const [modelLive, setModelLive] = useState(false);
+  /** Without a signal a garden's own picture may be missing. */
+  const [closeUps, setCloseUps] = useState(true);
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [postcardSlotHeight, setPostcardSlotHeight] = useState<number | null>(
     null,
@@ -297,6 +407,16 @@ export default function Home({
     () => filterGardenCatalogue(query, navigation.filters, categoryFilter),
     [query, navigation.filters, categoryFilter],
   );
+
+  // a district, a park or a tower the live model can fly to
+  const places = useMemo(
+    () => (isModel && modelLive ? placesMatching(query) : []),
+    [isModel, modelLive, query],
+  );
+  const wanted = gardens
+    .map((garden) => garden.id)
+    .filter((id) => myGardens[id] === 'want');
+  const walk = walkUrl(wanted);
 
   const selectedGarden =
     filteredGardens.find((garden) => garden.id === selectedId) ?? null;
@@ -631,6 +751,10 @@ export default function Home({
     return () => observer.disconnect();
   }, [introMinimized, introGeometry]);
 
+  const onModelState = useCallback(
+    (state: string) => setModelLive(state === 'live'),
+    [],
+  );
   const getMarkers = useCallback(() => markerRefs.current, []);
   const showMap = useCallback(() => setMapLoaded(true), []);
 
@@ -988,6 +1112,10 @@ export default function Home({
     </fieldset>
   );
 
+  const modelPlaces =
+    selectedGarden && !modelLive && closeUps
+      ? closePlaces(selectedGarden.id)
+      : overviewPlaces;
   const gardenMarkers = (
     <fieldset className="garden-markers">
       <legend className="sr-only">{t.map.markersLegend}</legend>
@@ -996,10 +1124,12 @@ export default function Home({
         const position = garden.artPosition;
         const mark = myGardens[garden.id];
         const CategoryIcon = gardenCategoryIcons[garden.category];
+        const open = openWords(garden.id, clock, planned, t);
 
         return (
           <button
             key={garden.id}
+            data-open={open?.state}
             ref={(node) => {
               markerRefs.current[garden.id] = node;
             }}
@@ -1018,7 +1148,7 @@ export default function Home({
               garden.name,
               garden.district,
               categoryLabels[garden.category][locale],
-            )}${
+            )}${open ? `, ${open.words}` : ''}${
               mark
                 ? `, ${mark === 'been' ? t.map.markBeen : t.map.markWant}`
                 : ''
@@ -1142,6 +1272,14 @@ export default function Home({
         <div>
           <h1>{t.caption.title}</h1>
           <p>{t.caption.subtitle}</p>
+          <OpenToday
+            clock={clock}
+            planned={planned}
+            onOpen={() => {
+              resetFilters();
+              setListOpen(true);
+            }}
+          />
         </div>
         {!isModel && (
           <div
@@ -1269,7 +1407,7 @@ export default function Home({
               aria-label={t.caption.about}
               title={t.caption.about}
             >
-              <Leaf aria-hidden="true" />
+              <Info aria-hidden="true" />
             </button>
             {/* The instrumental soundscape contains no spoken word, so there is nothing to caption. */}
             {/* oxlint-disable-next-line jsx-a11y/media-has-caption */}
@@ -1359,11 +1497,36 @@ export default function Home({
               </button>
             );
           })}
-          {activeFilters.size > 0 && (
+          {/* the legend of the model, where the window has no room for it */}
+          <div className="filter-kinds">
+            <span className="filter-title">{t.filterTray.kinds}</span>
+            {gardenCategoryOrder.map((id) => {
+              const CategoryIcon = gardenCategoryIcons[id];
+              const isActive = categoryFilter === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={isActive ? 'is-active' : undefined}
+                  aria-pressed={isActive}
+                  tabIndex={filtersOpen ? 0 : -1}
+                  onClick={() =>
+                    updateNavigation({ category: isActive ? null : id })
+                  }
+                >
+                  <span className={`legend-symbol marker-${id}`}>
+                    <CategoryIcon aria-hidden="true" />
+                  </span>
+                  {categoryLabels[id][locale]}
+                </button>
+              );
+            })}
+          </div>
+          {(activeFilters.size > 0 || categoryFilter) && (
             <button
               className="clear-filters"
               type="button"
-              onClick={() => updateNavigation({ filters: [] })}
+              onClick={() => updateNavigation({ filters: [], category: null })}
               tabIndex={filtersOpen ? 0 : -1}
             >
               {t.filterTray.clearAll}
@@ -1401,8 +1564,39 @@ export default function Home({
               {t.directory.marks(marks.been, marks.want, gardens.length)}
             </p>
           )}
+          {walk && !query && (
+            <p className="directory-route">
+              <a href={walk} target="_blank" rel="noreferrer">
+                <ArrowAfterLastWord text={t.directory.route(wanted.length)} />
+              </a>
+              <small>{t.directory.routeNote}</small>
+            </p>
+          )}
+          {places.length > 0 && (
+            <div className="directory-places">
+              <strong>{t.directory.places}</strong>
+              {places.map((place) => (
+                <button
+                  key={place.id}
+                  type="button"
+                  onClick={() => {
+                    if (selectedGarden) selectGarden('');
+                    if (window.matchMedia('(max-width: 720px)').matches)
+                      setListOpen(false);
+                    modelRef.current?.goTo(place);
+                  }}
+                >
+                  <MapPin aria-hidden="true" /> {place.name[locale]}
+                </button>
+              ))}
+            </div>
+          )}
           {listOpen && !query && !categoryFilter && !activeFilters.size && (
-            <TodayBoard onSelect={selectGarden} />
+            <TodayBoard
+              clock={clock}
+              planned={planned}
+              onSelect={selectGarden}
+            />
           )}
           {(query || categoryFilter || activeFilters.size > 0) && (
             <button
@@ -1414,50 +1608,81 @@ export default function Home({
             </button>
           )}
           <ul>
-            {filteredGardens.map((garden) => (
-              <li key={garden.id}>
-                <a
-                  href={routePath({ locale, gardenId: garden.id })}
-                  aria-current={selectedId === garden.id ? 'page' : undefined}
-                  onClick={(event) => {
-                    if (!isPlainClick(event)) return;
-                    event.preventDefault();
-                    selectGarden(garden.id);
-                  }}
-                >
-                  <span className="directory-image">
-                    <Image
-                      src={thumbnailUrl(garden)}
-                      alt=""
-                      fill
-                      sizes="56px"
-                    />
-                  </span>
-                  <span>
-                    <strong lang="cs">{garden.name}</strong>
-                    <small>
-                      {garden.district} · {garden.area[locale]}
-                      {myGardens[garden.id] && (
-                        <>
-                          {' · '}
-                          {myGardens[garden.id] === 'been'
-                            ? t.map.markBeen
-                            : t.map.markWant}
-                        </>
+            {filteredGardens.map((garden) => {
+              const open = openWords(garden.id, clock, planned, t);
+              const answer = resultAnswer(
+                garden,
+                query,
+                navigation.filters,
+                locale,
+              );
+              return (
+                <li key={garden.id}>
+                  <a
+                    href={routePath({ locale, gardenId: garden.id })}
+                    aria-current={selectedId === garden.id ? 'page' : undefined}
+                    onClick={(event) => {
+                      if (!isPlainClick(event)) return;
+                      event.preventDefault();
+                      selectGarden(garden.id);
+                    }}
+                  >
+                    <span className="directory-image">
+                      <Image
+                        src={thumbnailUrl(garden)}
+                        alt=""
+                        fill
+                        sizes="56px"
+                      />
+                    </span>
+                    <span>
+                      <strong lang="cs">{garden.name}</strong>
+                      <small>
+                        {garden.district} · {garden.area[locale]}
+                        {myGardens[garden.id] && (
+                          <>
+                            {' · '}
+                            {myGardens[garden.id] === 'been'
+                              ? t.map.markBeen
+                              : t.map.markWant}
+                          </>
+                        )}
+                      </small>
+                      {open && (
+                        <small
+                          className="directory-open"
+                          data-open={open.state}
+                        >
+                          <i aria-hidden="true" /> {open.words}
+                        </small>
                       )}
-                    </small>
-                  </span>
-                  <ArrowRight />
-                </a>
-              </li>
-            ))}
+                      {answer && (
+                        <small className="directory-answer">
+                          {answer.before}
+                          {answer.found && <mark>{answer.found}</mark>}
+                          {answer.after}
+                        </small>
+                      )}
+                    </span>
+                    <ArrowRight />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
-          {filteredGardens.length === 0 && <p>{t.directory.noMatch}</p>}
+          {filteredGardens.length === 0 && places.length === 0 && (
+            <p>{t.directory.noMatch}</p>
+          )}
           <p className="directory-footnote">{t.directory.footnote}</p>
         </section>
 
         {isModel ? (
           <ModelStage
+            ref={modelRef}
+            onStateChange={onModelState}
+            closeUps={closeUps}
+            onCloseUpMissing={() => setCloseUps(false)}
+            onTimeChange={setPlanned}
             selectedId={selectedGarden?.id ?? ''}
             listOpen={listOpen}
             revealRequest={revealRequest}
@@ -1561,7 +1786,7 @@ export default function Home({
               : ''}
         </output>
 
-        {filteredGardens.length === 0 && (
+        {filteredGardens.length === 0 && places.length === 0 && (
           <output className="empty-state" aria-live="polite">
             <Sprout aria-hidden="true" />
             <strong>{t.empty.title}</strong>
@@ -1637,6 +1862,11 @@ export default function Home({
                 {locale !== 'cs' && selectedGarden.gloss && (
                   <p className="preview-gloss">{selectedGarden.gloss}</p>
                 )}
+                <GardenPractical
+                  garden={selectedGarden}
+                  clock={clock}
+                  planned={planned}
+                />
                 <button
                   type="button"
                   className="reveal-garden"
@@ -1679,21 +1909,24 @@ export default function Home({
                       </span>
                     </div>
                     <dl className="visit-facts">
-                      {visitFacts(selectedVisit).map(({ key, fact }) => (
-                        <div className="visit-fact" key={key}>
-                          <dt>{t.preview[visitFactLabels[key]]}</dt>
-                          <dd data-state={fact.state}>
-                            {fact.text[locale]}
-                            {fact.appliesTo && (
-                              <small>{fact.appliesTo[locale]}</small>
-                            )}
-                            <PastSeasonNote fact={fact} />
-                            {key === 'hours' && (
-                              <OpeningNote gardenId={selectedGarden.id} />
-                            )}
-                          </dd>
-                        </div>
-                      ))}
+                      {visitFacts(selectedVisit)
+                        .filter(({ key, fact }) => !isPlainGap(key, fact))
+                        .map(({ key, fact }) => (
+                          <div className="visit-fact" key={key}>
+                            <dt>{t.preview[visitFactLabels[key]]}</dt>
+                            <dd data-state={fact.state}>
+                              {fact.text[locale]}
+                              {fact.appliesTo && (
+                                <small>{fact.appliesTo[locale]}</small>
+                              )}
+                              <PastSeasonNote fact={fact} />
+                              {key === 'hours' && (
+                                <OpeningNote gardenId={selectedGarden.id} />
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                      <UnpublishedFacts visit={selectedVisit} />
                     </dl>
                     <p className="visit-disclaimer">
                       {isModel ? t.model.disclaimer : t.preview.disclaimer}

@@ -1,5 +1,6 @@
 /**
- * Draws the still pictures of the 3D model (public/model/overview-*.webp) with
+ * Draws the still pictures of the 3D model (public/model/overview-*.webp and
+ * gardens/*.webp) with
  * the live scene itself, so the two match to the pixel. Run it by hand after a
  * change to the model, its colours or the overview camera:
  *
@@ -35,8 +36,9 @@ try {
   const stills = await page.evaluate(async () => {
     const at = (path) => import(/* @vite-ignore */ path);
     const { ModelScene } = await at('/components/model/scene/scene.ts');
-    const { homeCamera } = await at('/lib/model/camera.ts');
-    const { MODEL_STILLS } = await at('/lib/model/still.ts');
+    const { gardenCamera, homeCamera } = await at('/lib/model/camera.ts');
+    const { gardenGround } = await at('/lib/model/places.generated.ts');
+    const { gardenStills, MODEL_STILLS } = await at('/lib/model/still.ts');
     const { STILL_LIGHT } = await at('/components/model/controller.ts');
     const canvas = document.createElement('canvas');
     const scene = new ModelScene(canvas, 'full');
@@ -44,19 +46,29 @@ try {
     await scene.loadDetail();
     scene.setLight(STILL_LIGHT.moment, STILL_LIGHT.season, true);
     const result = [];
-    for (const [layout, still] of Object.entries(MODEL_STILLS)) {
-      const unit = still.pixels / still.width;
-      scene.resize(still.pixels, still.height * unit, 2);
-      scene.draw(homeCamera(layout), unit);
-      result.push({ ...still, data: canvas.toDataURL('image/png') });
-    }
+    const take = (stills, camera) => {
+      for (const [layout, still] of Object.entries(stills)) {
+        const unit = still.pixels / still.width;
+        scene.resize(still.pixels, still.height * unit, 2);
+        scene.draw(camera(layout), unit);
+        result.push({ ...still, data: canvas.toDataURL('image/png') });
+      }
+    };
+    take(MODEL_STILLS, homeCamera);
+    for (const id in gardenGround)
+      take(gardenStills(id), (layout) => gardenCamera(id, layout));
     return result;
   });
-  await mkdir('public/model', { recursive: true });
+  await mkdir('public/model/gardens', { recursive: true });
   for (const { src, pixels, data } of stills) {
     const info = await sharp(Buffer.from(data.split(',')[1], 'base64'))
       .resize(pixels)
-      .webp({ quality: 62, alphaQuality: 80, effort: 6, smartSubsample: true })
+      .webp({
+        quality: src.includes('gardens') ? 48 : 62,
+        alphaQuality: 80,
+        effort: 6,
+        smartSubsample: true,
+      })
       .toFile(`public${src}`);
     console.log(`${src}: ${info.width} × ${info.height}, ${info.size} bytes`);
   }

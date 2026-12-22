@@ -19,7 +19,12 @@ import {
   pageTitle,
   shareImage,
 } from '@/lib/page-meta';
-import { MODEL_STILLS, TALL_STAGE, WIDE_STAGE } from '@/lib/model/still';
+import {
+  gardenStills,
+  MODEL_STILLS,
+  TALL_STAGE,
+  WIDE_STAGE,
+} from '@/lib/model/still';
 import { SITE_URL, allRoutes, routePath, type Route } from '@/lib/routes';
 import {
   GARDEN_VISIT_CHECKED_AT,
@@ -71,12 +76,13 @@ export function head(route: Route): string {
   const shareTitle = garden ? title : meta.shareTitle;
   const shareDescription = garden ? description : meta.shareDescription;
   const ogLocale = (locale: string) => (locale === 'cs' ? 'cs_CZ' : 'en_US');
+  const still = garden ? gardenStills(garden.id) : MODEL_STILLS;
   const tags = [
     // The title stands in the serif on every screen.
     `<link rel="preload" href="${SERIF_FONT}" as="font" type="font/woff2" crossorigin>`,
     // The still picture of the model is the largest one: the wide or the tall.
-    `<link rel="preload" as="image" type="image/webp" href="${MODEL_STILLS.wide.src}" media="${WIDE_STAGE}" fetchpriority="high">`,
-    `<link rel="preload" as="image" type="image/webp" href="${MODEL_STILLS.tall.src}" media="${TALL_STAGE}" fetchpriority="high">`,
+    `<link rel="preload" as="image" type="image/webp" href="${still.wide.src}" media="${WIDE_STAGE}" fetchpriority="high">`,
+    `<link rel="preload" as="image" type="image/webp" href="${still.tall.src}" media="${TALL_STAGE}" fetchpriority="high">`,
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
     `<link rel="canonical" href="${url}">`,

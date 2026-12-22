@@ -7,7 +7,11 @@ import {
   categoryLabels,
   matchesSearch,
   normalizeSearch,
+  filterGardenCatalogue,
   filterOptions,
+  resultAnswer,
+  shortestWalk,
+  walkUrl,
   navigationUrl,
   mapyUrl,
   distanceKm,
@@ -199,8 +203,8 @@ await test('search is accent-insensitive, case-insensitive and matches words in 
 await test('search understands Czech and English words alike', () => {
   const ids = (query) =>
     gardens.filter((garden) => matchesSearch(garden, query)).map((g) => g.id);
-  assert.deepEqual(ids('bezbariérové'), ['prales']);
-  assert.deepEqual(ids('wheelchair'), ['prales']);
+  assert.deepEqual(ids('bezbariérové'), ['prales', 'mecislavka']);
+  assert.deepEqual(ids('wheelchair'), ['prales', 'mecislavka']);
   assert.deepEqual(ids('Prague 7').sort(), ['metrofarm', 'prazelenina']);
   assert.deepEqual(ids('praha 7').sort(), ['metrofarm', 'prazelenina']);
   // A number is a whole number: Praha 3 is not Praha 13.
@@ -226,7 +230,69 @@ await test('search finds what the sources say about a place, never an admitted g
   assert.deepEqual(ids('hens'), ['metrofarm']);
   assert.deepEqual(ids('Kobylisy'), ['troja']);
   assert.deepEqual(ids('malesicka'), ['zizkovska-zahradka']);
-  assert.deepEqual(ids('step-free'), []);
+  // the two that a source calls step-free, not the many where none does
+  assert.deepEqual(ids('step-free'), ['prales', 'mecislavka']);
+});
+await test('search looks for words from their beginning and knows their relatives', () => {
+  const ids = (query) =>
+    gardens.filter((garden) => matchesSearch(garden, query)).map((g) => g.id);
+  // "current" is no "rent"
+  assert.deepEqual(ids('rent'), ['troja', 'mecislavka']);
+  assert.deepEqual(ids('pronájem'), ids('rent'));
+  assert.deepEqual(ids('dog'), ['mecislavka', 'prokopka', 'prazelenina']);
+  assert.deepEqual(ids('pes'), ids('dog'));
+  assert.deepEqual(ids('hřiště'), ['mecislavka']);
+  assert.deepEqual(ids('playground'), ids('hřiště'));
+  // Czech bends its words
+  assert.deepEqual(ids('jurta'), ['na-polske']);
+  assert.deepEqual(ids('koza'), ['metrofarm']);
+  assert.deepEqual(ids('záhonky'), ids('záhon'));
+});
+await test('every result says why it is there', () => {
+  const garden = (id) => gardens.find((item) => item.id === id);
+  // the name and the place are in the row already
+  assert.equal(resultAnswer(garden('troja'), 'troja', [], 'en'), null);
+  const dogs = resultAnswer(garden('prokopka'), 'dog', [], 'cs');
+  assert.equal(dogs.found, 'psi');
+  assert.match(dogs.before + dogs.found + dogs.after, /psi .* nesmějí/);
+  for (const { id, gardens: found } of filterOptions) {
+    for (const gardenId in found) {
+      for (const locale of locales)
+        assert.ok(
+          resultAnswer(garden(gardenId), '', [id], locale)?.found,
+          `${id}, ${gardenId}, ${locale}`,
+        );
+    }
+  }
+});
+await test('filters agree with what the garden pages say', () => {
+  const found = (id) =>
+    Object.keys(filterOptions.find((option) => option.id === id).gardens);
+  // a published fact on step-free access, and the filter for it
+  assert.deepEqual(
+    found('accessible').sort(),
+    gardens
+      .filter((garden) => garden.visit.accessibility.state === 'published')
+      .map((garden) => garden.id)
+      .sort(),
+  );
+  for (const [tag, id] of [
+    ['children', 'children'],
+    ['families', 'children'],
+    ['accessible', 'accessible'],
+    ['compost', 'compost'],
+    ['events', 'events'],
+    ['workshops', 'events'],
+  ])
+    for (const garden of gardens)
+      if (garden.tags.includes(tag))
+        assert.ok(found(id).includes(garden.id), `${garden.id} is ${tag}`);
+  // nobody is sent for a bed to a garden that does not say how to get one
+  for (const id of found('beds'))
+    assert.equal(
+      gardens.find((garden) => garden.id === id).visit.participation.state,
+      'published',
+    );
 });
 await test('the nearest gardens come from real coordinates, and an approximate place says so', () => {
   const garden = (id) => gardens.find((item) => item.id === id);
@@ -249,9 +315,7 @@ await test('the nearest gardens come from real coordinates, and an approximate p
 });
 await test('compost includes MetroFarm and courtyard does not include Vidimova', () => {
   const metrofarm = gardens.find((garden) => garden.id === 'metrofarm');
-  assert.ok(
-    filterOptions.find((filter) => filter.id === 'compost').matches(metrofarm),
-  );
+  assert.ok(filterGardenCatalogue('', ['compost'], null).includes(metrofarm));
   assert.equal(
     gardens.find((garden) => garden.id === 'vidimova').category,
     'community',
@@ -315,4 +379,19 @@ await test('boat corridor uses a stroked luminance mask rather than stroke insid
   assert.ok(layer.includes('<mask'));
   assert.ok(layer.includes('stroke="white"'));
   assert.ok(!layer.includes('<clipPath'));
+});
+
+await test('a walk through chosen gardens goes the short way round', () => {
+  assert.equal(walkUrl([]), null);
+  assert.equal(walkUrl(['troja']), null);
+  const pick = (ids) => gardens.filter((garden) => ids.includes(garden.id));
+  const walk = shortestWalk(pick(['kotlaska', 'metrofarm', 'troja']));
+  const order = walk.map((garden) => garden.id);
+  assert.equal(order[1], 'metrofarm');
+  const url = new URL(walkUrl(['kotlaska', 'metrofarm', 'troja']));
+  assert.equal(url.origin + url.pathname, 'https://mapy.com/fnc/v1/route');
+  // the longitude first, as Mapy.com documents it
+  assert.equal(url.searchParams.get('waypoints'), '14.4147114,50.1121511');
+  assert.equal(url.searchParams.get('routeType'), 'foot_fast');
+  assert.ok(gardens.length - 2 <= 15, 'Mapy.com takes fifteen stops');
 });

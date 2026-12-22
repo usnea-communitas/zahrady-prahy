@@ -1509,3 +1509,191 @@ body {
 .not-found nav a:hover {
   background: var(--color-vellum);
 }
+
+/* What is open: a line under the title, a dot on a marker and in the list. */
+.open-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 16px 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: var(--radius-buttons);
+  background: rgba(250, 248, 243, 0.86);
+  box-shadow: 0 6px 18px rgba(39, 26, 0, 0.12);
+  color: var(--color-ink);
+  font: 500 14px/1.2 var(--font-helvetica-now);
+  pointer-events: auto;
+}
+.open-today:hover {
+  background: #fff;
+}
+.open-today svg {
+  width: 15px;
+  height: 15px;
+}
+.open-today i,
+.directory-open i,
+.preview-practical i {
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #3f7a3a;
+  border-radius: 50%;
+}
+.open-today i,
+[data-open='now'] > i {
+  background: #3f7a3a;
+}
+.garden-marker[data-open='now'] .marker-core {
+  box-shadow:
+    0 0 0 3px #fffdf4,
+    0 0 0 6px #4c8c45,
+    0 4px 12px rgba(39, 26, 0, 0.34) !important;
+}
+.garden-directory li small.directory-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #2f5f2b;
+}
+.garden-directory li small.directory-answer {
+  color: var(--color-ink);
+  line-height: 1.45;
+}
+.directory-answer mark {
+  border-radius: 2px;
+  background: #f2cc75;
+  color: inherit;
+  box-shadow: 0 0 0 1px #f2cc75;
+}
+.directory-places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.directory-places strong {
+  width: 100%;
+  color: var(--color-graphite);
+  font: 500 12px/1.35 var(--font-helvetica-now);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.directory-places button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--gallery-line);
+  border-radius: var(--radius-buttons);
+  font-size: 14px;
+}
+.directory-places button:hover {
+  background: #fff;
+}
+.directory-places svg {
+  width: 15px;
+  height: 15px;
+}
+.directory-route {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.directory-route a {
+  text-decoration: underline;
+  text-decoration-color: rgba(89, 88, 85, 0.36);
+  text-underline-offset: 3px;
+}
+.directory-route .link-tail {
+  white-space: nowrap;
+}
+.directory-route svg {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+.directory-route small {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-graphite);
+  font-size: 12px;
+}
+
+/* First what somebody on the way needs. */
+.preview-practical {
+  display: grid;
+  gap: 7px;
+  margin: 4px 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.preview-practical li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+.preview-practical i {
+  justify-self: center;
+}
+.preview-practical li:not([data-open]) > i {
+  border-color: var(--color-graphite);
+}
+.preview-practical strong {
+  font-weight: 500;
+}
+.preview-practical svg {
+  width: 15px;
+  height: 15px;
+  align-self: start;
+  margin-top: 2px;
+}
+/* The way there stays in reach however far the text is read. */
+.garden-preview .preview-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-inline: calc(-1 * var(--preview-inset, 20px));
+  padding: 12px var(--preview-inset, 20px);
+  background: linear-gradient(
+    to top,
+    var(--color-bone, #f4f2ee) 82%,
+    transparent
+  );
+}
+
+/* The kinds of gardens join the filters where the legend has no room. */
+.filter-kinds {
+  display: none;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gallery-line);
+}
+.filter-kinds .legend-symbol {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-left: -4px;
+  box-shadow: none;
+}
+.filter-kinds .legend-symbol svg {
+  width: 12px;
+  height: 12px;
+}
+@media (max-width: 1100px), (max-height: 640px) {
+  .filter-kinds {
+    display: flex;
+  }
+}

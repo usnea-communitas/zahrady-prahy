@@ -62,6 +62,9 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** The model's picture of one garden, too large for the copy. */
+const CLOSE_UP = /^\/model\/gardens\//;
+
 /** The kept size of a picture the browser asked for in another one. */
 function standIn(path) {
   if (/^\/gardens\/.+-illustrated(-\d+)?\.webp$/.test(path))
@@ -102,6 +105,8 @@ async function file(request, path) {
   } catch (error) {
     const other = await cache.match(standIn(path));
     if (other) return other;
+    // the page then shows the picture of the whole city
+    if (CLOSE_UP.test(path)) return new Response(null, { status: 204 });
     throw error;
   }
 }
@@ -112,6 +117,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (request.mode === 'navigate')
     event.respondWith(page(request, url.pathname));
-  else if (FILES[url.pathname] || standIn(url.pathname))
+  else if (
+    FILES[url.pathname] ||
+    standIn(url.pathname) ||
+    CLOSE_UP.test(url.pathname)
+  )
     event.respondWith(file(request, url.pathname));
 });

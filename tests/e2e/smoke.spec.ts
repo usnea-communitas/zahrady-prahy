@@ -36,14 +36,13 @@ test('a shared link opens the garden with its sourced visiting facts', async ({
     'When to come',
     'Access',
     'Where',
-    'Getting there',
-    'Accessibility',
     'How to join in',
+    'Not published',
   ]);
   // a gap the sources leave is admitted, never filled
   await expect(
     detail.locator('.visit-fact dd[data-state="not-found"]').first(),
-  ).toContainText('We did not find');
+  ).toContainText('we did not find');
   await expect(detail.locator('.visit-sources a').first()).toHaveAttribute(
     'href',
     /^https:\/\//,
@@ -71,8 +70,8 @@ test('Czech is one switch away and is remembered', async ({ page }) => {
   await page.getByRole('link', { name: /Čeština/ }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
   await expect(
-    page.getByRole('textbox', { name: 'Hledat zahradu nebo čtvrť' }),
-  ).toHaveAttribute('placeholder', 'Hledat zahradu nebo čtvrť…');
+    page.getByRole('textbox', { name: /^Hledat v zahradách/ }),
+  ).toHaveAttribute('placeholder', 'Žižkov, pes, kompost…');
   await openAtlas(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
 });
@@ -83,7 +82,7 @@ test('a ?lang=cs link opens in Czech and the address follows the switcher', asyn
   await page.goto('/?lang=cs&zahrada=prales');
   await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
   await expect(
-    page.getByRole('textbox', { name: 'Hledat zahradu nebo čtvrť' }),
+    page.getByRole('textbox', { name: /^Hledat v zahradách/ }),
   ).toBeVisible();
   // The garden link and the language survive together, now as the address.
   await expect(page.locator('.garden-preview')).toBeVisible();

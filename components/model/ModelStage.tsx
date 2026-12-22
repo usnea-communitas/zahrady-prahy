@@ -14,6 +14,7 @@ import {
 } from 'react';
 import {
   Box,
+  Camera,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -39,9 +40,9 @@ import {
 import { useLocale } from '@/components/i18n/LocaleProvider';
 import { gardens } from '@/lib/gardens';
 import { screenUnitCss } from '@/lib/model/camera';
-import { landmarkLabels } from '@/lib/model/labels';
+import { modelLabels, type ModelLabel } from '@/lib/model/labels';
 import { dayStrip, skyAt } from '@/lib/model/sky';
-import { MODEL_STILLS, TALL_STAGE } from '@/lib/model/still';
+import { gardenStills, MODEL_STILLS, TALL_STAGE } from '@/lib/model/still';
 import {
   clockText,
   pragueClock,
@@ -55,6 +56,7 @@ import {
 } from '@/lib/model/sun';
 import { tourOrder } from '@/lib/model/tour';
 import { STILL_LIGHT, StageController, type StageState } from './controller';
+import { handOver, postcard } from './postcard';
 
 const seasonIcons = {
   spring: Flower2,
@@ -69,6 +71,7 @@ const ALWAYS_KEY = 'zahrady.model';
 /** How long the guided flight stays over one garden. */
 const STAY = 6500;
 
+export type Sky = ReturnType<typeof skyAt>;
 const stillSky = skyAt(sunPosition(STILL_LIGHT.moment).altitude);
 
 /** What may load by itself: nothing on a metered line, less on a phone. */
@@ -84,7 +87,11 @@ function deviceQuality() {
   return small ? ('light' as const) : ('full' as const);
 }
 
-export type ModelStageHandle = { startTour: () => void };
+export type ModelStageHandle = {
+  startTour: () => void;
+  /** Flies to a named place; only the live model can. */
+  goTo: (place: ModelLabel) => void;
+};
 type Props = {
   ref?: Ref<ModelStageHandle>;
   selectedId: string;
@@ -97,6 +104,12 @@ type Props = {
   onToggleFullscreen: () => void;
   onSelect: (id: string) => void;
   onDrawing: () => void;
+  /** Whether gardens have pictures of their own (an offline copy has none). */
+  closeUps: boolean;
+  onCloseUpMissing: () => void;
+  onStateChange: (state: StageState) => void;
+  /** The hour chosen on the slider in today's season, or null for now. */
+  onTimeChange: (time: string | null) => void;
   markers: () => Record<string, HTMLElement | null>;
   legend: ReactNode;
   children: ReactNode;
@@ -115,6 +128,10 @@ export function ModelStage({
   onToggleFullscreen,
   onSelect,
   onDrawing,
+  closeUps,
+  onCloseUpMissing,
+  onStateChange,
+  onTimeChange,
   markers,
   legend,
   children,
@@ -229,6 +246,14 @@ export function ModelStage({
     controllerRef.current?.makeRoom();
   }, [listOpen]);
 
+  // What is open follows the slider, as long as it stays in today's season.
+  const thisSeason = now && seasonOf(pragueClock(now).month);
+  const planned =
+    minutes === null || (season && season !== thisSeason) ? null : minutes;
+  useEffect(() => {
+    onTimeChange(planned === null ? null : clockText(planned).padStart(5, '0'));
+  }, [planned, onTimeChange]);
+
   // The guided flight: on to the next garden after a while, unless motion is
   // off; then the visitor steps through it.
   const steps = tourOrder.length;
@@ -260,16 +285,28 @@ export function ModelStage({
     setStop((current) => (current < 0 ? 0 : current));
     setTouring(true);
   }, [onSelect]);
-  useImperativeHandle(ref, () => ({ startTour }), [startTour]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      startTour,
+      goTo(place) {
+        endTour();
+        setStop(-1);
+        controllerRef.current?.goTo(place);
+      },
+    }),
+    [startTour, endTour],
+  );
+  useEffect(() => onStateChange(state), [state, onStateChange]);
   const leaveTour = useCallback(() => {
     endTour();
     setStop(-1);
     controllerRef.current?.goHome();
   }, [endTour]);
   const showsStop = stop >= 0 && !selectedId;
-  const stopGarden = showsStop
-    ? gardens.find((garden) => garden.id === tourOrder[stop])
-    : undefined;
+  const stopId = showsStop ? tourOrder[stop] : '';
+  const m = t.model;
+  const stopGarden = gardens.find((garden) => garden.id === stopId);
   useEffect(() => {
     if (!showsStop) return;
     const onKey = (event: KeyboardEvent) => {
@@ -292,15 +329,41 @@ export function ModelStage({
     setAttempt((count) => count + 1);
   }
 
+  async function takePicture() {
+    const model = controllerRef.current?.picture();
+    if (!model || !light) return;
+    const garden = gardens.find(({ id }) => id === (selectedId || stopId));
+    const words = {
+      title: t.caption.title,
+      place: garden?.name ?? '',
+      note: `${m.seasons[light.season]}, ${clockText(light.minutes)}`,
+      credit: `zahrady-prahy.vercel.app · ${t.footer.osm}`,
+    };
+    const blob = await postcard(model, light.sky, words);
+    if (blob) await handOver(blob, `${garden?.id ?? 'praha'}.jpg`);
+  }
+
   const sky = light && state === 'live' ? light.sky : stillSky;
   const live = state === 'live';
-  const m = t.model;
+  // without the live model a garden still shows itself, not the whole city
+  const [first] = useState(selectedId);
+  const pictured = live ? first : selectedId;
+  const still = pictured && closeUps ? gardenStills(pictured) : MODEL_STILLS;
+  const stillRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // it may have failed before the page came to life
+    const image = stillRef.current;
+    if (closeUps && pictured && image?.complete && !image.naturalWidth)
+      onCloseUpMissing();
+  }, [closeUps, onCloseUpMissing, pictured]);
 
   return (
     <>
       <div
         ref={stageRef}
-        className={`model-stage is-${state}${sky.dark ? ' is-dark' : ''}`}
+        className={`model-stage is-${state}${sky.dark ? ' is-dark' : ''}${
+          selectedId && (live || closeUps) ? ' shows-garden' : ''
+        }`}
         style={
           {
             '--sky-top': sky.top,
@@ -325,24 +388,30 @@ export function ModelStage({
             if (controllerRef.current?.key(event)) event.preventDefault();
           }}
         >
-          <picture>
+          {/* the live scene takes over from the picture it started with */}
+          <picture key={still.wide.src}>
             <source
               media={TALL_STAGE}
-              srcSet={MODEL_STILLS.tall.src}
-              width={MODEL_STILLS.tall.pixels}
-              height={MODEL_STILLS.tall.pixels}
+              srcSet={still.tall.src}
+              width={still.tall.pixels}
+              height={Math.round(
+                (still.tall.pixels * still.tall.height) / still.tall.width,
+              )}
             />
             <img
+              ref={stillRef}
               className="model-still"
-              src={MODEL_STILLS.wide.src}
+              src={still.wide.src}
               alt={m.alt}
-              width={MODEL_STILLS.wide.pixels}
+              width={still.wide.pixels}
               height={Math.round(
-                (MODEL_STILLS.wide.pixels * MODEL_STILLS.wide.height) /
-                  MODEL_STILLS.wide.width,
+                (still.wide.pixels * still.wide.height) / still.wide.width,
               )}
               fetchPriority="high"
               draggable={false}
+              onError={() => {
+                if (pictured) onCloseUpMissing();
+              }}
             />
           </picture>
           <canvas
@@ -352,9 +421,10 @@ export function ModelStage({
             aria-hidden="true"
           />
           <div className="model-labels" aria-hidden="true">
-            {landmarkLabels.map(({ id, name }) => (
+            {modelLabels.map(({ id, kind, name }) => (
               <span
                 key={id}
+                className={`is-${kind}`}
                 ref={(node) => {
                   labelRefs.current[id] = node;
                 }}
@@ -439,6 +509,17 @@ export function ModelStage({
               {motionPaused || reducedMotion ? <Play /> : <Pause />}
             </button>
           </>
+        )}
+        {live && (
+          <button
+            className="model-camera"
+            type="button"
+            onClick={takePicture}
+            aria-label={m.picture}
+            title={m.picture}
+          >
+            <Camera />
+          </button>
         )}
         <button
           className="model-fullscreen"

@@ -129,6 +129,7 @@ export class ModelScene {
       uHazeTo: { value: 60 },
       uLod: { value: new Vector4(0, 0, 0, 0) },
       uTreeShare: { value: 1 },
+      uTreeSize: { value: 1 },
       uShadow: { value: depth },
       uShadowMatrix: { value: new Matrix4() },
       uShadowTexel: { value: 1 / size },
@@ -389,7 +390,9 @@ export class ModelScene {
         const z = kilometres(houses.z[i], MODEL_SIZE.z);
         const length = houses.length[i] * 0.0008;
         const width = houses.width[i] * 0.0008;
-        if (this.taken(x, z, Math.min(0.04, length / 2))) continue;
+        // a large hall must not cut into the garden beside it
+        if (this.taken(x, z, Math.min(0.13, Math.hypot(length, width) * 0.42)))
+          continue;
         const flat = houses.turn[i] >> 7;
         const angle = ((houses.turn[i] & 127) / 128) * Math.PI;
         const height = (houses.height[i] / 2000) * HOUSE_GROWTH;
@@ -699,6 +702,7 @@ export class ModelScene {
       sun.x.toFixed(3),
       sun.y.toFixed(3),
       sun.z.toFixed(3),
+      this.uniforms.uTreeSize.value.toFixed(1),
     ].join();
     if (key === this.shadowKey) return;
     this.shadowKey = key;
@@ -784,6 +788,9 @@ export class ModelScene {
     camera.projectionMatrixInverse.copy(p).invert();
     this.uniforms.uHazeFrom.value = view.distance * 0.95 + 2;
     this.uniforms.uHazeTo.value = view.distance * 1.35 + 16;
+    // trees are drawn large, to be woods from afar; close by they shrink
+    this.uniforms.uTreeSize.value =
+      0.68 + 0.32 * Math.min(1, Math.max(0, (view.distance - 2.5) / 6));
     const pixel = 1 / (FOCAL * unit * this.ratio);
     this.shareTrees(camera.position, pixel);
     this.drawShadow(view);

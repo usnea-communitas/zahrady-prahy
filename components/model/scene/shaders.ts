@@ -14,7 +14,8 @@ uniform vec3 uSun, uSunColor, uSky, uGround, uHaze;
 uniform float uNight, uTime, uHazeFrom, uHazeTo;
 uniform vec4 uSeason; // spring, summer, autumn, winter
 uniform vec4 uLod; // the eye; the width of a pixel a kilometre away, or (below zero) everywhere
-uniform float uTreeShare; // how many of the trees are drawn from this far
+uniform float uTreeShare;
+uniform float uTreeSize; // how many of the trees are drawn from this far
 vec3 seasonal(vec3 a, vec3 b, vec3 c, vec3 d) {
   return a * uSeason.x + b * uSeason.y + c * uSeason.z + d * uSeason.w;
 }
@@ -119,17 +120,18 @@ void main() {
     mix(vec3(0.38, 0.47, 0.18), vec3(0.50, 0.40, 0.26), step(0.45, tone)),
     mix(vec3(0.56, 0.41, 0.17), vec3(0.30, 0.37, 0.14), step(0.45, tone)),
     mix(vec3(0.46, 0.33, 0.20), vec3(0.58, 0.46, 0.24), step(0.5, tone)),
-    mix(vec3(0.63, 0.67, 0.73), vec3(0.52, 0.53, 0.54), step(0.6, tone)));
+    mix(vec3(0.63, 0.67, 0.73), vec3(0.58, 0.60, 0.64), step(0.6, tone)));
   field *= 0.94 + 0.12 * tone;
 
   // from afar the streets take on the colour of the roofs above them
   float afar = smoothstep(5.0, 22.0, distance);
   vec3 town = mix(paper * 0.84, seasonal(vec3(0.44, 0.27, 0.18), vec3(0.45, 0.265, 0.175),
-    vec3(0.43, 0.25, 0.165), vec3(0.47, 0.34, 0.29)), 0.15 + 0.6 * afar);
+    vec3(0.43, 0.25, 0.165), vec3(0.53, 0.43, 0.39)), 0.15 + 0.6 * afar);
   vec3 color = mix(paper, town, smoothstep(0.05, 0.75, built));
   color = mix(color, meadow, park * 0.92);
   color = mix(color, field, farm);
-  color = mix(color, forest, wood);
+  // snow lies between the bare trees, which from afar melt into one tone
+  color = mix(color, mix(forest, vec3(0.44, 0.48, 0.54), uSeason.w * (0.35 + 0.4 * afar)), wood);
   color *= 0.97 + 0.06 * hash(floor(vWorld.xz * 160.0));
   float roadShown = smoothstep(0.12, 0.5, road);
   color = mix(color, seasonal(vec3(0.80, 0.74, 0.62), vec3(0.82, 0.75, 0.61),
@@ -143,7 +145,11 @@ void main() {
   color *= 1.0 - 0.17 * contour * (1.0 - water) * (1.0 - 0.7 * built);
 
   float open = 1.0 - 0.38 * smoothstep(0.1, 0.9, built);
+  // the low sun of winter draws long shadows: from afar they would be a blur
+  float hush = uSeason.w * afar * (1.0 - uNight);
+  n = normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.35 * hush));
   vec3 shaded = light(color, n, vWorld, open);
+  shaded = mix(shaded, color * (uSunColor * max(n.y * uSun.y, 0.0) * 0.8 + uSky), 0.45 * hush) * (1.0 + 0.22 * hush);
   // lamps along the streets: a warm ribbon close by, a glow from afar
   float core = smoothstep(0.35, 1.0, road);
   shaded += mix(vec3(1.0, 0.56, 0.24), vec3(1.0, 0.44, 0.12), afar) * uNight * core * core * mix(0.17, 0.95, afar);
@@ -300,7 +306,7 @@ void main() {
   p *= bump;
   vec3 stretch = mix(vec3(1.0, 1.12, 1.0), vec3(0.72 * (1.25 - p.y), 1.75, 0.72 * (1.25 - p.y)), evergreen);
   // from afar fewer trees stand for all of them, each a little larger
-  float size = more.x * inversesqrt(uTreeShare) * (1.0 - smoothstep(uTreeShare - 0.06, uTreeShare, more.z - 0.001));
+  float size = more.x * uTreeSize * inversesqrt(uTreeShare) * (1.0 - smoothstep(uTreeShare * 1.06 - 0.06, uTreeShare * 1.06, more.z));
   p *= stretch * mix(1.0, 0.72, bare) * size;
   p.y += size * 0.62;
   vWorld = place + p;

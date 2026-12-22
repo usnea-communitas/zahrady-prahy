@@ -26,6 +26,26 @@ test.describe('what is open, by the clock in Prague', () => {
     await expect(board.getByRole('link', { name: /Kotlaska/ })).toBeFocused();
   });
 
+  test('says under the title and in the list what is open now', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date('2027-01-12T11:00:00Z'));
+    await openAtlas(page);
+    const pill = page.locator('.open-today');
+    await expect(pill).toHaveText('Open now: 3 gardens');
+    await expect(
+      page.getByRole('button', { name: /^Komunitní centrum .*, open now$/ }),
+    ).toBeAttached();
+    await pill.click();
+    await expect(page.locator('.today-board')).toBeVisible();
+    await expect(
+      page.locator('.directory-open', { hasText: 'open now' }),
+    ).toHaveCount(2);
+    await expect(
+      page.locator('.directory-open', { hasText: 'freely open' }),
+    ).toHaveCount(1);
+  });
+
   test('after the last hour it names the next day, and holidays promise nothing', async ({
     page,
   }) => {
@@ -129,6 +149,22 @@ test('the atlas opens without a signal once the visitor saves it', async ({
     .toBeGreaterThan(0);
   await page.goto('/zahrada/prales/?q=beds');
   await expect(page.locator('.garden-preview h2')).toContainText('Prales');
+  // the close-ups of the model stay online; the whole city takes their place
+  const model = await context.newPage();
+  await model.addInitScript(() =>
+    localStorage.setItem('zahrady.view', 'model'),
+  );
+  await model.goto('/zahrada/prales/');
+  await expect
+    .poll(() =>
+      model
+        .locator('.model-still')
+        .evaluate((image: HTMLImageElement) =>
+          image.naturalWidth ? new URL(image.currentSrc).pathname : '',
+        ),
+    )
+    .toBe('/model/overview-wide.webp');
+  await model.close();
   expect(errors).toEqual([]);
 
   await context.setOffline(false);
@@ -146,4 +182,46 @@ test('the atlas opens without a signal once the visitor saves it', async ({
         (await navigator.serviceWorker.getRegistrations()).length,
     ),
   ).toBe(0);
+});
+
+test('a filter shows the sentence it stands on, and a search too', async ({
+  page,
+}) => {
+  await openAtlas(page, '/?filtry=accessible');
+  const rows = page.locator('#garden-list li:has(.directory-image)');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first().locator('mark')).toHaveText('step-free');
+  await page.goto('/?q=dog');
+  await expect(rows).toHaveCount(3);
+  await expect(
+    page.locator('.directory-answer', { hasText: 'no dogs' }),
+  ).toBeVisible();
+});
+
+test('two gardens to visit make a walk in Mapy.com', async ({ page }) => {
+  await openAtlas(page);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'zahrady.moje',
+      JSON.stringify({ troja: 'want', metrofarm: 'want' }),
+    ),
+  );
+  await openAtlas(page);
+  await page.getByRole('button', { name: 'Show the list' }).click();
+  await expect(
+    page.getByRole('link', { name: /Walk through the 2/ }),
+  ).toHaveAttribute('href', /mapy\.com\/fnc\/v1\/route/);
+});
+
+test('what no source publishes takes one line, and the way there is in reach', async ({
+  page,
+}) => {
+  await openAtlas(page, '/zahrada/troja/');
+  await expect(page.locator('.preview-practical')).toContainText('Na Farkách');
+  await expect(
+    page.locator('.visit-fact', { hasText: 'Not published' }),
+  ).toContainText('When to come, accessibility');
+  await expect(
+    page.getByRole('link', { name: /Google Maps/ }),
+  ).toBeInViewport();
 });

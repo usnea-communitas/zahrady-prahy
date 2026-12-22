@@ -11,7 +11,9 @@ import {
   project,
   screenUnit,
 } from '../lib/model/camera.ts';
+import { declutter } from '../lib/model/declutter.ts';
 import { MODEL_SIZE, toModel } from '../lib/model/geo.ts';
+import { modelLabels, placesMatching } from '../lib/model/labels.ts';
 import {
   bridges,
   gardenGround,
@@ -151,4 +153,44 @@ await test('the sky is dark at night only', () => {
   assert.equal(skyAt(-20).stars, 1);
   assert.equal(skyAt(40).dark, false);
   assert.equal(skyAt(40).stars, 0);
+});
+
+await test('every name on the model has a place on it and both languages', () => {
+  assert.equal(
+    new Set(modelLabels.map(({ id }) => id)).size,
+    modelLabels.length,
+  );
+  for (const { id, x, z, name, from, view } of modelLabels) {
+    assert.ok(Math.abs(x) < MODEL_SIZE.x / 2, id);
+    assert.ok(Math.abs(z) < MODEL_SIZE.z / 2, id);
+    assert.ok(name.cs && name.en, id);
+    assert.ok(from > view, `${id} hides its name when one flies there`);
+  }
+});
+
+await test('a search finds named places too, in either language', () => {
+  const ids = (query) => placesMatching(query).map(({ id }) => id);
+  assert.deepEqual(ids('vitkov'), ['vitkov']);
+  assert.deepEqual(ids('Karlův most'), ['charles-bridge']);
+  assert.deepEqual(ids('castle'), ['castle']);
+  assert.deepEqual(ids('Vltava'), ['vltava']);
+  assert.deepEqual(ids('pr'), []);
+  assert.deepEqual(ids(''), []);
+});
+
+await test('names give way to pins and to more important names', () => {
+  const box = (x, width = 40) => ({ x, y: 0, width, height: 14 });
+  const none = [false, false, false];
+  assert.deepEqual(declutter([box(0), box(20), box(100)], [], none), [
+    true,
+    false,
+    true,
+  ]);
+  assert.deepEqual(declutter([box(0), null], [box(10)], none), [false, false]);
+  // a name on the stage stays a little longer than it needs to appear
+  assert.deepEqual(declutter([box(0), box(45)], [], none), [true, false]);
+  assert.deepEqual(declutter([box(0), box(45)], [], [true, true]), [
+    true,
+    true,
+  ]);
 });

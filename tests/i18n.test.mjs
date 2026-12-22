@@ -39,7 +39,8 @@ await test('the Czech dictionary mirrors every English key with the same value k
   assert.deepEqual(leaves(dictionaries.cs), keys);
 });
 await test('no English string contains Czech diacritics except deliberate proper nouns', () => {
-  const allowed = new Set(['langName']);
+  // a district is searched for under its own name
+  const allowed = new Set(['langName', 'header.searchPlaceholder']);
   for (const key of leaves(dictionaries.en)) {
     if (allowed.has(key)) continue;
     const value = get(dictionaries.en, key);

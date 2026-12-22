@@ -41,10 +41,14 @@ fully available in Czech.
   placed editorially. Each garden has its own illustration, labelled as an artistic
   rendering. Links in every detail panel open the real coordinates in
   Google Maps or Mapy.com.
-- **Search that ignores diacritics**, in both languages: "liboza", "LIBÓZA",
-  "wheelchair" and "bezbariérové" all work, and words can come in any order.
-- **Category legend and feature filters** (for children, wheelchair accessible,
-  compost, events), and a plain list for anyone who prefers it to the map.
+- **Search in every published fact**, in both languages and without diacritics:
+  "liboza", "dog", "tram" and "bezbariérové" all work, each result shows the
+  sentence it was found in, and districts, parks and landmarks are found on the
+  model.
+- **Filters that show their reason** (a bed, joining in without one, children,
+  step-free access, events, compost), the kinds of gardens by colour, and a
+  plain list for anyone who prefers it to the map.
+- **A postcard** of the view in the model, made in the browser.
 - **Shareable links.** `?zahrada=liboza` opens a garden directly (`?garden=`
   is accepted as an alias); search, category and filters round-trip through
   the URL too.
@@ -54,12 +58,14 @@ fully available in Czech.
   separate fact with a source link and a check date. When a source does not
   say, the atlas admits it instead of guessing: _not found_ means "the
   sources do not say", never "closed", "out of reach" or "not accessible".
-- **Open today.** The list starts with the gardens whose sources publish
+- **Open now and today.** The map marks the gardens that are open at this
+  moment, or at the hour set on the slider, and the list starts with the gardens whose sources publish
   regular hours and that are open today, or on the next such day, by the clock
   in Prague. A garden without published hours is left out, never called closed,
   and public holidays promise nothing.
 - **Your own marks** ("Want to visit", "Visited") on the map and in the list,
-  and **the nearest other gardens** in every panel, as the crow flies.
+  a walking route through the ones you want to visit (in Mapy.com), and **the
+  nearest other gardens** in every panel, as the crow flies.
 - **Works without a signal if you ask it to.** "About the map" can save the
   whole atlas (about 4 MB, without the music) in your browser, and remove it
   again. A garden also prints as a clean page with its sources.
@@ -175,7 +181,9 @@ components/
   ui/                   shadcn/Base UI primitives
 lib/
   i18n.ts               Interface dictionary (en, cs), locale helpers, date formatting
-  gardens.ts            The garden catalogue, categories, tags, filters and search
+  gardens.ts            The gardens, their filters and the walk between them
+  garden-catalogue.ts   Kinds and tags with their names
+  garden-search.ts      Search in all published facts, with the sentence found
   garden-visits.ts      Visiting facts with sources and check dates, per garden
   today.ts              The published regular hours, compared with the clock in Prague
   my-gardens.ts         The visitor's own marks (localStorage)
@@ -187,7 +195,7 @@ lib/
   model/                Camera, sun, sky, tour and the places in the model
   map/                  Viewport maths, projection, river geometry, map picture files
 public/
-  model/                The model's data and its two still pictures (see docs/3d-model.md)
+  model/                The model's data and its still pictures (see docs/3d-model.md)
   map/, gardens/, audio/  Illustrations, sprites and the soundscape (see LICENSE-ASSETS.md)
 tests/                  Unit tests: catalogue, fonts, i18n, navigation, viewport
 tests/e2e/              Browser tests (Playwright): smoke, layout, every text fits, the model, map picture, visit tools, accessibility
@@ -232,7 +240,7 @@ The catalogue is plain TypeScript, so a correction is a small pull request.
    `node scripts/build-thumbnails.mjs` for its list thumbnail), an entry in
    `artPositions` (its editorial place on the drawing; the tests check that
    west-bank gardens stay west of the river) and real `lat`/`lon` for the
-   map link.
+   map link. Then run `node scripts/build-model-stills.mjs` for its pictures.
 
 Contributions of verified data are very welcome, including corrections of
 hours that have changed. Please include the source URL and the date you

@@ -45,11 +45,34 @@ scene is drawn at most thirty times a second, and after a minute without input i
 rests; the resolution adapts to the machine,
 and very slow machines get cuts instead of flights.
 
+What is smaller than about a dot on the screen is not drawn. Buildings are
+sorted by size in each square of the city, so leaving out the small ones means
+drawing a shorter list (`sparing` in `scene.ts`); woods thin out with distance
+and the trees that stay grow a little. The shadow map has a limit of its own,
+which does not change with zoom. The data are put on the graphics card in
+short steps, so that the page answers meanwhile. The resolution changes only
+while something moves.
+
+## Names
+
+`lib/model/labels.ts` lists the districts, waters, parks and landmarks with the
+distance from which each may appear. `lib/model/declutter.ts` then lets the
+more important name win wherever two meet, and pins and panels always win over
+names. The same list is what a search finds and the camera flies to.
+
+## A postcard
+
+`components/model/postcard.ts` draws the current view, its name, light and the
+credit of OpenStreetMap on a canvas in the browser and hands it to the system's
+sharing or to downloads.
+
 ## The still pictures
 
 `public/model/overview-wide.webp` and `-tall.webp` are photographs of the scene
 at its home camera, taken by `scripts/build-model-stills.mjs` after a build.
-They are what the static page shows. Take them again after changing the look of
+They are what the static page shows. `public/model/gardens/` holds the same pair
+for every garden, seen from its own camera, for its own page; they are not part
+of the offline copy, which shows the whole city instead. Take them again after changing the look of
 the scene, or the hand-over from picture to scene will be visible.
 
 ## Making the data again

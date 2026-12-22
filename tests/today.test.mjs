@@ -12,6 +12,7 @@ import {
   isUncertainDay,
   nextOpenDay,
   nextOpening,
+  openState,
   pragueClock,
   schedules,
 } from '../lib/today.ts';
@@ -108,4 +109,26 @@ await test("the visitor's marks toggle, and stored nonsense is dropped", () => {
   );
   for (const text of [null, '', 'x', '[]', 'null', '3'])
     assert.deepEqual(parseMyGardens(text, ids), {});
+});
+
+await test('a garden is open by its schedule, freely open, or unknown', () => {
+  const noon = at('2026-12-22T11:00:00Z');
+  assert.equal(openState('kotlaska', noon), 'now');
+  assert.equal(openState('prales', noon), 'now');
+  assert.equal(openState('mecislavka', noon), 'free');
+  assert.equal(openState('troja', noon), null);
+  // the lower part is closed in the evening, the upper is always open
+  assert.equal(openState('prales', { ...noon, time: '20:00' }), 'free');
+  // another hour of the same day, as the slider of the model asks
+  assert.equal(openState('kotlaska', { ...noon, time: '09:00' }), null);
+});
+
+await test('a day left out because of holidays is named', () => {
+  const metrofarm = nextOpening('metrofarm', at('2026-12-22T11:00:00Z'));
+  assert.equal(metrofarm.date, '2027-01-03');
+  assert.equal(metrofarm.skipped, '2026-12-27');
+  assert.equal(
+    nextOpening('kotlaska', at('2026-12-22T11:00:00Z')).skipped,
+    undefined,
+  );
 });
