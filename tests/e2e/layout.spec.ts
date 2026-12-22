@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { WEBKIT_WITHOUT_GPU, openAtlas } from './atlas';
+import { WEBKIT_WITHOUT_GPU, openAtlas, openModel } from './atlas';
 
 // Firefox has no mobile emulation; its phone pages keep their size and touch.
 const firefox = process.env.BROWSER === 'firefox';
@@ -171,27 +171,34 @@ test.describe('on a phone in portrait', () => {
       expect(shown.size).toBe(await page.locator('.garden-marker').count());
     });
 
-  test('the map stands where it will before the app script runs', async ({
+  test('the gardens stand where they will before the app script runs', async ({
     browser,
   }) => {
-    const planes: number[][] = [];
+    const places: number[][] = [];
     for (const app of [false, true]) {
       const page = await browser.newPage({
         viewport: { width: 390, height: 844 },
         isMobile: !firefox,
         hasTouch: true,
       });
-      if (!app)
+      if (app) await openModel(page);
+      else {
         await page.route('**/assets/hydrate-*.js', (route) => route.abort());
-      await page.goto('/');
-      await expect(page.locator('.map-plane')).toHaveClass(
-        app ? /is-placed/ : /^map-plane$/,
+        await page.goto('/');
+        await expect(page.locator('.model-stage')).toHaveClass(/is-still/);
+      }
+      places.push(
+        await page.locator('.model-still, .garden-marker').evaluateAll((all) =>
+          all.flatMap((element) => {
+            const { x, y, width } = element.getBoundingClientRect();
+            return [x, y, width].map(Math.round);
+          }),
+        ),
       );
-      const box = (await page.locator('.map-plane').boundingBox())!;
-      planes.push([box.x, box.y, box.width, box.height].map(Math.round));
       await page.close();
     }
-    expect(planes[0]).toEqual(planes[1]);
+    expect(places[0]).toHaveLength(14 * 3);
+    expect(places[0]).toEqual(places[1]);
   });
 });
 

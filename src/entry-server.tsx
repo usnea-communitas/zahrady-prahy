@@ -19,14 +19,7 @@ import {
   pageTitle,
   shareImage,
 } from '@/lib/page-meta';
-import {
-  MAP_ART_FIRST_STRIP,
-  MAP_ART_FULL_AVIF,
-  MAP_ART_PHONE_MEDIA,
-  MAP_ART_PHONE_SIZES,
-  MAP_ART_PHONE_SRCSET,
-  MAP_ART_PORTRAIT_PHONE,
-} from '@/lib/map/art';
+import { MODEL_STILLS, TALL_STAGE, WIDE_STAGE } from '@/lib/model/still';
 import { SITE_URL, allRoutes, routePath, type Route } from '@/lib/routes';
 import {
   GARDEN_VISIT_CHECKED_AT,
@@ -79,15 +72,11 @@ export function head(route: Route): string {
   const shareDescription = garden ? description : meta.shareDescription;
   const ogLocale = (locale: string) => (locale === 'cs' ? 'cs_CZ' : 'en_US');
   const tags = [
-    // Wide screens set the title in the serif; phones show it only in a
-    // garden's name, and src/main.tsx loads it there after the first paint.
-    `<link rel="preload" href="${SERIF_FONT}" as="font" type="font/woff2" crossorigin${garden ? '' : ' media="(min-width: 721px)"'}>`,
-    // The map is the largest picture: the one this screen will choose. The
-    // strips and the original in AVIF; a browser that cannot show AVIF skips
-    // these and takes the WebP when the page asks for it.
-    `<link rel="preload" as="image" type="image/avif" href="${MAP_ART_FIRST_STRIP.avif}" media="${MAP_ART_PORTRAIT_PHONE}" fetchpriority="high">`,
-    `<link rel="preload" as="image" imagesrcset="${MAP_ART_PHONE_SRCSET}" imagesizes="${MAP_ART_PHONE_SIZES}" media="${MAP_ART_PHONE_MEDIA} and (orientation: landscape)" fetchpriority="high">`,
-    `<link rel="preload" as="image" type="image/avif" href="${MAP_ART_FULL_AVIF}" media="not all and ${MAP_ART_PHONE_MEDIA}" fetchpriority="high">`,
+    // The title stands in the serif on every screen.
+    `<link rel="preload" href="${SERIF_FONT}" as="font" type="font/woff2" crossorigin>`,
+    // The still picture of the model is the largest one: the wide or the tall.
+    `<link rel="preload" as="image" type="image/webp" href="${MODEL_STILLS.wide.src}" media="${WIDE_STAGE}" fetchpriority="high">`,
+    `<link rel="preload" as="image" type="image/webp" href="${MODEL_STILLS.tall.src}" media="${TALL_STAGE}" fetchpriority="high">`,
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,
     `<link rel="canonical" href="${url}">`,

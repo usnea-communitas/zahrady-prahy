@@ -34,7 +34,7 @@
       ]
     },
     {
-      "source": "/(map|gardens|audio|og)/(.*)",
+      "source": "/(map|model|gardens|audio|og)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

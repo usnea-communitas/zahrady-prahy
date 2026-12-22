@@ -17,6 +17,7 @@ import { OpeningNote, PastSeasonNote, TodayBoard } from '@/components/today';
 import {
   ArrowRight,
   Bookmark,
+  Box,
   List,
   Navigation,
   Share2,
@@ -48,6 +49,7 @@ import { Input } from '@/components/ui/input';
 import { MapArt } from '@/components/map/MapArt';
 import { MapMotionLayer } from '@/components/map/MapMotionLayer';
 import { MapViewport } from '@/components/map/MapViewport';
+import { ModelStage } from '@/components/model/ModelStage';
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { useLocale } from '@/components/i18n/LocaleProvider';
 import { registerGardenSearch } from '@/lib/webmcp';
@@ -82,6 +84,7 @@ import {
   visitFacts,
 } from '@/lib/garden-visits';
 import { formatDate } from '@/lib/i18n';
+import { gardenPoint, homeCamera, project } from '@/lib/model/camera';
 import {
   countMarks,
   MY_GARDENS_KEY,
@@ -114,6 +117,30 @@ const gardenBounds = {
   top: Math.min(...gardens.map((garden) => garden.artPosition.y)),
   bottom: Math.max(...gardens.map((garden) => garden.artPosition.y)),
 };
+
+/** Where the markers stand on the still picture of the model, in screen units
+ * from the middle of the stage: on a wide one and on a tall one. */
+const modelPlaces = Object.fromEntries(
+  gardens.map(({ id }) => {
+    const [wide, tall] = (['wide', 'tall'] as const).map((layout) =>
+      project(homeCamera(layout), gardenPoint(id)),
+    );
+    return [
+      id,
+      {
+        '--wx': wide.x.toFixed(4),
+        '--wy': wide.y.toFixed(4),
+        '--tx': tall.x.toFixed(4),
+        '--ty': tall.y.toFixed(4),
+        zIndex: Math.round(500 + wide.y * 400),
+      } as CSSProperties,
+    ];
+  }),
+);
+
+/** The 3D model or the painted map: the visitor's choice, kept in the browser. */
+type AtlasView = 'model' | 'drawing';
+const VIEW_KEY = 'zahrady.view';
 
 type SoundState = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 type IntroInteractionMode = 'move' | 'resize';
@@ -224,6 +251,8 @@ export default function Home({
     () => new Set(navigation.filters),
     [navigation.filters],
   );
+  const [view, setView] = useState<AtlasView>('model');
+  const isModel = view === 'model';
   const [listOpen, setListOpen] = useState(false);
   const [shareStatus, setShareStatus] = useState<'copied' | 'fallback' | ''>(
     '',
@@ -315,6 +344,7 @@ export default function Home({
     // folded in a low window, where the map needs the height.
     let minimized = window.matchMedia(LOW_WINDOW).matches;
     try {
+      if (localStorage.getItem(VIEW_KEY) === 'drawing') setView('drawing');
       const saved = JSON.parse(
         localStorage.getItem(INTRO_STORAGE_KEY) ?? 'null',
       );
@@ -364,6 +394,23 @@ export default function Home({
       /* Storage can be unavailable. */
     }
   }, [introMinimized, introGeometry, preferencesReady]);
+
+  const chooseView = useCallback((next: AtlasView) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      /* Storage can be unavailable; the choice then lasts for this visit. */
+    }
+    // the button that was pressed is gone; the focus goes to its counterpart
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(
+          next === 'model' ? '.model-to-drawing' : '.to-model',
+        )
+        ?.focus({ preventScroll: true }),
+    );
+  }, []);
 
   const updateNavigation = useCallback(
     (patch: Partial<AtlasNavigation>, mode: 'push' | 'replace' = 'replace') => {
@@ -584,6 +631,7 @@ export default function Home({
     return () => observer.disconnect();
   }, [introMinimized, introGeometry]);
 
+  const getMarkers = useCallback(() => markerRefs.current, []);
   const showMap = useCallback(() => setMapLoaded(true), []);
 
   useEffect(() => {
@@ -893,6 +941,111 @@ export default function Home({
     }
   }
 
+  const categoryLegend = (
+    <fieldset className="map-legend intro-legend">
+      <legend className="sr-only">{t.intro.legendLabel}</legend>
+      <div className="legend-heading">
+        <Flower2 aria-hidden="true" />
+        <strong>{t.intro.legendTitle}</strong>
+      </div>
+      <ul>
+        {gardenCategoryOrder.map((categoryId) => {
+          const CategoryIcon = gardenCategoryIcons[categoryId];
+          const count = gardens.filter(
+            (garden) => garden.category === categoryId,
+          ).length;
+
+          return (
+            <li key={categoryId}>
+              <button
+                type="button"
+                className="legend-filter"
+                aria-pressed={categoryFilter === categoryId}
+                // read as "Community garden, 6 places", not "garden6"
+                aria-label={`${categoryLabels[categoryId][locale]}, ${t.header.placesCount(count)}`}
+                onClick={() =>
+                  updateNavigation({
+                    category: categoryFilter === categoryId ? null : categoryId,
+                  })
+                }
+              >
+                <span
+                  className={`legend-symbol marker-${categoryId}`}
+                  aria-hidden="true"
+                >
+                  <CategoryIcon />
+                </span>
+                <span>{categoryLabels[categoryId][locale]}</span>{' '}
+                <small>{count}</small>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="atlas-note">
+        {isModel ? t.model.legendNote : t.intro.note}
+      </p>
+    </fieldset>
+  );
+
+  const gardenMarkers = (
+    <fieldset className="garden-markers">
+      <legend className="sr-only">{t.map.markersLegend}</legend>
+      {filteredGardens.map((garden) => {
+        const isSelected = selectedId === garden.id;
+        const position = garden.artPosition;
+        const mark = myGardens[garden.id];
+        const CategoryIcon = gardenCategoryIcons[garden.category];
+
+        return (
+          <button
+            key={garden.id}
+            ref={(node) => {
+              markerRefs.current[garden.id] = node;
+            }}
+            type="button"
+            data-garden={garden.id}
+            className={`garden-marker marker-${garden.category}${
+              isSelected ? ' is-selected' : ''
+            }`}
+            style={
+              isModel
+                ? modelPlaces[garden.id]
+                : { left: `${position.x}%`, top: `${position.y}%` }
+            }
+            onClick={() => selectGarden(garden.id)}
+            aria-label={`${t.map.markerLabel(
+              garden.name,
+              garden.district,
+              categoryLabels[garden.category][locale],
+            )}${
+              mark
+                ? `, ${mark === 'been' ? t.map.markBeen : t.map.markWant}`
+                : ''
+            }`}
+            aria-pressed={isSelected}
+          >
+            <span className="marker-aura" aria-hidden="true" />
+            <span className="marker-core" aria-hidden="true">
+              <CategoryIcon />
+            </span>
+            {mark && (
+              <span className={`marker-mark is-${mark}`} aria-hidden="true">
+                {mark === 'been' ? <Check /> : <Bookmark />}
+              </span>
+            )}
+            <span className="marker-label">
+              <strong>{garden.name}</strong>{' '}
+              <small>
+                {garden.district} · {categoryLabels[garden.category][locale]}
+              </small>
+            </span>
+          </button>
+        );
+      })}
+    </fieldset>
+  );
+
   const introCard = (
     <aside
       className={`intro-card${introMinimized ? ' is-minimized' : ''}${
@@ -968,56 +1121,12 @@ export default function Home({
           <MoveDiagonal2 />
         </button>
       )}
-      {!introMinimized && (
-        <fieldset className="map-legend intro-legend">
-          <legend className="sr-only">{t.intro.legendLabel}</legend>
-          <div className="legend-heading">
-            <Flower2 aria-hidden="true" />
-            <strong>{t.intro.legendTitle}</strong>
-          </div>
-          <ul>
-            {gardenCategoryOrder.map((categoryId) => {
-              const CategoryIcon = gardenCategoryIcons[categoryId];
-              const count = gardens.filter(
-                (garden) => garden.category === categoryId,
-              ).length;
-
-              return (
-                <li key={categoryId}>
-                  <button
-                    type="button"
-                    className="legend-filter"
-                    aria-pressed={categoryFilter === categoryId}
-                    // read as "Community garden, 6 places", not "garden6"
-                    aria-label={`${categoryLabels[categoryId][locale]}, ${t.header.placesCount(count)}`}
-                    onClick={() =>
-                      updateNavigation({
-                        category:
-                          categoryFilter === categoryId ? null : categoryId,
-                      })
-                    }
-                  >
-                    <span
-                      className={`legend-symbol marker-${categoryId}`}
-                      aria-hidden="true"
-                    >
-                      <CategoryIcon />
-                    </span>
-                    <span>{categoryLabels[categoryId][locale]}</span>{' '}
-                    <small>{count}</small>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="atlas-note">{t.intro.note}</p>
-        </fieldset>
-      )}
+      {!introMinimized && categoryLegend}
     </aside>
   );
 
   return (
-    <main className="map-experience">
+    <main className={`map-experience${isModel ? ' is-model' : ''}`}>
       <a
         className="skip-link"
         href="#garden-list"
@@ -1034,14 +1143,16 @@ export default function Home({
           <h1>{t.caption.title}</h1>
           <p>{t.caption.subtitle}</p>
         </div>
-        <div
-          className="gallery-postcard-slot"
-          style={
-            postcardSlotHeight ? { minHeight: postcardSlotHeight } : undefined
-          }
-        >
-          {introCard}
-        </div>
+        {!isModel && (
+          <div
+            className="gallery-postcard-slot"
+            style={
+              postcardSlotHeight ? { minHeight: postcardSlotHeight } : undefined
+            }
+          >
+            {introCard}
+          </div>
+        )}
         <button
           className="gallery-seal"
           type="button"
@@ -1059,7 +1170,7 @@ export default function Home({
         className={`map-canvas${selectedGarden ? ' has-selection' : ''}${
           filtersOpen ? ' filters-open' : ''
         }${mapFullscreen ? ' is-map-fullscreen' : ''}`}
-        aria-label={t.map.canvasLabel}
+        aria-label={isModel ? t.model.canvasLabel : t.map.canvasLabel}
       >
         <header className="map-header">
           <a
@@ -1345,120 +1456,98 @@ export default function Home({
           <p className="directory-footnote">{t.directory.footnote}</p>
         </section>
 
-        <MapViewport
-          focusTarget={
-            selectedGarden
-              ? { id: selectedGarden.id, ...selectedGarden.artPosition }
-              : undefined
-          }
-          gardenBounds={gardenBounds}
-          revealRequest={revealRequest}
-          isFullscreen={mapFullscreen}
-          onToggleFullscreen={toggleMapFullscreen}
-          controls={
-            <button
-              className="motion-toggle"
-              type="button"
-              onClick={() => setMotionPaused((paused) => !paused)}
-              disabled={prefersReducedMotion}
-              aria-pressed={prefersReducedMotion ? undefined : isMotionPaused}
-              aria-label={
-                prefersReducedMotion
-                  ? t.footer.motionSystem
-                  : t.footer.motionPause
-              }
-              title={
-                prefersReducedMotion
-                  ? t.footer.motionSystemTitle
-                  : isMotionPaused
-                    ? t.footer.motionResume
-                    : t.footer.motionPause
-              }
-            >
-              {isMotionPaused ? <Play /> : <Pause />}
-            </button>
-          }
-        >
-          {!mapLoaded && (
-            // a 1.5 kB placeholder while the map loads
-            <img
-              className="map-art-placeholder"
-              src="/map/prague-storybook-vltava-v6-placeholder.webp"
-              alt=""
-              aria-hidden="true"
-            />
-          )}
-          <MapArt alt={t.map.artAlt} onReady={showMap} />
-          <div className="map-wash" aria-hidden="true" />
-          <div className="paper-grain" aria-hidden="true" />
-          <MapMotionLayer
-            paused={isMotionPaused}
-            quiet={Boolean(selectedGarden) || filtersOpen}
-            ready={mapLoaded}
-          />
-
-          <fieldset className="garden-markers">
-            <legend className="sr-only">{t.map.markersLegend}</legend>
-            {filteredGardens.map((garden) => {
-              const isSelected = selectedId === garden.id;
-              const position = garden.artPosition;
-              const mark = myGardens[garden.id];
-              const CategoryIcon = gardenCategoryIcons[garden.category];
-
-              return (
+        {isModel ? (
+          <ModelStage
+            selectedId={selectedGarden?.id ?? ''}
+            listOpen={listOpen}
+            revealRequest={revealRequest}
+            motionPaused={motionPaused}
+            onMotionPausedChange={setMotionPaused}
+            reducedMotion={prefersReducedMotion}
+            isFullscreen={mapFullscreen}
+            onToggleFullscreen={toggleMapFullscreen}
+            onSelect={selectGarden}
+            onDrawing={() => chooseView('drawing')}
+            markers={getMarkers}
+            legend={
+              <aside className="model-legend" aria-label={t.intro.legendLabel}>
+                {categoryLegend}
+              </aside>
+            }
+          >
+            {gardenMarkers}
+          </ModelStage>
+        ) : (
+          <MapViewport
+            focusTarget={
+              selectedGarden
+                ? { id: selectedGarden.id, ...selectedGarden.artPosition }
+                : undefined
+            }
+            gardenBounds={gardenBounds}
+            revealRequest={revealRequest}
+            isFullscreen={mapFullscreen}
+            onToggleFullscreen={toggleMapFullscreen}
+            controls={
+              <>
                 <button
-                  key={garden.id}
-                  ref={(node) => {
-                    markerRefs.current[garden.id] = node;
-                  }}
+                  className="motion-toggle"
                   type="button"
-                  className={`garden-marker marker-${garden.category}${
-                    isSelected ? ' is-selected' : ''
-                  }`}
-                  style={
-                    {
-                      left: `${position.x}%`,
-                      top: `${position.y}%`,
-                    } as CSSProperties
+                  onClick={() => setMotionPaused((paused) => !paused)}
+                  disabled={prefersReducedMotion}
+                  aria-pressed={
+                    prefersReducedMotion ? undefined : isMotionPaused
                   }
-                  onClick={() => selectGarden(garden.id)}
-                  aria-label={`${t.map.markerLabel(
-                    garden.name,
-                    garden.district,
-                    categoryLabels[garden.category][locale],
-                  )}${
-                    mark
-                      ? `, ${mark === 'been' ? t.map.markBeen : t.map.markWant}`
-                      : ''
-                  }`}
-                  aria-pressed={isSelected}
+                  aria-label={
+                    prefersReducedMotion
+                      ? t.footer.motionSystem
+                      : t.footer.motionPause
+                  }
+                  title={
+                    prefersReducedMotion
+                      ? t.footer.motionSystemTitle
+                      : isMotionPaused
+                        ? t.footer.motionResume
+                        : t.footer.motionPause
+                  }
                 >
-                  <span className="marker-aura" aria-hidden="true" />
-                  <span className="marker-core" aria-hidden="true">
-                    <CategoryIcon />
-                  </span>
-                  {mark && (
-                    <span
-                      className={`marker-mark is-${mark}`}
-                      aria-hidden="true"
-                    >
-                      {mark === 'been' ? <Check /> : <Bookmark />}
-                    </span>
-                  )}
-                  <span className="marker-label">
-                    <strong>{garden.name}</strong>{' '}
-                    <small>
-                      {garden.district} ·{' '}
-                      {categoryLabels[garden.category][locale]}
-                    </small>
-                  </span>
+                  {isMotionPaused ? <Play /> : <Pause />}
                 </button>
-              );
-            })}
-          </fieldset>
-        </MapViewport>
+                <button
+                  className="to-model"
+                  type="button"
+                  onClick={() => chooseView('model')}
+                  aria-label={t.model.toModel}
+                  title={t.model.toModel}
+                >
+                  <Box />
+                </button>
+              </>
+            }
+          >
+            {!mapLoaded && (
+              // a 1.5 kB placeholder while the map loads
+              <img
+                className="map-art-placeholder"
+                src="/map/prague-storybook-vltava-v6-placeholder.webp"
+                alt=""
+                aria-hidden="true"
+              />
+            )}
+            <MapArt alt={t.map.artAlt} onReady={showMap} />
+            <div className="map-wash" aria-hidden="true" />
+            <div className="paper-grain" aria-hidden="true" />
+            <MapMotionLayer
+              paused={isMotionPaused}
+              quiet={Boolean(selectedGarden) || filtersOpen}
+              ready={mapLoaded}
+            />
 
-        {!mapLoaded && (
+            {gardenMarkers}
+          </MapViewport>
+        )}
+
+        {!isModel && !mapLoaded && (
           <output className="map-loading">
             <LoaderCircle aria-hidden="true" /> {t.map.loading}
           </output>
@@ -1553,7 +1642,8 @@ export default function Home({
                   className="reveal-garden"
                   onClick={() => setRevealRequest((request) => request + 1)}
                 >
-                  <MapPin /> {t.preview.showOnMap}
+                  <MapPin />{' '}
+                  {isModel ? t.model.showOnModel : t.preview.showOnMap}
                 </button>
                 <p>{selectedGarden.description[locale]}</p>
                 <ul className="tag-list" aria-label={t.preview.tagsLabel}>
@@ -1606,7 +1696,7 @@ export default function Home({
                       ))}
                     </dl>
                     <p className="visit-disclaimer">
-                      {t.preview.disclaimer}
+                      {isModel ? t.model.disclaimer : t.preview.disclaimer}
                       {selectedGarden.locationStatus
                         ? t.preview.disclaimerAlsoApprox
                         : ''}

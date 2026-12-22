@@ -132,6 +132,13 @@ export default function AtlasDialogs({
               </span>
             </li>
           </ol>
+          <section className="about-model">
+            <h3>{t.model.canvasLabel}</h3>
+            <p>{t.model.about}</p>
+            <p>
+              <small>{t.model.credits}</small>
+            </p>
+          </section>
           <OfflineCopy />
         </DialogContent>
       </Dialog>

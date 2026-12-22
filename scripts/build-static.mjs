@@ -94,6 +94,7 @@ await rm('.ssr', { recursive: true, force: true });
 const LEFT_OUT = [
   /^\/(audio|og)\//,
   /^\/gardens\/.+-illustrated(-800)?\.webp$/,
+  /^\/model\/prague-detail\.zpm$/,
   /^\/map\/.+-(960|1280)\.webp$/,
   /^\/map\/.+-(wide|strip-\w+)\.webp$/,
   /\.(txt|xml|png)$/,
@@ -118,11 +119,11 @@ for (const entry of await readdir('dist', {
     ? gzipSync(bytes).length
     : bytes.length;
 }
-// The dialog tells the visitor "about 3 MB" (lib/i18n.ts, `offline.text`).
+// The dialog tells the visitor "about 4 MB" (lib/i18n.ts, `offline.text`).
 const keptMegabytes = keptBytes / 1e6;
-if (keptMegabytes < 2 || keptMegabytes > 3.5)
+if (keptMegabytes < 3 || keptMegabytes > 4.5)
   throw new Error(
-    `The offline copy is ${keptMegabytes.toFixed(1)} MB; the dialog says about 3 MB.`,
+    `The offline copy is ${keptMegabytes.toFixed(1)} MB; the dialog says about 4 MB.`,
   );
 const list = JSON.stringify(
   Object.fromEntries(Object.entries(kept).sort(([a], [b]) => (a < b ? -1 : 1))),
