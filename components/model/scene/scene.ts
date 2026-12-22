@@ -127,6 +127,8 @@ export class ModelScene {
       uTime: { value: 0 },
       uHazeFrom: { value: 30 },
       uHazeTo: { value: 60 },
+      uLod: { value: new Vector4(0, 0, 0, 0) },
+      uTreeShare: { value: 1 },
       uShadow: { value: depth },
       uShadowMatrix: { value: new Matrix4() },
       uShadowTexel: { value: 1 / size },
@@ -149,19 +151,19 @@ export class ModelScene {
     this.addTerrain({ water, land, roads, built });
     await pause();
     if (this.closed) return;
-    this.addHouses(base.houses);
+    await this.addHouses(base.houses);
     await pause();
     if (this.closed) return;
     this.addTrees(base.trees);
     await pause();
     if (this.closed) return;
-    this.addProps();
+    await this.addProps();
   }
   /** The smaller houses, for computers: they fill in the suburbs. */
   async loadDetail() {
     const houses = await loadDetail(this.abort.signal);
     if (this.closed) return;
-    this.addHouses(houses);
+    await this.addHouses(houses);
     this.shadowKey = '';
   }
   /** Compiles the shaders without holding up the page. */
@@ -354,9 +356,13 @@ export class ModelScene {
     return false;
   }
 
+  /** What is drawn in full only from close by: see `sparing`. */
+  private trees: Mesh[] = [];
+  private houses: { mesh: Mesh; sizes: Float32Array }[] = [];
+
   private houseShape?: BufferGeometry;
   private houseMaterial?: ShaderMaterial;
-  private addHouses(houses: Houses) {
+  private async addHouses(houses: Houses) {
     this.houseShape ??= houseShape();
     this.houseMaterial ??= this.material(
       shader.houseVertex,
@@ -364,13 +370,21 @@ export class ModelScene {
     );
     const each = 2000;
     const random = seeded(houses.count);
+    const sizeOf = (i: number) =>
+      (houses.length[i] + houses.width[i]) * 0.0008 +
+      (houses.height[i] / 2000) * HOUSE_GROWTH;
     for (let start = 0; start < houses.count; start += each) {
+      if (start && start % (each * 6) === 0) await pause();
+      if (this.closed) return;
       const end = Math.min(houses.count, start + each);
+      // the largest first, so that from afar the small ones can be left out
+      const order = Array.from({ length: end - start }, (_, k) => start + k);
+      order.sort((a, b) => sizeOf(b) - sizeOf(a));
       const place = new Float32Array((end - start) * 3);
       const dims = new Float32Array((end - start) * 4);
       const more = new Float32Array((end - start) * 4);
       let n = 0;
-      for (let i = start; i < end; i++) {
+      for (const i of order) {
         const x = kilometres(houses.x[i], MODEL_SIZE.x);
         const z = kilometres(houses.z[i], MODEL_SIZE.z);
         const length = houses.length[i] * 0.0008;
@@ -386,12 +400,16 @@ export class ModelScene {
         more.set([Math.cos(angle), Math.sin(angle), random(), flat], n * 4);
         n++;
       }
-      if (n)
-        this.addInstances(this.houseShape, this.houseMaterial, n, {
-          place: [place, 3],
-          dims: [dims, 4],
-          more: [more, 4],
-        });
+      if (!n) continue;
+      const mesh = this.addInstances(this.houseShape, this.houseMaterial, n, {
+        place: [place, 3],
+        dims: [dims, 4],
+        more: [more, 4],
+      });
+      const sizes = new Float32Array(n);
+      for (let i = 0; i < n; i++)
+        sizes[i] = dims[i * 4] + dims[i * 4 + 1] + dims[i * 4 + 2];
+      this.houses.push({ mesh, sizes });
     }
   }
 
@@ -440,16 +458,22 @@ export class ModelScene {
     for (const list of crowns.values()) {
       const count = list.length / 4;
       const place = new Float32Array(count * 3);
-      const more = new Float32Array(count * 2);
+      const more = new Float32Array(count * 3);
       for (let i = 0; i < count; i++) {
         const [x, z, size, chance] = list.slice(i * 4, i * 4 + 4);
         place.set([x, this.terrain.at(x, z), z], i * 3);
-        more.set([size, chance], i * 2);
+        // the crowns lie in a random order, so any first part is even
+        more.set([size, chance, i / count], i * 3);
       }
-      this.addInstances(shape, material, count, {
+      const mesh = this.addInstances(shape, material, count, {
         place: [place, 3],
-        more: [more, 2],
+        more: [more, 3],
       });
+      mesh.onBeforeRender = (_, __, ___, ____, used) => {
+        this.uniforms.uTreeShare.value = mesh.userData.share;
+        (used as ShaderMaterial).uniformsNeedUpdate = true;
+      };
+      this.trees.push(mesh);
     }
   }
 
@@ -488,7 +512,7 @@ export class ModelScene {
     return this.add(geometry, material);
   }
 
-  private addProps() {
+  private async addProps() {
     const material = this.material(
       shader.propVertex,
       shader.propFragment,
@@ -497,6 +521,8 @@ export class ModelScene {
     );
     this.add(buildLandmarks(this.terrain.at), material);
     for (const id of miniatureIds) {
+      await pause();
+      if (this.closed) return;
       const [x, metres, z] = gardenGround[id];
       const mesh = this.add(buildMiniature(id), material);
       const size = MINIATURE_RADIUS / PLOT;
@@ -616,6 +642,44 @@ export class ModelScene {
     return left >= 0.01;
   }
 
+  /**
+   * Leaves out what would be smaller than a pixel: from afar most houses, and
+   * a part of the trees, whose neighbours grow a little instead. The shaders
+   * make the same cut softly, so nothing jumps. `pixel` is the width of a
+   * pixel a kilometre from the eye, or, below zero, everywhere (a shadow).
+   */
+  private sparing(eye: Vector3, pixel: number) {
+    (this.uniforms.uLod.value as Vector4).set(eye.x, eye.y, eye.z, pixel);
+    for (const { mesh, sizes } of this.houses) {
+      const { boundingSphere } = mesh.geometry;
+      const near = Math.max(
+        0,
+        eye.distanceTo(boundingSphere!.center) - boundingSphere!.radius,
+      );
+      const least = shader.HOUSE_GONE * (pixel < 0 ? -pixel : pixel * near);
+      let [low, high] = [0, sizes.length];
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (sizes[middle] > least) low = middle + 1;
+        else high = middle;
+      }
+      (mesh.geometry as InstancedBufferGeometry).instanceCount = low;
+      mesh.visible = low > 0;
+    }
+  }
+  private shareTrees(eye: Vector3, pixel: number) {
+    for (const mesh of this.trees) {
+      const geometry = mesh.geometry as InstancedBufferGeometry;
+      const { center, radius } = geometry.boundingSphere!;
+      const near = Math.max(0.5, eye.distanceTo(center) - radius * 0.6);
+      const share = Math.min(1, Math.max(0.2, 0.05 / (pixel * near) / 12));
+      mesh.userData.share = share;
+      geometry.instanceCount = Math.ceil(
+        geometry.getAttribute('place').count * share,
+      );
+    }
+  }
+
   /** One shadow map for what is on the stage, redrawn only when needed. */
   private drawShadow(view: CameraState) {
     const reach = Math.min(12.4, Math.max(1.5, view.distance * 0.62));
@@ -671,6 +735,7 @@ export class ModelScene {
       }
     });
     hidden.forEach((mesh) => (mesh.visible = false));
+    this.sparing(camera.position, (-2 * size) / this.shadowTarget.width);
     this.uniforms.uShadow.value = null;
     this.renderer.setRenderTarget(this.shadowTarget);
     this.renderer.clear();
@@ -719,7 +784,10 @@ export class ModelScene {
     camera.projectionMatrixInverse.copy(p).invert();
     this.uniforms.uHazeFrom.value = view.distance * 0.95 + 2;
     this.uniforms.uHazeTo.value = view.distance * 1.35 + 16;
+    const pixel = 1 / (FOCAL * unit * this.ratio);
+    this.shareTrees(camera.position, pixel);
     this.drawShadow(view);
+    this.sparing(camera.position, pixel);
     this.renderer.render(this.scene, camera);
   }
 

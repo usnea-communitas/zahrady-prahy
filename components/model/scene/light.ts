@@ -117,7 +117,7 @@ export function lightAt(moment: Date, season: SeasonId): LightState {
   // snow throws the light of the sky and the sun back into the shadows, which
   // are then lighter and less blue
   const snowy = season === 'winter' && !isNight;
-  const snow = snowy ? 1.55 : 1;
+  const snow = snowy ? 1.3 : 1;
   return {
     direction: new Vector3(
       Math.sin(turn) * Math.cos(height),
