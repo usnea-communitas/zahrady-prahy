@@ -3,8 +3,31 @@ on: { push: { branches: [claude/firefox-crash-look] } }
 permissions: { contents: read }
 jobs:
   look:
+    name: look ${{ matrix.v.n }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        v:
+          - {"n": "base", "d": "{}"}
+          - {"n": "noaxe", "d": "{\"noaxe\": 1}"}
+          - {"n": "wait", "d": "{\"wait\": 2000}"}
+          - {"n": "contrast-only", "d": "{\"rules\": [\"color-contrast\"]}"}
+          - {"n": "no-contrast", "d": "{\"off\": [\"color-contrast\"]}"}
+          - {"n": "target-only", "d": "{\"rules\": [\"target-size\"]}"}
+          - {"n": "no-target-no-contrast", "d": "{\"off\": [\"color-contrast\", \"target-size\"]}"}
+          - {"n": "no-container", "d": "{\"css\": \"*{container-type:normal!important}\"}"}
+          - {"n": "no-transition", "d": "{\"css\": \"*,*::before,*::after{transition:none!important;animation:none!important}\"}"}
+          - {"n": "no-wrap", "d": "{\"css\": \"*{text-wrap:wrap!important;hyphens:manual!important}\"}"}
+          - {"n": "no-transform", "d": "{\"css\": \"*{translate:none!important;transform:none!important;rotate:none!important;scale:none!important}\"}"}
+          - {"n": "no-effects", "d": "{\"css\": \"*,*::before,*::after{clip-path:none!important;mask:none!important;filter:none!important;contain:none!important;will-change:auto!important;content-visibility:visible!important;mix-blend-mode:normal!important}\"}"}
+          - {"n": "serif", "d": "{\"css\": \"*{font-family:serif!important}\"}"}
+          - {"n": "no-panel", "d": "{\"sel\": \".atlas-panel\"}"}
+          - {"n": "no-stage", "d": "{\"sel\": \".atlas-stage\"}"}
+          - {"n": "no-header", "d": "{\"sel\": \".atlas-header\"}"}
+          - {"n": "no-svg", "d": "{\"sel\": \"svg\"}"}
+          - {"n": "no-picture", "d": "{\"sel\": \"picture,canvas\"}"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -12,15 +35,10 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps firefox
-      - env: { BROWSER: firefox }
+      - env:
+          BROWSER: firefox
+          DIAG: ${{ matrix.v.d }}
         run: |
           set +e +o pipefail
-          go() { n="$1"; shift; "$@" --repeat-each 4 --retries 0 --reporter line --output /tmp/pw > /tmp/$n.log 2>&1; echo "== $n: $(grep -E '^ +[0-9]+ (failed|passed)' /tmp/$n.log | tr -s ' \n' ' ') crashes $(grep -c 'Page crashed' /tmp/$n.log)"; }
-          T="npx playwright test tests/e2e/a11y.spec.ts -g axe"
-          go as-is $T
-          go trace-off $T --trace off
-          go one-worker $T --workers 1
-          go one-worker-trace-off $T --workers 1 --trace off
-          go four-workers-trace-off $T --workers 4 --trace off
-          npx playwright test tests/e2e/a11y.spec.ts -g axe --retries 0 --output /tmp/pw > /dev/null 2>/tmp/dbg.log
-          DEBUG=pw:browser npx playwright test tests/e2e/a11y.spec.ts -g axe --retries 0 --output /tmp/pw 2>&1 | grep -iE -A12 'crash|signal|assert|panic|MOZ_' | head -80
+          npx playwright test tests/e2e/a11y.spec.ts -g axe --repeat-each 3 --retries 0 --trace off --reporter line > /tmp/l 2>&1
+          echo "RESULT ${{ matrix.v.n }} crashes $(grep -c 'Page crashed' /tmp/l) of 48; $(grep -E '^ +[0-9]+ (failed|passed)' /tmp/l | tr -s ' \n' ' ')"

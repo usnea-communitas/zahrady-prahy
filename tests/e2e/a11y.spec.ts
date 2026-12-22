@@ -5,7 +5,14 @@ import { openAtlas } from './atlas';
 
 /** Serious and critical axe findings, one line per element. */
 async function seriousViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).analyze();
+  const o = JSON.parse(process.env.DIAG || '{}');
+  if (o.wait) await page.waitForTimeout(o.wait);
+  if (o.sel) await page.evaluate((q) => document.querySelectorAll(q).forEach((e) => e.remove()), o.sel);
+  if (o.noaxe) { await page.waitForTimeout(1500); await page.evaluate(() => 1); return []; }
+  const b = new AxeBuilder({ page });
+  if (o.rules) b.withRules(o.rules);
+  if (o.off) b.disableRules(o.off);
+  const results = await b.analyze();
   return results.violations
     .filter(({ impact }) => impact === 'serious' || impact === 'critical')
     .flatMap(({ id, nodes }) =>
@@ -32,6 +39,8 @@ for (const locale of ['en', 'cs'] as const)
         await page.addInitScript((choice) => {
           localStorage.setItem('zahrady.lang', choice);
         }, locale);
+        const css = JSON.parse(process.env.DIAG || '{}').css;
+        if (css) await page.addInitScript((text) => { document.addEventListener('DOMContentLoaded', () => { const st = new CSSStyleSheet(); st.replaceSync(text); document.adoptedStyleSheets = [st]; }); }, css);
         await page.setViewportSize({ width, height });
         await openAtlas(page, path);
         if (path === '/#about') await page.locator('.header-about').click();
