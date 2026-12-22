@@ -43,7 +43,10 @@ out vec4 colour;
 uniform sampler2D painting, guide, course;
 ${common}
 vec2 uv(vec2 p) { return (p - plane.xy) / plane.zw; }
-vec3 paint(vec2 p) { return texture(painting, uv(p)).rgb; }
+/** The same sharpness everywhere: a graphics card cannot work it out at the
+ * edge of a branch, such as the one around the water. */
+vec2 across, down;
+vec3 paint(vec2 p) { return textureGrad(painting, uv(p), across, down).rgb; }
 
 /** Leaves, grass and roofs take the colours of a season. */
 vec3 seasoned(vec3 c, float leaf, vec2 p) {
@@ -73,6 +76,8 @@ vec3 seasoned(vec3 c, float leaf, vec2 p) {
 }
 
 void main() {
+  across = dFdx(uv(p));
+  down = dFdy(uv(p));
   vec4 at = texture(guide, uv(p));
   vec4 run = texture(course, uv(p));
   float water = at.r, leaf = at.g;
@@ -156,8 +161,8 @@ void main() {
     // the boat fills the upper part of its card, the wake what is behind it
     float open = smoothstep(.45, .7, texture(guide, (p - plane.xy) / plane.zw).r);
     vec2 t = vec2(q.x * 1.9 * .5 + .5, (q.y + 1.) * .5 / .42);
-    vec4 boat = all(lessThan(abs(t - .5), vec2(.5)))
-      ? texture(boats, vec2((t.x + which) * .5, t.y)) : vec4(0);
+    vec4 boat = texture(boats, vec2((t.x + which) * .5, t.y))
+      * step(max(abs(t.x - .5), abs(t.y - .5)), .5);
     float behind = (q.y + .1) / 1.1;
     float edge = abs(abs(q.x) - (.24 + .62 * behind));
     float foam = smoothstep(.16, .0, edge) * smoothstep(0., .1, behind) * smoothstep(1., .1, behind);
