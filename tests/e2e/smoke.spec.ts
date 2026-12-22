@@ -58,7 +58,8 @@ test('a garden pressed before the app is awake still opens', async ({
     await held;
     await route.continue();
   });
-  await page.goto('/');
+  // Firefox counts the script held back towards the load event
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.locator('[data-garden="troja"]').click();
   await expect(page.locator('.garden-preview')).toHaveCount(0);
   letGo();
