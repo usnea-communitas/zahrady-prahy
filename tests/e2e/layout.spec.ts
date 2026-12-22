@@ -74,28 +74,30 @@ for (const [width, height] of SCREENS)
         // the large map is one button away
         expect(await coveredGardens(page, view, 0.15)).toEqual([]);
         await page.locator('.stage-enlarge').click();
+        await expect(page.locator('.atlas.is-enlarged')).toBeVisible();
         await expect
           .poll(async () => (await coveredGardens(page, view, 0.2)).join(', '))
           .toBe('');
       } else expect(await coveredGardens(page, view)).toEqual([]);
       // a finger can tell neighbours apart (WCAG 2.5.8 asks for 24 px)
-      const close = await page.locator('.garden-marker').evaluateAll((all) => {
-        const points = all.map((marker) => {
-          const box = marker.getBoundingClientRect();
-          return {
-            id: (marker as HTMLElement).dataset.garden,
-            x: box.left + box.width / 2,
-            y: box.top + box.height / 2,
-          };
+      const close = () =>
+        page.locator('.garden-marker').evaluateAll((all) => {
+          const points = all.map((marker) => {
+            const box = marker.getBoundingClientRect();
+            return {
+              id: (marker as HTMLElement).dataset.garden,
+              x: box.left + box.width / 2,
+              y: box.top + box.height / 2,
+            };
+          });
+          return points.flatMap((a, i) =>
+            points
+              .slice(i + 1)
+              .filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 24)
+              .map((b) => `${a.id}, ${b.id}`),
+          );
         });
-        return points.flatMap((a, i) =>
-          points
-            .slice(i + 1)
-            .filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 24)
-            .map((b) => `${a.id}, ${b.id}`),
-        );
-      });
-      expect(close).toEqual([]);
+      await expect.poll(close).toEqual([]);
     });
 
 test('the gardens stand where they will before the app script runs', async ({
